@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Investments � Artha Sarvyan</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/glass.css" />
+  <link rel="stylesheet" href="/css/enhancements.css" />
+  <script src="../js/sidebar-toggle.js"></script>
+  <script src="../js/theme-toggle.js"></script>
+  <script src="../js/settings-toggle.js"></script>
+  <script src="/js/chart.min.js"></script>
+  <script src="/js/premium-ui.js"></script>
+</head>
+<body data-page="investments">
+<div id="toast-container"></div>
+<div id="navbar-placeholder"></div>
+
+<!-- Floating Particle Background System -->
+<div class="floating-particles">
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+</div>
+
+<div class="page-layout">
+<div id="sidebar-placeholder"></div>
+<div class="main-content">
+<div class="page-container">
+  <div class="page-header">
+    <div class="page-title">Investment Dashboard</div>
+    <button class="btn btn-primary" onclick="openModal('add-inv-modal')">+ Add Investment</button>
+  </div>
+
+  <div id="inv-alert"></div>
+
+  <!-- Monthly summary -->
+  <div class="grid-4" style="margin-bottom:1.5rem">
+    <div class="card profit-card animate-card animate-stagger-1"><div class="card-title">Total Invested</div><div class="card-value" style="color:var(--primary)" id="i-invested">₹</div></div>
+    <div class="card info-card animate-card animate-stagger-2"><div class="card-title">Current Value</div><div class="card-value" id="i-current">₹</div></div>
+    <div class="card profit-card animate-card animate-stagger-3"><div class="card-title">Total P&L</div><div class="card-value" id="i-pl">₹</div></div>
+    <div class="card neutral-card animate-card animate-stagger-4"><div class="card-title">Monthly Target</div><div class="card-value" id="i-target">₹</div></div>
+  </div>
+
+  <!-- Portfolio Summary with XIRR -->
+  <div id="portfolio-section" style="margin-bottom:2rem">
+    <div style="font-weight:700;font-size:1.1rem;margin-bottom:1rem">📊 Overall Portfolio</div>
+    <div id="portfolio-content"><div class="spinner"></div></div>
+  </div>
+
+  <!-- Filters -->
+  <div class="card" style="margin-bottom:1.5rem">
+    <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-end">
+      <div class="form-group" style="margin:0;flex:1;min-width:120px"><label>Month</label><input type="month" id="if-month" class="form-control" /></div>
+      <div class="form-group" style="margin:0;flex:1;min-width:120px"><label>Type</label>
+        <select id="if-type" class="form-control"><option value="">All</option><option>stock</option><option>mutual_fund</option><option>sip</option><option>ipo</option><option>fd</option><option>rd</option><option>ppf</option><option>nps</option><option>elss</option><option>other</option></select>
+      </div>
+      <div class="form-group" style="margin:0;flex:1;min-width:120px"><label>Status</label>
+        <select id="if-status" class="form-control"><option value="">All</option><option>active</option><option>sold</option><option>matured</option></select>
+      </div>
+      <button class="btn btn-primary" onclick="loadInvestments()">Filter</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div id="inv-table"><div class="spinner"></div></div>
+  </div>
+</div>
+
+<!-- Add Investment Modal -->
+<div id="add-inv-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Add Investment</span><button class="modal-close" onclick="closeModal('add-inv-modal')">?</button></div>
+    <div class="grid-2">
+      <div class="form-group"><label>Date</label><input type="datetime-local" id="inv-date" class="form-control" /></div>
+      <div class="form-group"><label>Type</label><select id="inv-type" class="form-control"><option>stock</option><option>mutual_fund</option><option>sip</option><option>ipo</option><option>fd</option><option>rd</option><option>ppf</option><option>nps</option><option>elss</option><option>other</option></select></div>
+    </div>
+    <div class="form-group"><label>Asset Name</label><input type="text" id="inv-name" class="form-control" placeholder="Reliance Industries" /></div>
+    <div class="grid-2">
+      <div class="form-group"><label>Symbol (optional)</label><input type="text" id="inv-symbol" class="form-control" placeholder="RELIANCE" /></div>
+      <div class="form-group"><label>Platform</label><input type="text" id="inv-platform" class="form-control" placeholder="Zerodha" /></div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label>Amount Invested (?)</label><input type="number" id="inv-amount" class="form-control" /></div>
+      <div class="form-group"><label>Buy Price (?)</label><input type="number" id="inv-buy-price" class="form-control" /></div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label>Quantity</label><input type="number" id="inv-qty" class="form-control" placeholder="0" /></div>
+      <div class="form-group"><label>Current Price (?)</label><input type="number" id="inv-cur-price" class="form-control" /></div>
+    </div>
+    <div class="form-group"><label>Payment Method</label><select id="inv-method" class="form-control"><option>upi</option><option>debit_card</option><option>netbanking</option><option>auto_debit</option></select></div>
+    <div class="form-group"><label>Transaction ID (optional)</label><input type="text" id="inv-txn-id" class="form-control" /></div>
+    <button class="btn btn-primary" style="width:100%" onclick="addInvestment()">Add Investment</button>
+  </div>
+</div>
+</div><!-- /.main-content -->
+</div><!-- /.page-layout -->
+
+<script src="/js/utils.js"></script>
+<script>
+if (!requireAuth()) throw new Error();
+document.getElementById('navbar-placeholder').innerHTML = buildNavbar('Investments');
+document.getElementById('sidebar-placeholder').innerHTML = buildSidebar('Investments');
+loadNotifCount();
+
+const invNow = new Date();
+document.getElementById('if-month').value = invNow.toISOString().slice(0, 7);
+document.getElementById('inv-date').value = invNow.toISOString().slice(0, 16);
+
+let allocationChart = null;
+
+// -- Portfolio Summary with XIRR --
+const loadPortfolio = async () => {
+  const el = document.getElementById('portfolio-content');
+  try {
+    const p = await api('GET', '/investments/portfolio');
+
+    if (!p.holdings_count) {
+      el.innerHTML = '<div class="alert alert-info">No investments yet. Add your first investment to see portfolio analytics.</div>';
+      return;
+    }
+
+    const plColor   = p.total_profit_loss >= 0 ? 'var(--success)' : 'var(--danger)';
+    const xirrColor = p.xirr === null ? 'var(--muted)' : p.xirr >= 12 ? 'var(--success)' : p.xirr >= 6 ? 'var(--warning)' : 'var(--danger)';
+    const xirrLabel = p.xirr === null ? 'N/A' : p.xirr >= 12 ? 'Excellent' : p.xirr >= 6 ? 'Good' : 'Below average';
+    const xirrDisplay = p.xirr !== null ? p.xirr + '%' : 'N/A';
+
+    const byTypeHtml = p.by_type.map(t => {
+      const tpl = t.profit_loss >= 0 ? 'var(--success)' : 'var(--danger)';
+      const bar = Math.min(100, Math.round(t.allocation_percent));
+      return `<div style="margin-bottom:0.85rem">
+        <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:0.25rem">
+          <span style="font-weight:600;text-transform:capitalize">${t.type.replace('_',' ')}</span>
+          <span style="color:${tpl}">${t.profit_loss >= 0 ? '+' : ''}${formatINR(t.profit_loss)} (${t.profit_loss_percent.toFixed(1)}%)</span>
+        </div>
+        <div style="background:var(--border);border-radius:4px;height:6px">
+          <div style="background:var(--primary);width:${bar}%;height:100%;border-radius:4px"></div>
+        </div>
+        <div style="font-size:0.75rem;color:var(--muted);margin-top:0.2rem">${formatINR(t.invested)} invested � ${t.allocation_percent.toFixed(1)}% of portfolio</div>
+      </div>`;
+    }).join('');
+
+    const bestHtml = p.best_performer ? `
+      <div class="card" style="border-color:var(--success)">
+        <div style="font-size:0.78rem;color:var(--muted);margin-bottom:0.4rem">🏆 BEST PERFORMER</div>
+        <div style="font-weight:700">${p.best_performer.asset_name}</div>
+        <div style="font-size:0.82rem;color:var(--muted)">${p.best_performer.investment_type}${p.best_performer.asset_symbol ? ' � ' + p.best_performer.asset_symbol : ''}</div>
+        <div style="font-size:1.3rem;font-weight:800;color:var(--success);margin-top:0.4rem">+${p.best_performer.profit_loss_percent.toFixed(2)}%</div>
+        <div style="font-size:0.82rem;color:var(--success)">+${formatINR(p.best_performer.profit_loss)}</div>
+        ${p.best_performer.xirr !== null ? `<div style="font-size:0.78rem;color:var(--muted);margin-top:0.3rem">XIRR: ${p.best_performer.xirr}%</div>` : ''}
+      </div>` : '<div></div>';
+
+    const worstHtml = p.worst_performer && p.worst_performer.id !== (p.best_performer && p.best_performer.id) ? `
+      <div class="card" style="border-color:var(--danger)">
+        <div style="font-size:0.78rem;color:var(--muted);margin-bottom:0.4rem">📉 WORST PERFORMER</div>
+        <div style="font-weight:700">${p.worst_performer.asset_name}</div>
+        <div style="font-size:0.82rem;color:var(--muted)">${p.worst_performer.investment_type}${p.worst_performer.asset_symbol ? ' � ' + p.worst_performer.asset_symbol : ''}</div>
+        <div style="font-size:1.3rem;font-weight:800;color:var(--danger);margin-top:0.4rem">${p.worst_performer.profit_loss_percent.toFixed(2)}%</div>
+        <div style="font-size:0.82rem;color:var(--danger)">${formatINR(p.worst_performer.profit_loss)}</div>
+        ${p.worst_performer.xirr !== null ? `<div style="font-size:0.78rem;color:var(--muted);margin-top:0.3rem">XIRR: ${p.worst_performer.xirr}%</div>` : ''}
+      </div>` : '<div></div>';
+
+    el.innerHTML = `
+      <div class="grid-4" style="margin-bottom:1.5rem">
+        <div class="card">
+          <div class="card-title">Total Invested</div>
+          <div class="card-value" style="color:var(--primary)">${formatINR(p.total_invested)}</div>
+          <div style="font-size:0.78rem;color:var(--muted)">${p.holdings_count} holdings</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Current Value</div>
+          <div class="card-value">${formatINR(p.total_current_value)}</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Total P&L</div>
+          <div class="card-value" style="color:${plColor}">${p.total_profit_loss >= 0 ? '+' : ''}${formatINR(p.total_profit_loss)}</div>
+          <div style="font-size:0.78rem;color:${plColor}">${p.total_profit_loss_percent >= 0 ? '+' : ''}${p.total_profit_loss_percent.toFixed(2)}%</div>
+        </div>
+        <div class="card" style="border-color:${xirrColor}">
+          <div class="card-title">XIRR (Annualised Return)</div>
+          <div class="card-value" style="color:${xirrColor}">${xirrDisplay}</div>
+          <div style="font-size:0.78rem;color:${xirrColor}">${xirrLabel}</div>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:1.5rem">
+        <div class="card">
+          <div style="font-weight:700;margin-bottom:1rem">Allocation by Type</div>
+          <canvas id="allocation-chart" height="220"></canvas>
+        </div>
+        <div class="card">
+          <div style="font-weight:700;margin-bottom:1rem">Type Breakdown</div>
+          ${byTypeHtml}
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:1.5rem">
+        ${bestHtml}
+        ${worstHtml}
+      </div>`;
+
+    // Draw allocation donut chart
+    const ctx = document.getElementById('allocation-chart');
+    if (ctx && p.by_type.length) {
+      if (allocationChart) allocationChart.destroy();
+      allocationChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: p.by_type.map(t => t.type.replace('_', ' ')),
+          datasets: [{
+            data: p.by_type.map(t => Math.round(t.invested)),
+            backgroundColor: ['#6366f1','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#f97316','#84cc16','#ec4899','#14b8a6'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          cutout: '65%',
+          plugins: {
+            legend: { labels: { color: '#94a3b8', font: { size: 11 } } },
+            tooltip: {
+              callbacks: {
+                label: (item) => ' \u20B9' + item.raw.toLocaleString('en-IN') + ' (' + p.by_type[item.dataIndex].allocation_percent.toFixed(1) + '%)'
+              }
+            }
+          }
+        }
+      });
+    }
+  } catch (e) {
+    el.innerHTML = '<div class="alert alert-danger">' + e.message + '</div>';
+  }
+};
+
+// -- Monthly investments list --
+const loadInvestments = async () => {
+  const month  = document.getElementById('if-month').value;
+  const type   = document.getElementById('if-type').value;
+  const status = document.getElementById('if-status').value;
+
+  let qs = '?';
+  if (month)  qs += 'month=' + month + '&';
+  if (type)   qs += 'investment_type=' + type + '&';
+  if (status) qs += 'status=' + status;
+
+  try {
+    const [invs, summary] = await Promise.all([
+      api('GET', '/investments' + qs),
+      api('GET', '/investments/summary?month=' + month)
+    ]);
+
+    document.getElementById('i-invested').textContent = formatINR(summary.total_invested);
+    document.getElementById('i-current').textContent  = formatINR(summary.total_current);
+    const pl = parseFloat(summary.total_pl || 0);
+    const plEl = document.getElementById('i-pl');
+    plEl.textContent = (pl >= 0 ? '+' : '') + formatINR(pl);
+    plEl.style.color = pl >= 0 ? 'var(--success)' : 'var(--danger)';
+
+    const proj = summary.projection;
+    document.getElementById('i-target').textContent = proj ? formatINR(proj.projected_amount) : '�';
+
+    const alertEl = document.getElementById('inv-alert');
+    if (proj && proj.status === 'over_invested')
+      alertEl.innerHTML = '<div class="alert alert-danger">\u26A0\uFE0F ' + (proj.ai_remark || 'You may be over-invested this month.') + '</div>';
+    else if (proj && proj.status === 'under_invested')
+      alertEl.innerHTML = '<div class="alert alert-warning">\uD83D\uDCC9 ' + (proj.ai_remark || 'You are behind on your investment target.') + '</div>';
+    else alertEl.innerHTML = '';
+
+    const container = document.getElementById('inv-table');
+    if (!invs.length) {
+      container.innerHTML = '<p style="color:var(--muted);text-align:center;padding:2rem">No investments found.</p>';
+      return;
+    }
+
+    let rows = '';
+    invs.forEach(i => {
+      const ipl = parseFloat(i.profit_loss || 0);
+      rows += '<tr>' +
+        '<td style="color:var(--muted)">' + formatDate(i.investment_date) + '</td>' +
+        '<td><strong>' + i.asset_name + '</strong>' + (i.asset_symbol ? '<br><span style="color:var(--muted);font-size:0.8rem">' + i.asset_symbol + '</span>' : '') + '</td>' +
+        '<td><span class="badge badge-blue">' + i.investment_type + '</span></td>' +
+        '<td style="color:var(--muted)">' + (i.platform_name || '�') + '</td>' +
+        '<td>' + formatINR(i.amount_invested) + '</td>' +
+        '<td>' + formatINR(i.current_value) + '</td>' +
+        '<td style="color:' + (ipl >= 0 ? 'var(--success)' : 'var(--danger)') + ';font-weight:600">' + (ipl >= 0 ? '+' : '') + formatINR(ipl) + '<br><span style="font-size:0.8rem">' + parseFloat(i.profit_loss_percent || 0).toFixed(2) + '%</span></td>' +
+        '<td style="color:var(--muted)">' + i.payment_method + '</td>' +
+        '<td><span class="badge ' + (i.status === 'active' ? 'badge-green' : 'badge-gray') + '">' + i.status + '</span></td>' +
+        '<td><button class="btn btn-danger btn-sm" onclick="deleteInv(' + i.id + ')">?</button></td>' +
+        '</tr>';
+    });
+
+    container.innerHTML = '<div class="table-wrap"><table>' +
+      '<thead><tr><th>Date</th><th>Asset</th><th>Type</th><th>Platform</th><th>Invested</th><th>Current Value</th><th>P&L</th><th>Method</th><th>Status</th><th></th></tr></thead>' +
+      '<tbody>' + rows + '</tbody></table></div>';
+  } catch (e) { showToast(e.message, 'error'); }
+};
+
+const addInvestment = async () => {
+  try {
+    const res = await api('POST', '/investments', {
+      investment_date:  document.getElementById('inv-date').value,
+      investment_type:  document.getElementById('inv-type').value,
+      asset_name:       document.getElementById('inv-name').value,
+      asset_symbol:     document.getElementById('inv-symbol').value,
+      platform_name:    document.getElementById('inv-platform').value,
+      amount_invested:  document.getElementById('inv-amount').value,
+      buy_price:        document.getElementById('inv-buy-price').value,
+      quantity:         document.getElementById('inv-qty').value,
+      current_price:    document.getElementById('inv-cur-price').value,
+      payment_method:   document.getElementById('inv-method').value,
+      transaction_id:   document.getElementById('inv-txn-id').value
+    });
+    closeModal('add-inv-modal');
+    showToast('Investment added!');
+    if (res.projection && res.projection.status === 'over_invested')
+      showToast('⚠️ You have exceeded your investment target!', 'error');
+    loadInvestments();
+    loadPortfolio();
+  } catch (e) { showToast(e.message, 'error'); }
+};
+
+const deleteInv = async (id) => {
+  if (!confirm('Delete this investment?')) return;
+  try {
+    await api('DELETE', '/investments/' + id);
+    showToast('Deleted.');
+    loadInvestments();
+    loadPortfolio();
+  } catch (e) { showToast(e.message, 'error'); }
+};
+
+loadInvestments();
+loadPortfolio();
+</script>
+<script src="/js/ai-suggestions.js"></script>
+</body>
+</html>

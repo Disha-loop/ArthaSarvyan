@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Signature — Artha Sarvyan</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/glass.css" />
+  <link rel="stylesheet" href="/css/enhancements.css" />
+  <script src="../js/sidebar-toggle.js"></script>
+  <script src="../js/theme-toggle.js"></script>
+  <script src="../js/settings-toggle.js"></script>
+  <style>
+    .sig-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.5rem;margin-bottom:1.25rem}
+    .sig-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:50px;font-size:0.72rem;font-weight:700}
+    .badge-signed{background:rgba(16,185,129,0.15);color:#34d399;border:1px solid rgba(16,185,129,0.3)}
+    .badge-unsigned{background:rgba(245,158,11,0.15);color:#fbbf24;border:1px solid rgba(245,158,11,0.3)}
+    .badge-valid{background:rgba(16,185,129,0.15);color:#34d399}
+    .badge-invalid{background:rgba(239,68,68,0.15);color:#f87171}
+    .doc-row{display:flex;align-items:center;justify-content:space-between;padding:0.9rem 1rem;border:1px solid var(--border);border-radius:10px;margin-bottom:0.6rem;gap:1rem;flex-wrap:wrap}
+    .doc-info{flex:1;min-width:0}
+    .doc-name{font-weight:600;font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .doc-meta{font-size:0.75rem;color:var(--muted);margin-top:2px}
+    .doc-actions{display:flex;gap:0.5rem;flex-shrink:0}
+    .upload-zone{border:2px dashed var(--border);border-radius:12px;padding:2rem;text-align:center;cursor:pointer;transition:all 0.2s}
+    .upload-zone:hover,.upload-zone.drag{border-color:var(--primary);background:rgba(99,102,241,0.04)}
+    .upload-zone.has-file{border-color:var(--success);background:rgba(16,185,129,0.04)}
+    .audit-row{display:flex;align-items:center;gap:0.75rem;padding:0.6rem 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:0.82rem}
+    .audit-icon{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.75rem;flex-shrink:0}
+    .verify-result{padding:1.25rem;border-radius:12px;margin-top:1rem;display:none}
+    .verify-valid{background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.3)}
+    .verify-invalid{background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.3)}
+  </style>
+  <script src="/js/premium-ui.js"></script>
+</head>
+<body data-page="digital-signature">
+    <!-- Floating Particle Background -->
+    <div class="floating-particles" aria-hidden="true">
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+<div id="toast-container"></div>
+<div id="navbar-placeholder"></div>
+<div class="page-layout"><div id="sidebar-placeholder"></div><div class="main-content"><div class="page-container">
+
+  <div class="page-header">
+    <div>
+      <div class="page-title">✍️ Digital Signature</div>
+      <div style="font-size:0.85rem;color:var(--muted);margin-top:4px">PKI-based RSA-2048 document signing with full audit trail</div>
+    </div>
+    <button class="btn btn-primary" onclick="document.getElementById('upload-section').scrollIntoView({behavior:'smooth'})">+ Upload Document</button>
+  </div>
+
+  <!-- How it works -->
+  <div class="sig-card" style="background:rgba(99,102,241,0.05);border-color:rgba(99,102,241,0.2);margin-bottom:1.5rem">
+    <div style="display:flex;gap:2rem;flex-wrap:wrap">
+      <div style="flex:1;min-width:180px;text-align:center">
+        <div style="font-size:1.8rem;margin-bottom:0.4rem">📤</div>
+        <div style="font-weight:700;font-size:0.88rem">1. Upload</div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-top:3px">Upload PDF, image, or text document</div>
+      </div>
+      <div style="flex:1;min-width:180px;text-align:center">
+        <div style="font-size:1.8rem;margin-bottom:0.4rem">🔐</div>
+        <div style="font-weight:700;font-size:0.88rem">2. Sign</div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-top:3px">SHA-256 hash signed with your RSA-2048 key</div>
+      </div>
+      <div style="flex:1;min-width:180px;text-align:center">
+        <div style="font-size:1.8rem;margin-bottom:0.4rem">✅</div>
+        <div style="font-weight:700;font-size:0.88rem">3. Verify</div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-top:3px">Cryptographic proof of authenticity & integrity</div>
+      </div>
+      <div style="flex:1;min-width:180px;text-align:center">
+        <div style="font-size:1.8rem;margin-bottom:0.4rem">📋</div>
+        <div style="font-weight:700;font-size:0.88rem">4. Audit Trail</div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-top:3px">Every action logged with IP and timestamp</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="gap:1.5rem;align-items:start">
+
+    <!-- LEFT: Upload + My Documents -->
+    <div>
+      <!-- Upload Section -->
+      <div class="sig-card" id="upload-section">
+        <div class="card-title" style="margin-bottom:1rem">📤 Upload Document</div>
+        <div class="upload-zone" id="upload-zone" onclick="document.getElementById('doc-file').click()"
+             ondragover="event.preventDefault();this.classList.add('drag')"
+             ondragleave="this.classList.remove('drag')"
+             ondrop="handleDrop(event)">
+          <div style="font-size:2rem;margin-bottom:0.5rem">📄</div>
+          <div id="upload-label" style="font-weight:600;color:var(--muted)">Click or drag file here</div>
+          <div style="font-size:0.78rem;color:var(--muted);margin-top:4px">PDF, JPG, PNG, DOCX, TXT — max 20MB</div>
+        </div>
+        <input type="file" id="doc-file" style="display:none" accept=".pdf,.jpg,.jpeg,.png,.docx,.txt" onchange="onFileSelect(this)" />
+        <div class="form-group" style="margin-top:1rem">
+          <label>Document Type</label>
+          <select id="doc-type" class="form-control">
+            <option value="legal">Legal Document</option>
+            <option value="will">Will / Testament</option>
+            <option value="agreement">Agreement / Contract</option>
+            <option value="insurance">Insurance Document</option>
+            <option value="financial">Financial Document</option>
+            <option value="general">General</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" style="width:100%" id="upload-btn" onclick="uploadDocument()" disabled>
+          📤 Upload Document
+        </button>
+        <div id="upload-result" style="margin-top:0.75rem"></div>
+      </div>
+
+      <!-- My Documents -->
+      <div class="sig-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+          <div class="card-title">📁 My Documents</div>
+          <button class="btn btn-outline btn-sm" onclick="loadDocuments()">↻ Refresh</button>
+        </div>
+        <div id="docs-list"><div class="spinner" style="margin:1rem auto;display:block;width:24px;height:24px;border:3px solid rgba(99,102,241,0.2);border-top-color:#6366f1;border-radius:50%;animation:spin 0.8s linear infinite"></div></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Sign + Verify + Audit -->
+    <div>
+      <!-- Sign Document -->
+      <div class="sig-card">
+        <div class="card-title" style="margin-bottom:1rem">🔐 Sign Document</div>
+        <div class="form-group">
+          <label>Document ID</label>
+          <input type="number" id="sign-doc-id" class="form-control" placeholder="Enter document ID from the list" />
+        </div>
+        <button class="btn btn-primary" style="width:100%" onclick="signDocument()">🔐 Sign with RSA-2048</button>
+        <div id="sign-result" style="margin-top:0.75rem"></div>
+        <div style="margin-top:0.75rem;padding:0.75rem;background:rgba(99,102,241,0.06);border-radius:8px;font-size:0.78rem;color:var(--muted)">
+          🔑 Your RSA-2048 key pair is auto-generated on first sign and stored securely. In production: Aadhaar eSign or registered DSC.
+        </div>
+      </div>
+
+      <!-- Verify Signature -->
+      <div class="sig-card">
+        <div class="card-title" style="margin-bottom:1rem">✅ Verify Signature</div>
+        <div class="form-group">
+          <label>Document ID</label>
+          <input type="number" id="verify-doc-id" class="form-control" placeholder="Enter document ID to verify" />
+        </div>
+        <button class="btn btn-primary" style="width:100%;background:linear-gradient(135deg,#10b981,#059669)" onclick="verifyDocument()">✅ Verify Authenticity</button>
+        <div id="verify-result" class="verify-result"></div>
+      </div>
+
+      <!-- Audit Trail -->
+      <div class="sig-card">
+        <div class="card-title" style="margin-bottom:1rem">📋 Audit Trail</div>
+        <div class="form-group">
+          <label>Document ID</label>
+          <div style="display:flex;gap:0.5rem">
+            <input type="number" id="audit-doc-id" class="form-control" placeholder="Enter document ID" />
+            <button class="btn btn-outline" onclick="loadAuditTrail()">View</button>
+          </div>
+        </div>
+        <div id="audit-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+<script src="/js/utils.js"></script>
+<script>
+if (!requireAuth()) throw new Error();
+document.getElementById('navbar-placeholder').innerHTML = buildNavbar('DigitalSignature');
+document.getElementById('sidebar-placeholder').innerHTML = buildSidebar('DigitalSignature');
+loadNotifCount();
+
+const token = () => localStorage.getItem('Artha Sarvyan_token');
+const h = () => ({ 'Authorization': 'Bearer ' + token() });
+const hj = () => ({ ...h(), 'Content-Type': 'application/json' });
+
+let selectedFile = null;
+
+const onFileSelect = (input) => {
+  selectedFile = input.files[0];
+  if (!selectedFile) return;
+  document.getElementById('upload-zone').classList.add('has-file');
+  document.getElementById('upload-label').textContent = '✅ ' + selectedFile.name + ' (' + (selectedFile.size / 1024).toFixed(0) + ' KB)';
+  document.getElementById('upload-btn').disabled = false;
+};
+
+const handleDrop = (e) => {
+  e.preventDefault();
+  document.getElementById('upload-zone').classList.remove('drag');
+  const file = e.dataTransfer.files[0];
+  if (file) {
+    selectedFile = file;
+    document.getElementById('upload-zone').classList.add('has-file');
+    document.getElementById('upload-label').textContent = '✅ ' + file.name;
+    document.getElementById('upload-btn').disabled = false;
+  }
+};
+
+const uploadDocument = async () => {
+  if (!selectedFile) return;
+  const btn = document.getElementById('upload-btn');
+  btn.textContent = 'Uploading...'; btn.disabled = true;
+  const fd = new FormData();
+  fd.append('document', selectedFile, selectedFile.name);
+  fd.append('doc_type', document.getElementById('doc-type').value);
+  try {
+    const res = await fetch('/api/docs/upload', { method: 'POST', headers: h(), body: fd });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    document.getElementById('upload-result').innerHTML = `
+      <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.3);border-radius:8px;padding:0.75rem;font-size:0.82rem">
+        ✅ <strong>Uploaded!</strong> Document ID: <strong style="color:var(--primary)">${data.document_id}</strong><br>
+        SHA-256: <code style="font-size:0.72rem;color:var(--muted)">${data.file_hash}</code><br>
+        <span style="color:var(--muted)">Now use ID <strong>${data.document_id}</strong> to sign it →</span>
+      </div>`;
+    document.getElementById('sign-doc-id').value = data.document_id;
+    document.getElementById('verify-doc-id').value = data.document_id;
+    document.getElementById('audit-doc-id').value = data.document_id;
+    showToast('Document uploaded!');
+    loadDocuments();
+  } catch (e) {
+    document.getElementById('upload-result').innerHTML = `<div style="color:var(--danger);font-size:0.82rem">❌ ${e.message}</div>`;
+  }
+  btn.textContent = '📤 Upload Document'; btn.disabled = false;
+};
+
+const signDocument = async () => {
+  const id = document.getElementById('sign-doc-id').value;
+  if (!id) return showToast('Enter a document ID', 'error');
+  const res = await fetch(`/api/docs/${id}/sign`, { method: 'POST', headers: h() });
+  const data = await res.json();
+  if (!res.ok) return showToast(data.error, 'error');
+  document.getElementById('sign-result').innerHTML = `
+    <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.3);border-radius:8px;padding:0.75rem;font-size:0.82rem">
+      🔐 <strong>Signed!</strong> Algorithm: <strong>${data.algorithm}</strong><br>
+      Signed at: ${new Date(data.signed_at).toLocaleString('en-IN')}<br>
+      <span style="color:var(--muted)">Signature ID: ${data.signature_id}</span>
+    </div>`;
+  showToast('Document signed with RSA-2048!');
+  loadDocuments();
+};
+
+const verifyDocument = async () => {
+  const id = document.getElementById('verify-doc-id').value;
+  if (!id) return showToast('Enter a document ID', 'error');
+  const res = await fetch(`/api/docs/${id}/verify`, { headers: h() });
+  const data = await res.json();
+  if (!res.ok) return showToast(data.error, 'error');
+  const el = document.getElementById('verify-result');
+  el.style.display = 'block';
+  el.className = 'verify-result ' + (data.is_valid ? 'verify-valid' : 'verify-invalid');
+  el.innerHTML = `
+    <div style="font-size:1.1rem;font-weight:700;margin-bottom:0.5rem">${data.verdict}</div>
+    <div style="font-size:0.82rem;color:var(--muted)">
+      Hash match: <strong style="color:${data.hash_match?'var(--success)':'var(--danger)'}">${data.hash_match?'✅ Yes':'❌ No'}</strong> &nbsp;|&nbsp;
+      Signature: <strong style="color:${data.signature_valid?'var(--success)':'var(--danger)'}">${data.signature_valid?'✅ Valid':'❌ Invalid'}</strong><br>
+      ${data.tampered ? '<span style="color:var(--danger)">⚠️ Document has been tampered!</span>' : ''}
+      Signed at: ${data.signed_at ? new Date(data.signed_at).toLocaleString('en-IN') : 'Not signed'}
+    </div>`;
+};
+
+const loadAuditTrail = async () => {
+  const id = document.getElementById('audit-doc-id').value;
+  if (!id) return;
+  const res = await fetch(`/api/docs/${id}/logs`, { headers: h() });
+  const data = await res.json();
+  if (!res.ok) return showToast(data.error, 'error');
+  const icons = { uploaded: '📤', signed: '🔐', verified: '✅', revoked: '❌' };
+  const colors = { uploaded: '#6366f1', signed: '#10b981', verified: '#06b6d4', revoked: '#ef4444' };
+  document.getElementById('audit-list').innerHTML = data.audit_trail.length
+    ? data.audit_trail.map(l => `
+        <div class="audit-row">
+          <div class="audit-icon" style="background:${colors[l.action]}22;color:${colors[l.action]}">${icons[l.action]||'•'}</div>
+          <div style="flex:1">
+            <div style="font-weight:600;text-transform:capitalize">${l.action}</div>
+            <div style="font-size:0.72rem;color:var(--muted)">${new Date(l.created_at).toLocaleString('en-IN')} · IP: ${l.ip_address||'N/A'}</div>
+          </div>
+          <span style="font-size:0.72rem;padding:2px 8px;border-radius:50px;background:${l.result==='success'?'rgba(16,185,129,0.15)':'rgba(239,68,68,0.15)'};color:${l.result==='success'?'#34d399':'#f87171'}">${l.result}</span>
+        </div>`).join('')
+    : '<div style="color:var(--muted);font-size:0.85rem;text-align:center;padding:1rem">No audit logs yet.</div>';
+};
+
+const loadDocuments = async () => {
+  const res = await fetch('/api/docs', { headers: h() });
+  const data = await res.json();
+  if (!res.ok) return;
+  const el = document.getElementById('docs-list');
+  if (!data.documents.length) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:0.85rem;text-align:center;padding:1rem">No documents yet. Upload one above.</div>';
+    return;
+  }
+  el.innerHTML = data.documents.map(d => `
+    <div class="doc-row">
+      <div class="doc-info">
+        <div class="doc-name">📄 ${d.doc_name}</div>
+        <div class="doc-meta">ID: ${d.id} · ${d.doc_type} · ${(d.file_size/1024).toFixed(0)} KB · ${new Date(d.created_at).toLocaleDateString('en-IN')}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap">
+        <span class="sig-badge ${d.is_signed ? 'badge-signed' : 'badge-unsigned'}">${d.is_signed ? '🔐 Signed' : '⏳ Unsigned'}</span>
+        <div class="doc-actions">
+          ${!d.is_signed ? `<button class="btn btn-primary btn-sm" onclick="quickSign(${d.id})">Sign</button>` : ''}
+          <button class="btn btn-outline btn-sm" onclick="quickVerify(${d.id})">Verify</button>
+          <button class="btn btn-outline btn-sm" onclick="document.getElementById('audit-doc-id').value=${d.id};loadAuditTrail()">Logs</button>
+        </div>
+      </div>
+    </div>`).join('');
+};
+
+const quickSign = (id) => {
+  document.getElementById('sign-doc-id').value = id;
+  signDocument();
+};
+const quickVerify = (id) => {
+  document.getElementById('verify-doc-id').value = id;
+  verifyDocument();
+  document.getElementById('verify-result').scrollIntoView({ behavior: 'smooth' });
+};
+
+// Init
+loadDocuments();
+</script>
+</div><!-- /.page-container -->
+</div><!-- /.main-content -->
+</div><!-- /.page-layout -->
+</body>
+</html>

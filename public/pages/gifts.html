@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gift Ledger — Artha Sarvyan</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/glass.css" />
+  <link rel="stylesheet" href="/css/enhancements.css" />
+  <script src="../js/sidebar-toggle.js"></script>
+  <script src="../js/theme-toggle.js"></script>
+  <script src="../js/settings-toggle.js"></script>
+  <script src="/js/chart.min.js"></script>
+  <script src="/js/utils.js"></script>
+  <style>
+    .social-score { font-weight: bold; font-size: 0.9rem; padding: 2px 6px; border-radius: 4px; display: inline-block; margin-top: 4px; }
+    .score-high { background: var(--success); color: white; }
+    .score-med { background: var(--warning); color: white; }
+    .score-low { background: var(--danger); color: white; }
+    .intel-tag { font-size: 0.75rem; color: var(--primary); margin-top: 4px; font-style: italic; }
+    @keyframes spin{to{transform:rotate(360deg)}}
+  </style>
+  <script src="/js/premium-ui.js"></script>
+</head>
+<body data-page="gifts">
+    <!-- Floating Particle Background -->
+    <div class="floating-particles" aria-hidden="true">
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+<div id="toast-container"></div>
+<div id="navbar-placeholder"></div>
+<div class="page-layout"><div id="sidebar-placeholder"></div><div class="main-content"><div class="page-container">
+  <div class="page-header">
+    <div class="page-title">Gift Ledger</div>
+    <button class="btn btn-primary" onclick="openModal('add-event-modal')">+ New Event</button>
+  </div>
+
+  <div id="reminders-container"></div>
+
+  <div class="card" style="margin-bottom:2rem">
+    <div class="card-title" style="margin-bottom:1rem">Visual Analytics</div>
+    <div class="grid-2">
+      <div>
+        <canvas id="topContributorsChart"></canvas>
+      </div>
+      <div>
+        <canvas id="giftTypesChart" style="max-height:300px;"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:2rem">
+    <!-- Events -->
+    <div class="card">
+      <div class="card-title" style="margin-bottom:1rem">Gift Events</div>
+      <div id="events-list"><div class="spinner"></div></div>
+    </div>
+    <!-- Reciprocity -->
+    <div class="card">
+      <div class="card-title" style="margin-bottom:1rem">Reciprocity Tracker</div>
+      <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1rem">Track who you owe and who owes you across all events.</p>
+      <div id="reciprocity-list"><div class="spinner"></div></div>
+    </div>
+  </div>
+
+  <!-- Gift Records -->
+  <div class="card" style="margin-bottom:2rem">
+  <!-- Starter: Gift History Net Balance -->
+  <div id="gift-history-card" style="margin-bottom:1.5rem"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+      <div class="card-title" style="margin:0">Gift Records</div>
+      <div style="display:flex;gap:0.5rem">
+        <select id="event-select" class="form-control" style="width:auto" onchange="loadRecords()"><option value="">Select Event</option></select>
+        <button class="btn btn-primary btn-sm" onclick="openModal('add-record-modal')">+ Add Gift</button>
+      </div>
+    </div>
+    <div id="records-table"><p style="color:var(--muted)">Select an event to view gifts.</p></div>
+  </div>
+</div>
+
+  <!-- ═══ CALENDAR EVENTS & EXPENSE PREDICTIONS ═══ -->
+  <div class="grid-2" style="gap:1.5rem;margin-bottom:2rem;align-items:start">
+
+    <!-- Calendar Events -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+        <div class="card-title">📅 Upcoming Events</div>
+        <div style="display:flex;gap:0.5rem">
+          <button class="btn btn-outline btn-sm" onclick="syncCalendar()">🔄 Sync Calendar</button>
+          <button class="btn btn-primary btn-sm" onclick="openModal('add-cal-event-modal')">+ Add Event</button>
+        </div>
+      </div>
+      <div id="cal-events-list"><div class="spinner" style="margin:1rem auto;display:block;width:24px;height:24px;border:3px solid rgba(99,102,241,0.2);border-top-color:#6366f1;border-radius:50%;animation:spin 0.8s linear infinite"></div></div>
+    </div>
+
+    <!-- Expense Predictions -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+        <div class="card-title">💰 Expense Predictions</div>
+        <button class="btn btn-outline btn-sm" onclick="loadPredictions()">↻ Refresh</button>
+      </div>
+      <div style="font-size:0.82rem;color:var(--muted);margin-bottom:0.75rem">Budget suggestions for your upcoming events in the next 90 days.</div>
+      <div id="predictions-list"><div style="color:var(--muted);font-size:0.85rem;text-align:center;padding:1rem">Sync calendar to see predictions.</div></div>
+      <div id="predictions-total" style="margin-top:0.75rem"></div>
+    </div>
+  </div>
+
+  <!-- ═══ GROUP EXPENSE SPLITTING ═══ -->
+  <div class="grid-2" style="gap:1.5rem;margin-bottom:2rem;align-items:start">
+
+    <!-- Groups List + Create -->
+    <div>
+      <div class="card" style="margin-bottom:1rem">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+          <div class="card-title">👥 My Groups</div>
+          <button class="btn btn-primary btn-sm" onclick="openModal('add-group-modal')">+ New Group</button>
+        </div>
+        <div id="groups-list"><div style="color:var(--muted);font-size:0.85rem;text-align:center;padding:1rem">No groups yet. Create one to split expenses.</div></div>
+      </div>
+
+      <!-- Add Expense to Group -->
+      <div class="card" id="add-expense-section" style="display:none">
+        <div class="card-title" style="margin-bottom:1rem">➕ Add Shared Expense</div>
+        <div style="font-size:0.82rem;color:var(--muted);margin-bottom:0.75rem">Group: <strong id="active-group-name">—</strong></div>
+        <div class="form-group">
+          <label>Description</label>
+          <input type="text" id="exp-desc" class="form-control" placeholder="e.g. Hotel booking, Dinner" />
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Total Amount (₹)</label>
+            <input type="number" id="exp-amount" class="form-control" placeholder="3000" oninput="updateSplitPreview()" />
+          </div>
+          <div class="form-group">
+            <label>Paid By</label>
+            <input type="text" id="exp-paid-by" class="form-control" placeholder="Your name" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Split Type</label>
+          <select id="exp-split-type" class="form-control" onchange="toggleSplitType()">
+            <option value="equal">Equal Split</option>
+            <option value="custom">Custom Split</option>
+          </select>
+        </div>
+        <div id="equal-split-preview" style="padding:0.75rem;background:rgba(99,102,241,0.06);border-radius:8px;font-size:0.82rem;margin-bottom:0.75rem;display:none">
+          Each person pays: <strong id="per-person-amount" style="color:var(--primary)">₹0</strong>
+        </div>
+        <div id="custom-splits-section" style="display:none">
+          <div id="custom-splits-inputs"></div>
+        </div>
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="exp-date" class="form-control" />
+        </div>
+        <button class="btn btn-primary" style="width:100%" onclick="addGroupExpense()">➕ Add Expense</button>
+      </div>
+    </div>
+
+    <!-- Group Balance + History -->
+    <div>
+      <div class="card" style="margin-bottom:1rem" id="group-balance-section" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+          <div class="card-title">⚖️ Who Owes Whom</div>
+          <button class="btn btn-outline btn-sm" onclick="loadGroupBalance()">↻ Refresh</button>
+        </div>
+        <div id="group-balance-list"><div style="color:var(--muted);font-size:0.85rem;text-align:center;padding:1rem">Select a group to see balances.</div></div>
+        <div id="settle-section" style="margin-top:0.75rem;display:none">
+          <div class="card-title" style="margin-bottom:0.75rem;font-size:0.88rem">✅ Record Settlement</div>
+          <div class="grid-2">
+            <div class="form-group"><label>From</label><input type="text" id="settle-from" class="form-control" placeholder="Rahul" /></div>
+            <div class="form-group"><label>To</label><input type="text" id="settle-to" class="form-control" placeholder="You" /></div>
+          </div>
+          <div class="form-group"><label>Amount (₹)</label><input type="number" id="settle-amount" class="form-control" /></div>
+          <button class="btn btn-primary btn-sm" style="width:100%" onclick="recordSettlement()">✅ Mark as Settled</button>
+        </div>
+      </div>
+
+      <div class="card" id="group-history-section" style="display:none">
+        <div class="card-title" style="margin-bottom:1rem">📋 Expense History</div>
+        <div id="group-history-list"><div style="color:var(--muted);font-size:0.85rem">No expenses yet.</div></div>
+      </div>
+    </div>
+  </div>
+
+<!-- Add Calendar Event Modal -->
+<div id="add-cal-event-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">📅 Add Event</span><button class="modal-close" onclick="closeModal('add-cal-event-modal')">✕</button></div>
+    <div class="form-group"><label>Event Title</label><input type="text" id="cal-ev-title" class="form-control" placeholder="Priya's Wedding" /></div>
+    <div class="form-group"><label>Event Type (auto-detected)</label><select id="cal-ev-type" class="form-control"><option value="">Auto-detect from title</option><option value="wedding">Wedding</option><option value="birthday">Birthday</option><option value="anniversary">Anniversary</option><option value="festival">Festival</option><option value="trip">Trip</option><option value="housewarming">Housewarming</option><option value="baby_shower">Baby Shower</option><option value="other">Other</option></select></div>
+    <div class="form-group"><label>Event Date</label><input type="date" id="cal-ev-date" class="form-control" /></div>
+    <div class="form-group"><label>Location (optional)</label><input type="text" id="cal-ev-location" class="form-control" placeholder="Mumbai" /></div>
+    <button class="btn btn-primary" style="width:100%" onclick="addCalEvent()">Add Event</button>
+  </div>
+</div>
+
+<!-- Add Group Modal -->
+<div id="add-group-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">👥 Create Group</span><button class="modal-close" onclick="closeModal('add-group-modal')">✕</button></div>
+    <div class="form-group"><label>Group Name</label><input type="text" id="grp-name" class="form-control" placeholder="Goa Trip 2026" /></div>
+    <div class="form-group"><label>Description (optional)</label><input type="text" id="grp-desc" class="form-control" placeholder="4 friends" /></div>
+    <button class="btn btn-primary" style="width:100%" onclick="createGroup()">Create Group</button>
+    <div id="group-create-result" style="margin-top:0.75rem"></div>
+    <!-- Add members after creation -->
+    <div id="add-members-section" style="display:none;margin-top:1rem">
+      <div style="font-weight:600;margin-bottom:0.5rem;font-size:0.88rem">Add Members</div>
+      <div id="members-added" style="margin-bottom:0.5rem"></div>
+      <div style="display:flex;gap:0.5rem">
+        <input type="text" id="member-name" class="form-control" placeholder="Member name" />
+        <button class="btn btn-outline btn-sm" onclick="addMember()">Add</button>
+      </div>
+      <button class="btn btn-primary" style="width:100%;margin-top:0.75rem" onclick="closeModal('add-group-modal');loadGroups()">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Event Modal -->
+<div id="add-event-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Create Gift Event</span><button class="modal-close" onclick="closeModal('add-event-modal')">✕</button></div>
+    <div class="form-group"><label>Event Name</label><input type="text" id="ev-name" class="form-control" placeholder="Rahul's Wedding" /></div>
+    <div class="form-group"><label>Event Type</label><select id="ev-type" class="form-control"><option>wedding</option><option>birthday</option><option>housewarming</option><option>baby_shower</option><option>anniversary</option><option>festival</option><option>other</option></select></div>
+    <div class="form-group"><label>Event Date</label><input type="date" id="ev-date" class="form-control" /></div>
+    <div class="form-group"><label>Notes</label><input type="text" id="ev-notes" class="form-control" /></div>
+    <button class="btn btn-primary" style="width:100%" onclick="submitEvent()">Create Event</button>
+  </div>
+</div>
+
+<!-- Add Gift Record Modal -->
+<div id="add-record-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Add Gift Record</span><button class="modal-close" onclick="closeModal('add-record-modal')">✕</button></div>
+    <div class="form-group"><label>Event</label><select id="rec-event" class="form-control"></select></div>
+    <div class="grid-2">
+      <div class="form-group"><label>Person Name</label><input type="text" id="rec-person" class="form-control" placeholder="Rahul Sharma" /></div>
+      <div class="form-group"><label>Relationship</label><input type="text" id="rec-rel" class="form-control" placeholder="Friend" /></div>
+    </div>
+    <div class="form-group"><label>Phone (optional)</label><input type="tel" id="rec-phone" class="form-control" /></div>
+    <div class="grid-2">
+      <div class="form-group"><label>Direction</label><select id="rec-dir" class="form-control"><option value="received">Received</option><option value="given">Given</option></select></div>
+      <div class="form-group"><label>Amount (₹)</label><input type="number" id="rec-amount" class="form-control" /></div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label>Gift Type</label><select id="rec-gtype" class="form-control"><option>cash</option><option>upi</option><option>cheque</option><option>kind</option><option>other</option></select></div>
+      <div class="form-group"><label>Gift Date</label><input type="date" id="rec-date" class="form-control" /></div>
+    </div>
+    <button class="btn btn-primary" style="width:100%" onclick="addRecord()">Add Gift Record</button>
+  </div>
+</div>
+
+<script>
+let events = [];
+
+const loadEvents = async () => {
+  try {
+    events = await api('GET', '/gifts/events');
+    const container = document.getElementById('events-list');
+    const select = document.getElementById('event-select');
+    const recSelect = document.getElementById('rec-event');
+
+    select.innerHTML = '<option value="">Select Event</option>';
+    recSelect.innerHTML = '';
+    events.forEach(e => {
+      select.innerHTML += `<option value="${e.id}">${e.event_name}</option>`;
+      recSelect.innerHTML += `<option value="${e.id}">${e.event_name}</option>`;
+    });
+
+    if (!events.length) { container.innerHTML = '<p style="color:var(--muted)">No events yet.</p>'; return; }
+    container.innerHTML = events.map(e => `
+      <div style="padding:0.75rem 0;border-bottom:1px solid var(--border)">
+        <div style="display:flex;justify-content:space-between">
+          <strong>${e.event_name}</strong>
+          <span class="badge badge-blue">${e.event_type}</span>
+        </div>
+        <div style="font-size:0.85rem;color:var(--muted);margin-top:0.25rem">${formatDate(e.event_date)}</div>
+        <div style="display:flex;gap:1rem;font-size:0.85rem;margin-top:0.5rem">
+          <span style="color:var(--success)">Received: ${formatINR(e.total_received)}</span>
+          <span style="color:var(--danger)">Given: ${formatINR(e.total_given)}</span>
+        </div>
+      </div>`).join('');
+  } catch (e) { 
+    showToast('Error loading events: ' + e.message, 'error');
+    console.error(e);
+  }
+};
+
+const loadReciprocity = async () => {
+  try {
+    const rows = await api('GET', '/gifts/reciprocity');
+    const container = document.getElementById('reciprocity-list');
+    if (!rows.length) { container.innerHTML = '<p style="color:var(--muted)">No gift records yet.</p>'; return; }
+    container.innerHTML = rows.map(r => {
+      const scoreClass = r.social_score >= 80 ? 'score-high' : r.social_score >= 50 ? 'score-med' : 'score-low';
+      return `
+      <div style="padding:0.75rem 0;border-bottom:1px solid var(--border)">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <strong>${r.person_name}</strong><br>
+            <span style="color:var(--muted);font-size:0.8rem">${r.relationship || ''}</span><br>
+            <div class="social-score ${scoreClass}">Score: ${r.social_score || 50}</div>
+            <div class="intel-tag">${r.intelligence_tag || ''}</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:0.8rem;color:var(--muted)">${r.you_owe ? 'You owe them' : 'They owe you'}</div>
+            <div style="font-weight:700;color:${r.you_owe ? 'var(--danger)' : 'var(--success)'}">${formatINR(Math.abs(r.balance))}</div>
+            <div style="font-size:0.75rem;color:var(--muted)">Suggest: ${formatINR(r.suggested_next_gift)}</div>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  } catch (e) {}
+};
+
+const loadRecords = async () => {
+  const eventId = document.getElementById('event-select').value;
+  if (!eventId) return;
+  try {
+    const [rows, summary] = await Promise.all([
+      api('GET', `/gifts/records/${eventId}`),
+      api('GET', `/gifts/event-summary/${eventId}`)
+    ]);
+    const container = document.getElementById('records-table');
+    let html = '';
+
+    if (summary) {
+      html += `
+        <div style="background:rgba(99,102,241,0.05); padding:1rem; border-radius:8px; margin-bottom:1rem; border:1px solid rgba(99,102,241,0.2)">
+          <div style="font-weight:bold; margin-bottom:0.5rem; color:var(--primary)">Event Analytics</div>
+          <div style="display:flex; gap:2rem; font-size:0.9rem">
+            <div><strong>Total Received:</strong> ${formatINR(summary.total_received)}</div>
+            <div><strong>Average Gift:</strong> ${formatINR(summary.average_gift_value)}</div>
+            <div><strong>Top Contributors:</strong> ${summary.top_contributors.map(t => t.person_name).join(', ') || 'None'}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (!rows.length) { 
+      container.innerHTML = html + '<p style="color:var(--muted)">No gifts recorded for this event.</p>'; 
+      return; 
+    }
+    
+    html += `<div class="table-wrap"><table>
+      <thead><tr><th>Person</th><th>Relationship</th><th>Direction</th><th>Amount</th><th>Type</th><th>Date</th></tr></thead>
+      <tbody>${rows.map(r => `<tr>
+        <td><strong>${r.person_name}</strong></td>
+        <td style="color:var(--muted)">${r.relationship || '—'}</td>
+        <td><span class="badge ${r.direction === 'received' ? 'badge-green' : 'badge-red'}">${r.direction}</span></td>
+        <td style="font-weight:600;color:${r.direction === 'received' ? 'var(--success)' : 'var(--danger)'}">${formatINR(r.amount)}</td>
+        <td style="color:var(--muted)">${r.gift_type}</td>
+        <td style="color:var(--muted)">${formatDate(r.gift_date)}</td>
+      </tr>`).join('')}</tbody>
+    </table></div>`;
+
+    container.innerHTML = html;
+  } catch (e) {
+    showToast('Error loading records: ' + e.message, 'error');
+    console.error(e);
+  }
+};
+
+const submitEvent = async () => {
+  const name = document.getElementById('ev-name').value.trim();
+  const date = document.getElementById('ev-date').value;
+  if (!name || !date) return showToast('Event Name and Date are required', 'error');
+
+  try {
+    await api('POST', '/gifts/events', { event_name: name, event_type: document.getElementById('ev-type').value, event_date: date, notes: document.getElementById('ev-notes').value });
+    closeModal('add-event-modal');
+    showToast('Event created!');
+    loadEvents();
+  } catch (e) { showToast(e.message, 'error'); }
+};
+
+const addRecord = async () => {
+  const eventId = document.getElementById('rec-event').value;
+  const person = document.getElementById('rec-person').value.trim();
+  const amount = document.getElementById('rec-amount').value;
+  
+  if (!eventId || !person || !amount) return showToast('Event, Person Name, and Amount are required', 'error');
+
+  try {
+    await api('POST', '/gifts/records', {
+      event_id: document.getElementById('rec-event').value,
+      person_name: document.getElementById('rec-person').value,
+      relationship: document.getElementById('rec-rel').value,
+      phone: document.getElementById('rec-phone').value,
+      direction: document.getElementById('rec-dir').value,
+      amount: document.getElementById('rec-amount').value,
+      gift_type: document.getElementById('rec-gtype').value,
+      gift_date: document.getElementById('rec-date').value
+    });
+    closeModal('add-record-modal');
+    showToast('Gift recorded!');
+    loadEvents();
+    loadReciprocity();
+    loadRecords();
+  } catch (e) { showToast(e.message, 'error'); }
+};
+
+const loadAnalytics = async () => {
+  try {
+    const data = await api('GET', '/gifts/analytics');
+    
+    const topNames = data.topContributors.map(t => t.person_name);
+    const topTotals = data.topContributors.map(t => t.total);
+    
+    new Chart(document.getElementById('topContributorsChart'), {
+      type: 'bar',
+      data: {
+        labels: topNames,
+        datasets: [{ label: 'Total Received (₹)', data: topTotals, backgroundColor: '#6366f1' }]
+      },
+      options: { responsive: true, plugins: { title: { display: true, text: 'Top Contributors' } } }
+    });
+
+    const types = data.giftTypes.map(t => t.gift_type);
+    const typeCounts = data.giftTypes.map(t => t.count);
+
+    new Chart(document.getElementById('giftTypesChart'), {
+      type: 'pie',
+      data: {
+        labels: types,
+        datasets: [{ data: typeCounts, backgroundColor: ['#10b981', '#f59e0b', '#ef4444', '#3b82f6', '#8b5cf6'] }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'Gift Types' } } }
+    });
+  } catch (e) {}
+};
+
+const loadReminders = async () => {
+  try {
+    const data = await api('GET', '/gifts/reminders');
+    const container = document.getElementById('reminders-container');
+    if (!data.length) return;
+    
+    container.innerHTML = data.map(r => `
+      <div style="background:rgba(239, 68, 68, 0.1); border-left: 4px solid var(--danger); padding: 1rem; margin-bottom: 1.5rem; border-radius: 4px;">
+        <strong>⚠️ Upcoming Event Reminder:</strong> ${r.message}
+      </div>
+    `).join('');
+  } catch (e) {}
+};
+
+loadEvents();
+loadReciprocity();
+loadAnalytics();
+loadReminders();
+
+const loadGiftHistory = async () => {
+  const el = document.getElementById('gift-history-card');
+  try {
+    const data = await api('GET', '/starter/gift-history').catch(() => null);
+    if (!data?.balances?.length) { el.innerHTML = ''; return; }
+    el.innerHTML = `<div class="card" style="background:rgba(99,102,241,0.05);border:1px solid rgba(99,102,241,0.2)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem">
+        <div style="font-weight:700">🎁 Gift Balance Summary</div>
+        <div style="display:flex;gap:1rem;align-items:center">
+          <span style="font-size:0.82rem;color:var(--muted)">Given: <strong style="color:var(--danger)">₹${data.total_given?.toLocaleString('en-IN')}</strong></span>
+          <span style="font-size:0.82rem;color:var(--muted)">Received: <strong style="color:var(--success)">₹${data.total_received?.toLocaleString('en-IN')}</strong></span>
+          <span class="badge badge-blue">Starter</span>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:0.4rem">
+        ${data.balances.map(b => `<div style="display:flex;justify-content:space-between;align-items:center;padding:0.5rem;background:var(--dark);border-radius:6px">
+          <strong>${b.person}</strong>
+          <div style="display:flex;gap:1rem;font-size:0.85rem">
+            <span style="color:var(--danger)">Given: ₹${b.given?.toLocaleString('en-IN')}</span>
+            <span style="color:var(--success)">Received: ₹${b.received?.toLocaleString('en-IN')}</span>
+            <span style="font-weight:700;color:${b.net >= 0 ? 'var(--success)' : 'var(--danger)'}">${b.net >= 0 ? `They owe ₹${b.net}` : `You owe ₹${Math.abs(b.net)}`}</span>
+          </div>
+        </div>`).join('')}
+      </div>
+    </div>`;
+  } catch (e) { el.innerHTML = ''; }
+};
+
+// ═══ CALENDAR EVENTS ═══
+const syncCalendar = async () => {
+  showToast('Syncing calendar...');
+  try {
+    const data = await api('POST', '/events/sync', {});
+    showToast(`Synced ${data.synced} event(s)!`);
+    loadCalEvents();
+    loadPredictions();
+  } catch(e) { showToast(e.message, 'error'); }
+};
+
+const addCalEvent = async () => {
+  const title = document.getElementById('cal-ev-title').value.trim();
+  const date  = document.getElementById('cal-ev-date').value;
+  if (!title || !date) return showToast('Title and date required', 'error');
+  try {
+    await api('POST', '/events', { title, event_type: document.getElementById('cal-ev-type').value || undefined, event_date: date, location: document.getElementById('cal-ev-location').value || undefined });
+    closeModal('add-cal-event-modal');
+    showToast('Event added!');
+    loadCalEvents();
+    loadPredictions();
+  } catch(e) { showToast(e.message, 'error'); }
+};
+
+const loadCalEvents = async () => {
+  const el = document.getElementById('cal-events-list');
+  try {
+    const data = await api('GET', '/events?upcoming_only=true');
+    if (!data.events.length) { el.innerHTML = '<div style="color:var(--muted);font-size:0.85rem;text-align:center;padding:1rem">No upcoming events. Add one or sync your calendar.</div>'; return; }
+    const typeEmoji = { wedding:'💍', birthday:'🎂', anniversary:'💑', festival:'🎉', trip:'✈️', housewarming:'🏠', baby_shower:'👶', other:'📅' };
+    el.innerHTML = data.events.map(e => {
+      const days = Math.ceil((new Date(e.event_date) - new Date()) / 86400000);
+      const urgency = days <= 7 ? 'var(--danger)' : days <= 14 ? 'var(--warning)' : 'var(--primary)';
+      return `<div style="display:flex;align-items:center;justify-content:space-between;padding:0.75rem 0;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:0.5rem">
+        <div style="display:flex;align-items:center;gap:0.75rem">
+          <span style="font-size:1.5rem">${typeEmoji[e.event_type]||'📅'}</span>
+          <div>
+            <div style="font-weight:700;font-size:0.9rem">${e.title}</div>
+            <div style="font-size:0.75rem;color:var(--muted)">${e.event_type} · ${e.event_date}${e.location?' · '+e.location:''}</div>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-weight:700;color:${urgency}">${days <= 0 ? 'Today!' : days + ' days'}</div>
+          <button class="btn btn-outline btn-sm" style="margin-top:4px" onclick="deleteCalEvent(${e.id})">✕</button>
+        </div>
+      </div>`;
+    }).join('');
+  } catch(e) { el.innerHTML = '<div style="color:var(--muted);font-size:0.85rem">Could not load events.</div>'; }
+};
+
+const deleteCalEvent = async (id) => {
+  if (!confirm('Delete this event?')) return;
+  try { await api('DELETE', `/events/${id}`); showToast('Deleted.'); loadCalEvents(); loadPredictions(); }
+  catch(e) { showToast(e.message, 'error'); }
+};
+
+const loadPredictions = async () => {
+  const el = document.getElementById('predictions-list');
+  const totEl = document.getElementById('predictions-total');
+  try {
+    const data = await api('GET', '/events/predictions');
+    if (!data.predictions.length) { el.innerHTML = '<div style="color:var(--muted);font-size:0.85rem;text-align:center;padding:1rem">No upcoming events in next 90 days.</div>'; totEl.innerHTML=''; return; }
+    const alertColor = { critical:'var(--danger)', high:'var(--warning)', medium:'var(--primary)', low:'var(--muted)' };
+    el.innerHTML = data.predictions.map(p => {
+      const pred = p.prediction;
+      return `<div style="padding:0.75rem;border:1px solid var(--border);border-radius:10px;margin-bottom:0.6rem;border-left:4px solid ${alertColor[pred.alert_level]||'var(--border)'}">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:0.5rem">
+          <div>
+            <div style="font-weight:700;font-size:0.88rem">${p.event.title}</div>
+            <div style="font-size:0.75rem;color:var(--muted)">${p.event.event_type} · ${pred.days_until} days away</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-weight:800;color:var(--primary)">₹${pred.suggested_budget.toLocaleString('en-IN')}</div>
+            <div style="font-size:0.72rem;color:var(--muted)">suggested budget</div>
+          </div>
+        </div>
+        <div style="margin-top:0.5rem;font-size:0.75rem;color:var(--muted)">
+          Categories: ${pred.predicted_categories.join(', ')} &nbsp;·&nbsp;
+          Range: ₹${pred.budget_range.min.toLocaleString('en-IN')} – ₹${pred.budget_range.max.toLocaleString('en-IN')}
+        </div>
+      </div>`;
+    }).join('');
+    if (data.total_budget_needed > 0) {
+      totEl.innerHTML = `<div style="padding:0.75rem;background:rgba(99,102,241,0.06);border-radius:8px;font-size:0.85rem;text-align:center">Total budget needed for upcoming events: <strong style="color:var(--primary)">₹${data.total_budget_needed.toLocaleString('en-IN')}</strong></div>`;
+    }
+  } catch(e) { el.innerHTML = '<div style="color:var(--muted);font-size:0.85rem">Could not load predictions.</div>'; }
+};
+
+// ═══ GROUP EXPENSE SPLITTING ═══
+let activeGroupId = null;
+let activeGroupMembers = [];
+
+const createGroup = async () => {
+  const name = document.getElementById('grp-name').value.trim();
+  if (!name) return showToast('Group name required', 'error');
+  try {
+    const data = await api('POST', '/groups', { group_name: name, description: document.getElementById('grp-desc').value });
+    activeGroupId = data.group_id;
+    document.getElementById('group-create-result').innerHTML = `<div style="color:var(--success);font-size:0.85rem">✅ Group "${name}" created! Now add members.</div>`;
+    document.getElementById('add-members-section').style.display = 'block';
+    showToast('Group created!');
+  } catch(e) { showToast(e.message, 'error'); }
+};
+
+const addMember = async () => {
+  const name = document.getElementById('member-name').value.trim();
+  if (!name || !activeGroupId) return;
+  try {
+    await api('POST', `/groups/${activeGroupId}/members`, { name });
+    document.getElementById('members-added').innerHTML += `<span style="display:inline-block;padding:3px 10px;background:rgba(99,102,241,0.15);border-radius:50px;font-size:0.78rem;margin:2px">${name}</span>`;
+    document.getElementById('member-name').value = '';
+    activeGroupMembers.push({ name });
+    showToast(`${name} added!`);
+  } catch(e) { showToast(e.message, 'error'); }
+};
+
+const loadGroups = async () => {
+  const el = document.getElementById('groups-list');
+  try {
+    const data = await api('GET', '/groups');
+    if (!data.groups.length) { el.innerHTML = '<div style="color:var(--muted);font-size:0.85rem;text-align:center;padding:1rem">No groups yet.</div>'; return; }
+    el.innerHTML = data.groups.map(g => `
+      <div style="padding:0.85rem;border:1px solid var(--border);border-radius:10px;margin-bottom:0.6rem;cursor:pointer;transition:all 0.2s" onclick="selectGroup(${g.id},'${g.group_name.replace(/'/g,"\\'")}')">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-weight:700">👥 ${g.group_name}</div>
+            <div style="font-size:0.75rem;color:var(--muted)">${g.member_count} members · Created ${new Date(g.created_at).toLocaleDateString('en-IN')}</div>
+          </div>
+          <span style="font-size:0.75rem;color:var(--primary)">View →</span>
+        </div>
+      </div>`).join('');
+  } catch(e) { el.innerHTML = '<div style="color:var(--muted);font-size:0.85rem">Could not load groups.</div>'; }
+};
+
+const selectGroup = async (id, name) => {
+  activeGroupId = id;
+  document.getElementById('active-group-name').textContent = name;
+  document.getElementById('add-expense-section').style.display = 'block';
+  document.getElementById('group-balance-section').style.display = 'block';
+  document.getElementById('group-history-section').style.display = 'block';
+  document.getElementById('settle-section').style.display = 'block';
+  // Load members for split preview
+  try {
+    const data = await api('GET', `/groups/${id}/balance`);
+    activeGroupMembers = data.members || [];
+    updateSplitPreview();
+    renderCustomSplits();
+  } catch(e) {}
+  loadGroupBalance();
+  loadGroupHistory();
+};
+
+const updateSplitPreview = () => {
+  const amount = parseFloat(document.getElementById('exp-amount').value || 0);
+  const splitType = document.getElementById('exp-split-type').value;
+  document.getElementById('equal-split-preview').style.display = splitType === 'equal' ? 'block' : 'none';
+  if (splitType === 'equal' && activeGroupMembers.length > 0) {
+    const perPerson = (amount / (activeGroupMembers.length + 1)).toFixed(2);
+    document.getElementById('per-person-amount').textContent = '₹' + parseFloat(perPerson).toLocaleString('en-IN');
+  }
+};
+
+const toggleSplitType = () => {
+  const type = document.getElementById('exp-split-type').value;
+  document.getElementById('equal-split-preview').style.display = type === 'equal' ? 'block' : 'none';
+  document.getElementById('custom-splits-section').style.display = type === 'custom' ? 'block' : 'none';
+  if (type === 'custom') renderCustomSplits();
+  updateSplitPreview();
+};
+
+const renderCustomSplits = () => {
+  const el = document.getElementById('custom-splits-inputs');
+  el.innerHTML = activeGroupMembers.map((m, i) => `
+    <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.4rem">
+      <span style="flex:1;font-size:0.85rem">${m.name}</span>
+      <input type="number" id="split-${i}" class="form-control" style="width:120px" placeholder="₹0" />
+    </div>`).join('');
+};
+
+const addGroupExpense = async () => {
+  if (!activeGroupId) return showToast('Select a group first', 'error');
+  const desc   = document.getElementById('exp-desc').value.trim();
+  const amount = parseFloat(document.getElementById('exp-amount').value);
+  const paidBy = document.getElementById('exp-paid-by').value.trim();
+  const date   = document.getElementById('exp-date').value;
+  if (!desc || !amount || !paidBy) return showToast('Description, amount and paid-by required', 'error');
+
+  const splitType = document.getElementById('exp-split-type').value;
+  let splits;
+  if (splitType === 'equal') {
+    const perPerson = amount / (activeGroupMembers.length + 1);
+    splits = activeGroupMembers.map(m => ({ user_id: m.user_id || null, name: m.name, amount: parseFloat(perPerson.toFixed(2)) }));
+  } else {
+    splits = activeGroupMembers.map((m, i) => ({ user_id: m.user_id || null, name: m.name, amount: parseFloat(document.getElementById('split-'+i)?.value || 0) }));
+  }
+
+  try {
+    await api('POST', `/groups/${activeGroupId}/expense`, { paid_by_name: paidBy, description: desc, total_amount: amount, split_type: splitType, splits, expense_date: date || new Date().toISOString().split('T')[0] });
+    showToast('Expense added!');
+    document.getElementById('exp-desc').value = '';
+    document.getElementById('exp-amount').value = '';
+    loadGroupBalance();
+    loadGroupHistory();
+  } catch(e) { showToast(e.message, 'error'); }
+};
+
+const loadGroupBalance = async () => {
+  if (!activeGroupId) return;
+  const el = document.getElementById('group-balance-list');
+  try {
+    const data = await api('GET', `/groups/${activeGroupId}/balance`);
+    if (!data.settlements.length) {
+      el.innerHTML = '<div style="color:var(--success);font-size:0.85rem;text-align:center;padding:0.75rem">✅ All settled! No one owes anyone.</div>';
+      return;
+    }
+    el.innerHTML = `<div style="font-size:0.78rem;color:var(--muted);margin-bottom:0.5rem">${data.total_transactions_needed} payment(s) needed to settle all debts:</div>` +
+      data.settlements.map(s => `
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:0.6rem 0.75rem;border:1px solid var(--border);border-radius:8px;margin-bottom:0.4rem;flex-wrap:wrap;gap:0.5rem">
+          <div style="font-size:0.85rem">
+            <strong style="color:var(--danger)">${s.from_name}</strong>
+            <span style="color:var(--muted)"> pays </span>
+            <strong style="color:var(--success)">${s.to_name}</strong>
+          </div>
+          <strong style="color:var(--primary)">₹${s.amount.toLocaleString('en-IN')}</strong>
+        </div>`).join('');
+    // Pre-fill settle form with first settlement
+    if (data.settlements[0]) {
+      document.getElementById('settle-from').value = data.settlements[0].from_name;
+      document.getElementById('settle-to').value   = data.settlements[0].to_name;
+      document.getElementById('settle-amount').value = data.settlements[0].amount;
+    }
+  } catch(e) { el.innerHTML = '<div style="color:var(--muted);font-size:0.85rem">Could not load balance.</div>'; }
+};
+
+const loadGroupHistory = async () => {
+  if (!activeGroupId) return;
+  const el = document.getElementById('group-history-list');
+  try {
+    const data = await api('GET', `/groups/${activeGroupId}/history`);
+    if (!data.expenses.length) { el.innerHTML = '<div style="color:var(--muted);font-size:0.85rem">No expenses yet.</div>'; return; }
+    el.innerHTML = data.expenses.map(e => `
+      <div style="padding:0.6rem 0;border-bottom:1px solid var(--border);font-size:0.85rem">
+        <div style="display:flex;justify-content:space-between">
+          <strong>${e.description}</strong>
+          <strong style="color:var(--primary)">₹${parseFloat(e.total_amount).toLocaleString('en-IN')}</strong>
+        </div>
+        <div style="color:var(--muted);font-size:0.75rem">Paid by ${e.paid_by_name} · ${e.expense_date}</div>
+      </div>`).join('');
+  } catch(e) {}
+};
+
+const recordSettlement = async () => {
+  if (!activeGroupId) return;
+  const from   = document.getElementById('settle-from').value.trim();
+  const to     = document.getElementById('settle-to').value.trim();
+  const amount = document.getElementById('settle-amount').value;
+  if (!from || !to || !amount) return showToast('Fill all settlement fields', 'error');
+  try {
+    await api('POST', `/groups/${activeGroupId}/settle`, { from_name: from, to_name: to, amount: parseFloat(amount), settled_date: new Date().toISOString().split('T')[0] });
+    showToast(`₹${parseFloat(amount).toLocaleString('en-IN')} settlement recorded!`);
+    loadGroupBalance();
+  } catch(e) { showToast(e.message, 'error'); }
+};
+
+// Init calendar + groups
+loadCalEvents();
+loadPredictions();
+loadGroups();
+
+loadGiftHistory();
+</script>
+</div><!-- /.page-container -->
+</div><!-- /.main-content -->
+</div><!-- /.page-layout -->
+
+<script>
+if (!requireAuth()) throw new Error();
+document.getElementById('navbar-placeholder').innerHTML = buildNavbar('Gifts');
+document.getElementById('sidebar-placeholder').innerHTML = buildSidebar('Gifts');
+loadNotifCount();
+</script>
+
+</body>
+</html>

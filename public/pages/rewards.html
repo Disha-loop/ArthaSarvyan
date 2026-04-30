@@ -1,0 +1,1233 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rewards — Artha Sarvyan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/style.css" />
+    <script src="../js/sidebar-toggle.js"></script>
+    <script src="../js/theme-toggle.js"></script>
+    <script src="../js/settings-toggle.js"></script>
+    <script src="/js/chart.min.js"></script>
+    <style>
+      /* ── ENHANCED STAT CARDS FOR DARK MODE ── */
+      .rw-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      }
+      .rw-stat-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 1.1rem 1rem;
+        box-shadow: var(--shadow-sm);
+        position: relative;
+        overflow: hidden;
+        transition:
+          box-shadow 0.2s,
+          transform 0.2s;
+      }
+      .rw-stat-card:hover {
+        box-shadow: var(--shadow-md);
+        transform: translateY(-2px);
+      }
+      .rw-stat-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 3px;
+        height: 100%;
+      }
+      .rw-stat-card.gold::before {
+        background: var(--gold);
+      }
+      .rw-stat-card.danger::before {
+        background: #dc3545;
+      }
+      .rw-stat-card.teal::before {
+        background: var(--teal);
+      }
+      .rw-stat-card.navy::before {
+        background: var(--navy);
+      }
+      .rw-stat-card.orange::before {
+        background: #f97316;
+      }
+      .rsc-icon {
+        font-size: 1.3rem;
+        margin-bottom: 0.5rem;
+      }
+      .rsc-val {
+        font-family: "Playfair Display", serif;
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--text);
+        line-height: 1;
+        margin-bottom: 0.2rem;
+      }
+      .rsc-label {
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      /* ── ENHANCED SECTION HEADING ── */
+      .sec-heading {
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-bottom: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+      .sec-heading::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+      }
+
+      /* ── ENHANCED FORM STYLING FOR DARK MODE ── */
+      .form-control {
+        background: var(--input-bg) !important;
+        border: 1px solid var(--border) !important;
+        color: var(--text) !important;
+        border-radius: var(--radius) !important;
+        padding: 0.75rem 1rem !important;
+        font-size: 0.9rem !important;
+        transition: all 0.2s ease !important;
+      }
+      .form-control:focus {
+        border-color: var(--primary) !important;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1) !important;
+        outline: none !important;
+      }
+      .form-control::placeholder {
+        color: var(--muted) !important;
+        opacity: 0.7 !important;
+      }
+      
+      .form-label {
+        color: var(--text) !important;
+        font-weight: 600 !important;
+        font-size: 0.85rem !important;
+        margin-bottom: 0.5rem !important;
+        display: block !important;
+      }
+      
+      /* Enhanced card and text styling */
+      .card-title {
+        color: var(--text) !important;
+      }
+      
+      /* Enhanced modal styling */
+      .modal-box {
+        background: var(--card) !important;
+        border: 1px solid var(--border) !important;
+        color: var(--text) !important;
+      }
+      
+      .modal-title {
+        color: var(--text) !important;
+      }
+
+      /* ── EXPIRY BANNERS ── */
+      .expiry-banner {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        padding: 0.9rem 1rem;
+        border-radius: var(--radius);
+        border: 1px solid;
+        margin-bottom: 0.6rem;
+        transition: transform 0.2s;
+      }
+      .expiry-banner:hover {
+        transform: translateX(3px);
+      }
+      .expiry-banner.critical {
+        background: #fef2f2;
+        border-color: #fecaca;
+        border-left: 3px solid #dc3545;
+      }
+      .expiry-banner.warning {
+        background: #fffbeb;
+        border-color: #fde68a;
+        border-left: 3px solid var(--gold);
+      }
+      [data-theme="dark"] .expiry-banner.critical {
+        background: rgba(248, 113, 113, 0.08);
+        border-color: rgba(248, 113, 113, 0.3);
+      }
+      [data-theme="dark"] .expiry-banner.warning {
+        background: rgba(252, 211, 77, 0.08);
+        border-color: rgba(252, 211, 77, 0.3);
+      }
+      .eb-icon {
+        font-size: 1.3rem;
+        flex-shrink: 0;
+      }
+      .eb-main {
+        flex: 1;
+      }
+      .eb-title {
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.2rem;
+      }
+      .eb-sub {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+      }
+      .eb-hint {
+        font-size: 0.72rem;
+        color: var(--muted);
+        margin-top: 0.25rem;
+      }
+      .eb-days {
+        font-size: 0.82rem;
+        font-weight: 700;
+        flex-shrink: 0;
+        align-self: center;
+      }
+      .eb-days.critical {
+        color: #dc3545;
+      }
+      .eb-days.warning {
+        color: var(--gold);
+      }
+
+      /* ── CHARTS ROW ── */
+      .charts-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+      .chart-inner {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 200px;
+      }
+
+      /* ── PLATFORM BARS ── */
+      .pb-row {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 0.75rem;
+      }
+      .pb-name {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        width: 95px;
+        flex-shrink: 0;
+        text-transform: capitalize;
+      }
+      .pb-track {
+        flex: 1;
+        height: 8px;
+        background: var(--border);
+        border-radius: 99px;
+        overflow: hidden;
+      }
+      .pb-fill {
+        height: 100%;
+        border-radius: 99px;
+        transition: width 0.6s ease;
+      }
+      .pb-val {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        width: 55px;
+        text-align: right;
+        flex-shrink: 0;
+      }
+
+      /* ── SUGGESTIONS ── */
+      .sug-card {
+        padding: 1rem;
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        margin-bottom: 0.75rem;
+        background: var(--card);
+        transition:
+          box-shadow 0.2s,
+          transform 0.2s;
+      }
+      .sug-card:hover {
+        box-shadow: var(--shadow-sm);
+        transform: translateX(3px);
+      }
+      .sug-card.urgent {
+        border-left: 3px solid #dc3545;
+        background: #fef2f2;
+      }
+      .sug-card.medium {
+        border-left: 3px solid #6366f1;
+        background: #eef2ff;
+      }
+      [data-theme="dark"] .sug-card.urgent {
+        background: rgba(248, 113, 113, 0.08);
+        border-color: rgba(248, 113, 113, 0.3);
+      }
+      [data-theme="dark"] .sug-card.medium {
+        background: rgba(99, 102, 241, 0.08);
+        border-color: rgba(99, 102, 241, 0.3);
+      }
+      .sug-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 0.5rem;
+        margin-bottom: 0.4rem;
+      }
+      .sug-title {
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+      .sug-body {
+        font-size: 0.82rem;
+        color: var(--text-secondary);
+        line-height: 1.6;
+      }
+      .sug-value {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--gold);
+        margin-top: 0.35rem;
+      }
+
+      /* ── FILTER TABS ── */
+      .filter-tabs {
+        display: flex;
+        gap: 0.35rem;
+        flex-wrap: wrap;
+      }
+      .ftab {
+        padding: 0.4rem 0.9rem;
+        border-radius: 7px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        background: var(--gray-100);
+        color: var(--gray-600);
+        border: 1.5px solid transparent;
+        font-family: "DM Sans", sans-serif;
+        transition: all 0.2s;
+      }
+      .ftab:hover {
+        border-color: var(--gray-300);
+        color: var(--navy);
+      }
+      .ftab.active {
+        background: var(--gold-light);
+        color: var(--gold);
+        border-color: rgba(201, 146, 46, 0.35);
+      }
+
+      /* ── REWARD CARDS GRID ── */
+      .reward-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+        gap: 1rem;
+      }
+      .rw-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 1.25rem;
+        box-shadow: var(--shadow-sm);
+        transition:
+          box-shadow 0.2s,
+          transform 0.2s;
+        border-top-width: 3px;
+      }
+      .rw-card:hover {
+        box-shadow: var(--shadow-md);
+        transform: translateY(-2px);
+      }
+      .rw-card.expiring {
+        border-color: #fecaca;
+        background: #fef2f2;
+      }
+      [data-theme="dark"] .rw-card.expiring {
+        border-color: rgba(248, 113, 113, 0.35);
+        background: rgba(248, 113, 113, 0.07);
+      }
+      .rw-card.redeemed {
+        opacity: 0.6;
+      }
+      .rw-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 0.85rem;
+      }
+      .rw-platform {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+      .rw-type {
+        font-size: 0.72rem;
+        color: var(--muted);
+        margin-top: 0.15rem;
+        text-transform: capitalize;
+      }
+      .rw-amount {
+        font-family: "Playfair Display", serif;
+        font-size: 1.4rem;
+        font-weight: 700;
+        text-align: right;
+      }
+      .rw-info-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+        margin: 0.75rem 0;
+        background: var(--hover);
+        border-radius: 8px;
+        padding: 0.75rem;
+      }
+      .rw-info-val {
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+      .rw-info-lbl {
+        font-size: 0.65rem;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin-top: 0.1rem;
+      }
+      .best-box {
+        background: var(--gold-light);
+        border: 1px solid rgba(201, 146, 46, 0.25);
+        border-radius: 8px;
+        padding: 0.7rem 0.85rem;
+        font-size: 0.8rem;
+        color: var(--text);
+        line-height: 1.5;
+        margin-bottom: 0.75rem;
+      }
+      .best-box strong {
+        color: var(--gold);
+      }
+      .rw-desc {
+        font-size: 0.75rem;
+        color: var(--muted);
+        margin-bottom: 0.75rem;
+      }
+      .rw-actions {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+
+      /* ── EXPIRY BAR ── */
+      .expiry-bar-track {
+        height: 4px;
+        background: var(--gray-200);
+        border-radius: 99px;
+        overflow: hidden;
+        margin: 0.5rem 0 0.75rem;
+      }
+      .expiry-bar-fill {
+        height: 100%;
+        border-radius: 99px;
+        transition: width 0.6s ease;
+      }
+
+      /* ── EXPIRY BADGES ── */
+      .badge-exp {
+        display: inline-flex;
+        align-items: center;
+        font-size: 0.68rem;
+        font-weight: 700;
+        padding: 0.2rem 0.6rem;
+        border-radius: 50px;
+      }
+      .badge-exp.red {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+      .badge-exp.yellow {
+        background: #fef3c7;
+        color: #92400e;
+      }
+      .badge-exp.green {
+        background: var(--teal-light);
+        color: #065f46;
+      }
+      .badge-exp.gray {
+        background: var(--gray-100);
+        color: var(--gray-600);
+      }
+      [data-theme="dark"] .badge-exp.red {
+        background: rgba(248, 113, 113, 0.18);
+        color: #FCA5A5;
+      }
+      [data-theme="dark"] .badge-exp.yellow {
+        background: rgba(252, 211, 77, 0.18);
+        color: #FCD34D;
+      }
+      [data-theme="dark"] .badge-exp.green {
+        background: rgba(52, 211, 153, 0.18);
+        color: #6EE7B7;
+      }
+
+      /* ── MODAL ── */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(4px);
+      }
+      .modal-overlay.hidden {
+        display: none;
+      }
+      .modal-box {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 2rem;
+        width: 100%;
+        max-width: 460px;
+        max-height: 90vh;
+        overflow-y: auto;
+        box-shadow: var(--shadow-lg);
+      }
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+      }
+      .modal-title {
+        font-family: "Playfair Display", serif;
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+      .modal-close {
+        background: var(--hover);
+        border: none;
+        color: var(--text-secondary);
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 1rem;
+        transition: background 0.2s;
+      }
+      .modal-close:hover {
+        background: var(--border);
+      }
+      .grid-2-form {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+      }
+
+      /* ── CALC RESULT ── */
+      .calc-result-box {
+        background: var(--gold-light);
+        border: 1px solid rgba(201, 146, 46, 0.25);
+        border-radius: var(--radius);
+        padding: 1rem;
+        font-size: 0.88rem;
+        color: var(--text);
+        line-height: 1.6;
+        margin-top: 0.75rem;
+      }
+      .calc-result-box strong {
+        color: var(--gold);
+      }
+
+      /* ── SPINNER / EMPTY ── */
+      .spinner-wrap {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        padding: 2.5rem;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+      .spinner {
+        width: 20px;
+        height: 20px;
+        border: 2.5px solid var(--border);
+        border-top-color: var(--navy);
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .fade-in {
+        animation: fadeUp 0.35s ease;
+      }
+
+      /* ── TOAST ── */
+      .toast {
+        position: fixed;
+        bottom: 1.5rem;
+        right: 1.5rem;
+        padding: 0.75rem 1.25rem;
+        border-radius: 10px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: white;
+        box-shadow: var(--shadow-lg);
+        z-index: 9999;
+        display: none;
+        animation: fadeUp 0.25s ease;
+      }
+      .toast.success {
+        background: var(--teal);
+      }
+      .toast.error {
+        background: #dc3545;
+      }
+
+      /* ── RESPONSIVE ── */
+      @media (max-width: 1024px) {
+        .rw-stats-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .charts-row {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 768px) {
+        .rw-stats-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .reward-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+    <script src="/js/premium-ui.js"></script>
+</head>
+  <body data-page="rewards">
+    <!-- Floating Particle Background -->
+    <div class="floating-particles" aria-hidden="true">
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+    <div id="navbar-placeholder"></div>
+    <div id="toast-container"></div>
+
+    <!-- ═══════════════════════════════════════════════ LAYOUT -->
+    <div class="page-layout">
+      <div id="sidebar-placeholder"></div>
+
+      <!-- MAIN -->
+      <main class="main-content">
+        <!-- PAGE HEADER -->
+        <div class="page-header-row">
+          <div>
+            <h1
+              style="
+                font-family: &quot;Playfair Display&quot;, serif;
+                font-size: 1.7rem;
+                font-weight: 700;
+                color: var(--navy);
+                margin-bottom: 0.25rem;
+              "
+            >
+              🎁 Rewards &amp; Cashback
+            </h1>
+            <p style="font-size: 0.88rem; color: var(--gray-600)">
+              Unified rewards across all platforms — track, optimise and claim
+              before expiry
+            </p>
+          </div>
+          <div style="display: flex; gap: 0.6rem; flex-wrap: wrap">
+            <button
+              class="btn btn-ghost btn-sm"
+              onclick="openModal('calc-modal')"
+            >
+              🧮 Points Calculator
+            </button>
+            <button
+              class="btn btn-primary btn-sm"
+              onclick="openModal('add-modal')"
+            >
+              + Add Reward
+            </button>
+          </div>
+        </div>
+
+        <!-- STAT CARDS -->
+        <div class="rw-stats-grid">
+          <div class="rw-stat-card gold">
+            <div class="rsc-icon">💰</div>
+            <div class="rsc-val" id="rp-total">—</div>
+            <div class="rsc-label">Total Pending</div>
+          </div>
+          <div class="rw-stat-card danger">
+            <div class="rsc-icon">⏰</div>
+            <div class="rsc-val" id="rp-expiring">—</div>
+            <div class="rsc-label">Expiring Soon</div>
+          </div>
+          <div class="rw-stat-card teal">
+            <div class="rsc-icon">✅</div>
+            <div class="rsc-val" id="rp-redeemed">—</div>
+            <div class="rsc-label">Redeemed</div>
+          </div>
+          <div class="rw-stat-card navy">
+            <div class="rsc-icon">💤</div>
+            <div class="rsc-val" id="rp-unused">—</div>
+            <div class="rsc-label">Unused</div>
+          </div>
+          <div class="rw-stat-card orange">
+            <div class="rsc-icon">📈</div>
+            <div class="rsc-val" id="rp-potential">—</div>
+            <div class="rsc-label">Potential Gain</div>
+          </div>
+        </div>
+
+        <!-- EXPIRY BANNERS -->
+        <div
+          id="expiry-section"
+          style="display: none; margin-bottom: 1.5rem"
+          class="card"
+        >
+          <div class="sec-heading">
+            🔥 Expiring Soon —
+            <span
+              id="expiry-risk"
+              style="color: #dc3545; margin-left: 0.3rem"
+            ></span>
+          </div>
+          <div id="expiry-list"></div>
+        </div>
+
+        <!-- CHARTS -->
+        <div class="charts-row">
+          <div class="card">
+            <div class="sec-heading">🍩 Rewards by Platform</div>
+            <div class="chart-inner">
+              <canvas id="pie-chart" style="max-height: 220px"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <div class="sec-heading">📊 Platform Breakdown</div>
+            <div id="platform-bars" style="padding-top: 0.25rem">
+              <div class="spinner-wrap"><div class="spinner"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SMART SUGGESTIONS -->
+        <div class="card" style="margin-bottom: 1.5rem">
+          <div class="sec-heading">💡 Smart Suggestions</div>
+          <div id="suggestions-list">
+            <div class="spinner-wrap">
+              <div class="spinner"></div>
+              <span>Loading suggestions...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ALL REWARDS -->
+        <div class="card">
+          <div class="card-header" style="margin-bottom: 1rem">
+            <div class="card-title">🎁 All Rewards</div>
+            <div class="filter-tabs">
+              <button class="ftab active" id="f-all" onclick="setFilter('all')">
+                All
+              </button>
+              <button
+                class="ftab"
+                id="f-pending"
+                onclick="setFilter('pending')"
+              >
+                Pending
+              </button>
+              <button
+                class="ftab"
+                id="f-expiring"
+                onclick="setFilter('expiring')"
+              >
+                ⏰ Expiring
+              </button>
+              <button
+                class="ftab"
+                id="f-redeemed"
+                onclick="setFilter('redeemed')"
+              >
+                ✅ Redeemed
+              </button>
+            </div>
+          </div>
+          <div class="reward-grid" id="reward-cards">
+            <div class="spinner-wrap" style="grid-column: 1/-1">
+              <div class="spinner"></div>
+              <span>Loading rewards...</span>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <!-- /page-layout -->
+
+    <!-- ═══════════════════════════════════════════════ ADD MODAL -->
+    <div id="add-modal" class="modal-overlay hidden">
+      <div class="modal-box">
+        <div class="modal-header">
+          <span class="modal-title">+ Add Reward</span>
+          <button class="modal-close" onclick="closeModal('add-modal')">
+            ✕
+          </button>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Platform</label>
+          <select id="a-platform" class="form-control">
+            <option value="phonepe">📱 PhonePe</option>
+            <option value="gpay">🔵 GPay</option>
+            <option value="paytm">💙 Paytm</option>
+            <option value="amazon_pay">🛒 Amazon Pay</option>
+            <option value="cred">💳 CRED</option>
+            <option value="hdfc">🏦 HDFC</option>
+            <option value="icici">🏦 ICICI</option>
+            <option value="sbi">🏦 SBI</option>
+            <option value="axis">🏦 Axis</option>
+            <option value="mobikwik">💜 MobiKwik</option>
+            <option value="other">🎁 Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Reward Type</label>
+          <select id="a-type" class="form-control">
+            <option value="cashback">Cashback</option>
+            <option value="points">Points</option>
+            <option value="voucher">Voucher</option>
+            <option value="wallet_balance">Wallet Balance</option>
+          </select>
+        </div>
+        <div class="grid-2-form">
+          <div class="form-group">
+            <label class="form-label">Amount (₹)</label>
+            <input
+              type="number"
+              id="a-amount"
+              class="form-control"
+              placeholder="250"
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Expiry Date</label>
+            <input type="date" id="a-expiry" class="form-control" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label"
+            >Description
+            <span style="font-weight: 400; color: var(--gray-400)"
+              >(optional)</span
+            ></label
+          >
+          <input
+            type="text"
+            id="a-desc"
+            class="form-control"
+            placeholder="Cashback on Swiggy order"
+          />
+        </div>
+        <button
+          class="btn btn-primary"
+          style="width: 100%"
+          onclick="addReward()"
+        >
+          Add Reward
+        </button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════ CALCULATOR MODAL -->
+    <div id="calc-modal" class="modal-overlay hidden">
+      <div class="modal-box">
+        <div class="modal-header">
+          <span class="modal-title">🧮 Points → ₹ Calculator</span>
+          <button class="modal-close" onclick="closeModal('calc-modal')">
+            ✕
+          </button>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Platform</label>
+          <select id="c-platform" class="form-control" onchange="calcPoints()">
+            <option value="hdfc">HDFC (1 pt = ₹0.25)</option>
+            <option value="icici">ICICI (1 pt = ₹0.25)</option>
+            <option value="sbi">SBI (1 pt = ₹0.25)</option>
+            <option value="axis">Axis (1 pt = ₹0.20)</option>
+            <option value="cred">CRED (1 pt = ₹0.25)</option>
+            <option value="amazon_pay">Amazon Pay (1 pt = ₹1.00)</option>
+            <option value="phonepe">PhonePe (1 pt = ₹1.00)</option>
+            <option value="gpay">GPay (1 pt = ₹1.00)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Points / Amount</label>
+          <input
+            type="number"
+            id="c-points"
+            class="form-control"
+            placeholder="e.g. 1000"
+            oninput="calcPoints()"
+          />
+        </div>
+        <div id="calc-result"></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════ SCRIPTS -->
+    <script src="/js/utils.js"></script>
+    <script>
+      // ── Init navbar + sidebar ─────────────────────────────
+      if (!requireAuth()) throw new Error();
+      document.getElementById('navbar-placeholder').innerHTML = buildNavbar('Rewards');
+      document.getElementById('sidebar-placeholder').innerHTML = buildSidebar('Rewards');
+      loadNotifCount();
+
+      // ── API helper ────────────────────────────────────────
+      const RA = async (method, path, body) => {
+        const r = await fetch('/api/rewards' + path, {
+          method,
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getToken() },
+          body: body ? JSON.stringify(body) : undefined
+        });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || 'Request failed');
+        return d;
+      };
+
+      // ── Formatters ────────────────────────────────────────
+      const fmt     = v => '₹' + Number(v||0).toLocaleString('en-IN');
+      const fmtK    = v => { const n = Number(v||0); return n >= 1000 ? '₹' + (n/1000).toFixed(1) + 'k' : fmt(n); };
+      const fmtDate = d => d ? new Date(d).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }) : '—';
+
+      // ── Platform config ───────────────────────────────────
+      const ICONS   = { phonepe:'📱', gpay:'🔵', paytm:'💙', amazon_pay:'🛒', cred:'💳', hdfc:'🏦', icici:'🏦', sbi:'🏦', axis:'🏦', mobikwik:'💜', other:'🎁' };
+      const COLORS  = { phonepe:'#6366F1', gpay:'#3B82F6', paytm:'#06B6D4', amazon_pay:'#F59E0B', cred:'#8B5CF6', hdfc:'#1D9E75', icici:'#F97316', sbi:'#3B82F6', axis:'#EC4899', mobikwik:'#A855F7', other:'#6B7280' };
+      const RATES   = { hdfc:0.25, icici:0.25, sbi:0.25, axis:0.20, cred:0.25, amazon_pay:1, phonepe:1, gpay:1 };
+
+      let allRewards = [], filterMode = 'all', pieChart = null;
+
+      // ── Modal ─────────────────────────────────────────────
+      document.querySelectorAll('.modal-overlay').forEach(m =>
+        m.addEventListener('click', e => { if (e.target === m) m.classList.add('hidden'); })
+      );
+
+      // ── Render stats ──────────────────────────────────────
+      function renderStats(d) {
+        document.getElementById('rp-total').textContent     = fmtK(d.totals.total_rewards_value);
+        document.getElementById('rp-expiring').textContent  = fmtK(d.totals.expiring_soon_value);
+        document.getElementById('rp-redeemed').textContent  = fmtK(d.totals.redeemed_value);
+        document.getElementById('rp-unused').textContent    = fmtK(d.totals.unused_value);
+        document.getElementById('rp-potential').textContent = fmtK(d.totals.potential_savings);
+      }
+
+      // ── Expiry banners ────────────────────────────────────
+      function renderExpiryBanners(expiring) {
+        const sec = document.getElementById('expiry-section');
+        if (!expiring.length) { sec.style.display = 'none'; return; }
+        sec.style.display = 'block';
+        document.getElementById('expiry-risk').textContent =
+          fmt(expiring.reduce((s, r) => s + r.real_value, 0)) + ' at risk';
+        document.getElementById('expiry-list').innerHTML = expiring.map(r => {
+          const isCritical = r.days_until_expiry <= 3;
+          const icon = ICONS[r.platform] || '🎁';
+          return `
+            <div class="expiry-banner ${isCritical ? 'critical' : 'warning'}">
+              <div class="eb-icon">${icon}</div>
+              <div class="eb-main">
+                <div class="eb-title">${r.platform} — ${fmt(r.real_value)}</div>
+                <div class="eb-sub">Expires ${fmtDate(r.expiry_date)} · ${r.days_until_expiry} day(s) left</div>
+                <div class="eb-hint">Open ${r.platform} app → Rewards → Redeem now</div>
+              </div>
+              <div class="eb-days ${isCritical ? 'critical' : 'warning'}">${r.days_until_expiry}d left</div>
+            </div>`;
+        }).join('');
+      }
+
+      // ── Platform breakdown + pie chart ────────────────────
+      function renderPlatformBreakdown(rewards) {
+        const map = {};
+        rewards.filter(r => r.status === 'pending')
+               .forEach(r => { map[r.platform] = (map[r.platform] || 0) + r.real_value; });
+        const sorted = Object.entries(map).sort((a, b) => b[1] - a[1]);
+        const max = sorted[0] ? sorted[0][1] : 1;
+
+        document.getElementById('platform-bars').innerHTML = sorted.length
+          ? sorted.map(([pl, v]) => `
+              <div class="pb-row">
+                <span class="pb-name">${ICONS[pl] || '🎁'} ${pl}</span>
+                <div class="pb-track">
+                  <div class="pb-fill" style="width:${Math.round((v/max)*100)}%;background:${COLORS[pl] || '#6B7280'}"></div>
+                </div>
+                <span class="pb-val">${fmtK(v)}</span>
+              </div>`).join('')
+          : '<div style="color:var(--gray-400);font-size:0.85rem;padding:1rem 0">No pending rewards to display.</div>';
+
+        if (pieChart) pieChart.destroy();
+        const ctx = document.getElementById('pie-chart');
+        if (ctx && sorted.length) {
+          pieChart = new Chart(ctx.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+              labels: sorted.map(e => e[0]),
+              datasets: [{
+                data: sorted.map(e => e[1]),
+                backgroundColor: sorted.map(e => COLORS[e[0]] || '#6B7280'),
+                borderWidth: 2, borderColor: '#ffffff'
+              }]
+            },
+            options: {
+              responsive: true,
+              plugins: {
+                legend: { position: 'bottom', labels: { color: '#495057', font: { size: 11, family: 'DM Sans' }, padding: 12 } },
+                tooltip: { callbacks: { label: c => ' ' + fmt(c.raw) } }
+              }
+            }
+          });
+        } else if (ctx) {
+          ctx.parentElement.innerHTML = '<div style="text-align:center;padding:2rem;color:var(--gray-400);font-size:0.85rem">No data to chart yet.</div>';
+        }
+      }
+
+      // ── Suggestions ───────────────────────────────────────
+      function renderSuggestions(suggestions) {
+        const el = document.getElementById('suggestions-list');
+        if (!suggestions || !suggestions.length) {
+          el.innerHTML = '<div style="color:var(--gray-400);font-size:0.85rem">No suggestions right now. Add rewards with redemption options to get personalised tips.</div>';
+          return;
+        }
+        el.innerHTML = suggestions.map(s => `
+          <div class="sug-card ${s.urgency === 'high' ? 'urgent' : 'medium'}">
+            <div class="sug-header">
+              <div class="sug-title">${s.headline}</div>
+              <span class="badge ${s.urgency === 'high' ? 'badge-danger' : 'badge-navy'}" style="font-size:0.68rem;white-space:nowrap">
+                ${s.urgency === 'high' ? '🔥 Urgent' : '💡 Tip'}
+              </span>
+            </div>
+            <div class="sug-body">${s.recommendation}</div>
+            <div class="sug-value">Value: ${fmt(s.real_value)}</div>
+          </div>`).join('');
+      }
+
+      // ── Reward cards ──────────────────────────────────────
+      function setFilter(mode) {
+        filterMode = mode;
+        document.querySelectorAll('.ftab').forEach(b => b.classList.remove('active'));
+        document.getElementById('f-' + mode).classList.add('active');
+        renderRewardCards(allRewards);
+      }
+
+      function renderRewardCards(rewards) {
+        let filtered = rewards;
+        if (filterMode === 'pending')  filtered = rewards.filter(r => r.status === 'pending');
+        if (filterMode === 'expiring') filtered = rewards.filter(r => r.days_until_expiry !== null && r.days_until_expiry >= 0 && r.days_until_expiry <= 7);
+        if (filterMode === 'redeemed') filtered = rewards.filter(r => r.status === 'redeemed');
+
+        const el = document.getElementById('reward-cards');
+        if (!filtered.length) {
+          el.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+            <div class="empty-state-icon">🎁</div>
+            <h3>No rewards found</h3>
+            <p>No rewards match this filter. Add a reward using the button above.</p>
+          </div>`;
+          return;
+        }
+
+        el.innerHTML = filtered.map(r => {
+          const color   = COLORS[r.platform]  || '#6B7280';
+          const icon    = ICONS[r.platform]   || '🎁';
+          const days    = r.days_until_expiry;
+          const expCls  = days === null ? 'gray' : days <= 3 ? 'red' : days <= 7 ? 'yellow' : 'green';
+          const expText = days === null ? 'No expiry' : days < 0 ? 'Expired' : days + 'd left';
+          const cardCls = r.status_label === 'expiring' ? 'expiring' : r.status === 'redeemed' ? 'redeemed' : '';
+          const expiryPct  = days !== null && days >= 0 ? Math.max(5, Math.min(100, (days / 30) * 100)) : 0;
+          const expiryColor= days <= 3 ? '#DC3545' : days <= 7 ? '#C9922E' : '#1D9E75';
+
+          const bestHtml = r.best_option
+            ? `<div class="best-box">
+                 <strong>💡 Best use:</strong> ${r.best_option.label} —
+                 <strong>${fmt(r.best_option.value_inr)}</strong>
+                 <span style="font-size:0.72rem;color:var(--gray-400);margin-left:0.4rem">(${r.best_option.value_ratio}x)</span>
+               </div>`
+            : '';
+
+          const optLabel = (r.best_option ? r.best_option.label : '').replace(/'/g, "\\'");
+
+          return `
+            <div class="rw-card ${cardCls} fade-in" style="border-top-color:${color}">
+              <div class="rw-card-header">
+                <div>
+                  <div class="rw-platform">${icon} ${r.platform}</div>
+                  <div class="rw-type">${r.reward_type}</div>
+                </div>
+                <div>
+                  <div class="rw-amount" style="color:${color}">${fmt(r.real_value)}</div>
+                  <div style="text-align:right;margin-top:0.25rem">
+                    <span class="badge-exp ${expCls}">${expText}</span>
+                  </div>
+                </div>
+              </div>
+
+              ${days !== null && days >= 0
+                ? `<div class="expiry-bar-track">
+                     <div class="expiry-bar-fill" style="width:${expiryPct}%;background:${days<=3?'#DC3545':days<=7?'#C9922E':'#1D9E75'}"></div>
+                   </div>`
+                : ''}
+
+              <div class="rw-info-row">
+                <div>
+                  <div class="rw-info-val">${fmt(r.amount)}</div>
+                  <div class="rw-info-lbl">Face Value</div>
+                </div>
+                <div>
+                  <div class="rw-info-val">${r.expiry_date ? fmtDate(r.expiry_date) : '—'}</div>
+                  <div class="rw-info-lbl">Expires</div>
+                </div>
+              </div>
+
+              ${bestHtml}
+              ${r.description ? `<div class="rw-desc">${r.description}</div>` : ''}
+
+              <div class="rw-actions">
+                ${r.status === 'pending'
+                  ? `<button class="btn btn-teal btn-sm" onclick="redeemReward(${r.id},'${optLabel}')">✅ Redeem</button>`
+                  : ''}
+                <button class="btn btn-ghost btn-sm" style="color:#DC3545;border-color:#FECACA"
+                        onclick="deleteReward(${r.id})">🗑️ Delete</button>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      // ── Points calculator ─────────────────────────────────
+      function calcPoints() {
+        const platform = document.getElementById('c-platform').value;
+        const points   = parseFloat(document.getElementById('c-points').value) || 0;
+        const rate     = RATES[platform] || 1;
+        const inr      = points * rate;
+        const el       = document.getElementById('calc-result');
+        if (!points) { el.innerHTML = ''; return; }
+        el.innerHTML = `
+          <div class="calc-result-box">
+            <strong>${points.toLocaleString('en-IN')} points</strong> on ${platform} =
+            <strong>${fmt(inr)}</strong><br>
+            <span style="font-size:0.78rem;color:var(--gray-400)">Rate: ₹${rate} per point</span>
+          </div>`;
+      }
+
+      // ── Add reward ────────────────────────────────────────
+      async function addReward() {
+        const amount = parseFloat(document.getElementById('a-amount').value);
+        if (!amount || amount <= 0) { showToast('Enter a valid amount', 'error'); return; }
+        try {
+          await RA('POST', '/', {
+            platform:    document.getElementById('a-platform').value,
+            reward_type: document.getElementById('a-type').value,
+            amount,
+            expiry_date: document.getElementById('a-expiry').value || null,
+            description: document.getElementById('a-desc').value   || null,
+          });
+          closeModal('add-modal');
+          document.getElementById('a-amount').value = '';
+          document.getElementById('a-desc').value   = '';
+          showToast('✅ Reward added successfully!');
+          loadRewards();
+        } catch(e) { showToast(e.message, 'error'); }
+      }
+
+      // ── Redeem reward ─────────────────────────────────────
+      async function redeemReward(id, optLabel) {
+        try {
+          try { await RA('POST', '/redeem', { reward_id: id, selected_option: optLabel || null }); }
+          catch(_) { await RA('PUT', '/' + id + '/redeem'); }
+          showToast('✅ Reward redeemed!');
+          loadRewards();
+        } catch(e) { showToast(e.message, 'error'); }
+      }
+
+      // ── Delete reward ─────────────────────────────────────
+      async function deleteReward(id) {
+        if (!confirm('Delete this reward? This cannot be undone.')) return;
+        try {
+          await RA('DELETE', '/' + id);
+          showToast('Reward deleted');
+          loadRewards();
+        } catch(e) { showToast(e.message, 'error'); }
+      }
+
+      // ── Load all data ─────────────────────────────────────
+      async function loadRewards() {
+        try {
+          const d = await RA('GET', '/dashboard');
+          allRewards = d.rewards || [];
+          renderStats(d);
+          renderExpiryBanners(d.expiring_soon || []);
+          renderPlatformBreakdown(allRewards);
+          renderRewardCards(allRewards);
+          try {
+            const sug = await RA('GET', '/suggestions');
+            renderSuggestions(sug.enabled ? sug.suggestions : []);
+          } catch(_) { renderSuggestions([]); }
+        } catch(e) {
+          showToast(e.message, 'error');
+          document.getElementById('reward-cards').innerHTML =
+            `<div class="empty-state" style="grid-column:1/-1">
+               <div class="empty-state-icon">⚠️</div>
+               <h3>Could not load rewards</h3>
+               <p>${e.message}</p>
+             </div>`;
+        }
+      }
+
+      // ── Init ──────────────────────────────────────────────
+      loadRewards();
+    </script>
+  </body>
+</html>

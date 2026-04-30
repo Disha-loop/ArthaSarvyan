@@ -1,0 +1,1964 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard — Artha Sarvyan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/glass.css" />
+    <link rel="stylesheet" href="../css/enhancements.css" />
+    <script src="../js/sidebar-toggle.js"></script>
+    <script src="../js/theme-toggle.js"></script>
+    <script src="../js/settings-toggle.js"></script>
+    <style>
+      /* ═══════════════════════════════════════════════════════════════
+         Artha Sarvyan PREMIUM UI SYSTEM - DASHBOARD ENHANCEMENTS
+         ═══════════════════════════════════════════════════════════════ */
+
+      /* Enhanced Animation Classes */
+      .animate-counter {
+        animation: countUp 0.8s ease-out forwards;
+        will-change: transform, opacity;
+      }
+
+      .animate-card {
+        animation: fadeInUp 0.6s ease-out forwards;
+        will-change: transform, opacity;
+      }
+
+      .animate-stagger-1 { animation-delay: 0.1s; }
+      .animate-stagger-2 { animation-delay: 0.2s; }
+      .animate-stagger-3 { animation-delay: 0.3s; }
+      .animate-stagger-4 { animation-delay: 0.4s; }
+      .animate-stagger-5 { animation-delay: 0.5s; }
+
+      /* Enhanced Cards with Gradient Borders and Hover Effects */
+      .card {
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        will-change: transform, box-shadow;
+      }
+
+      .card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        border-radius: inherit;
+        padding: 2px;
+        background: linear-gradient(135deg, transparent, transparent);
+        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        mask-composite: exclude;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        pointer-events: none;
+      }
+
+      .card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 20px 40px rgba(11, 31, 58, 0.15);
+      }
+
+      .card:hover::before {
+        opacity: 1;
+      }
+
+      /* Content-Type Specific Hover Effects */
+      .card.profit-card::before {
+        background: var(--gradient-profit);
+      }
+
+      .card.ai-card::before {
+        background: var(--gradient-ai);
+      }
+
+      .card.info-card::before {
+        background: var(--gradient-info);
+      }
+
+      .card.neutral-card::before {
+        background: var(--gradient-neutral);
+      }
+
+      /* Enhanced Summary Bar with Animated Counters */
+      .summary-bar {
+        background: linear-gradient(135deg, var(--navy) 0%, #12294d 100%);
+        border-radius: 14px;
+        padding: 1.5rem 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 2rem;
+        flex-wrap: wrap;
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 8px 32px rgba(11, 31, 58, 0.2);
+      }
+
+      .summary-bar::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      }
+
+      .summary-item {
+        text-align: center;
+        animation: fadeInUp 0.8s ease-out forwards;
+        will-change: transform, opacity;
+      }
+
+      .summary-label {
+        font-size: 0.72rem;
+        color: rgba(255, 255, 255, 0.6);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-bottom: 0.3rem;
+        font-weight: 600;
+      }
+
+      .summary-val {
+        font-family: "Playfair Display", serif;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: white;
+        position: relative;
+        display: inline-block;
+      }
+
+      .summary-val.gold {
+        color: #fbbf24;
+        text-shadow: 0 0 20px rgba(251, 191, 36, 0.3);
+      }
+
+      .summary-val.teal {
+        color: #34d399;
+        text-shadow: 0 0 20px rgba(52, 211, 153, 0.3);
+      }
+
+      .summary-sep {
+        width: 1px;
+        height: 40px;
+        background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      }
+
+      /* Enhanced Quick Links with Staggered Animation */
+      .quick-links {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.75rem;
+      }
+
+      .quick-link {
+        background: var(--gray-50);
+        border: 1px solid var(--gray-200);
+        border-radius: 12px;
+        padding: 1.2rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.6rem;
+        text-decoration: none;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        will-change: transform, box-shadow;
+      }
+
+      .quick-link::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, var(--gold-new), var(--gold));
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        border-radius: inherit;
+      }
+
+      .quick-link:hover {
+        background: var(--card);
+        transform: translateY(-6px) scale(1.02);
+        box-shadow: 0 16px 32px rgba(201, 146, 46, 0.2);
+      }
+
+      .quick-link:hover::before {
+        opacity: 0.05;
+      }
+
+      .quick-link-icon {
+        font-size: 1.6rem;
+        position: relative;
+        z-index: 1;
+        transition: transform 0.3s ease;
+      }
+
+      .quick-link:hover .quick-link-icon {
+        transform: scale(1.1) rotate(5deg);
+      }
+
+      .quick-link-label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--navy);
+        text-align: center;
+        position: relative;
+        z-index: 1;
+      }
+
+      /* Enhanced Transaction Items with Hover Effects */
+      .txn-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem 0;
+        border-bottom: 1px solid var(--gray-100);
+        transition: all 0.3s ease;
+        border-radius: 8px;
+        margin: 0 -0.5rem;
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+      }
+
+      .txn-item:hover {
+        background: var(--gray-50);
+        transform: translateX(4px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      }
+
+      .txn-item:last-child {
+        border-bottom: none;
+      }
+
+      .txn-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+        transition: transform 0.3s ease;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      .txn-item:hover .txn-icon {
+        transform: scale(1.1);
+      }
+
+      /* Enhanced AI Insight Card */
+      .ai-insight {
+        background: linear-gradient(135deg, var(--navy) 0%, #1e3a5f 100%);
+        border-radius: 16px;
+        padding: 1.5rem;
+        display: flex;
+        gap: 1rem;
+        align-items: flex-start;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 12px 40px rgba(11, 31, 58, 0.3);
+      }
+
+      .ai-insight::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(167, 139, 250, 0.5), transparent);
+      }
+
+      .ai-icon {
+        font-size: 1.8rem;
+        flex-shrink: 0;
+        margin-top: 0.1rem;
+        animation: pulse 2s infinite;
+      }
+
+      /* Enhanced Chart with Hover Effects */
+      .chart-bar {
+        flex: 1;
+        border-radius: 6px 6px 0 0;
+        background: linear-gradient(180deg, var(--navy) 0%, rgba(11, 31, 58, 0.45) 100%);
+        min-width: 18px;
+        max-width: 30px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+        position: relative;
+        will-change: transform, box-shadow;
+      }
+
+      .chart-bar::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), transparent);
+        border-radius: inherit;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+
+      .chart-bar:hover {
+        transform: translateY(-4px) scale(1.05);
+        box-shadow: 0 8px 24px rgba(11, 31, 58, 0.3);
+      }
+
+      .chart-bar:hover::before {
+        opacity: 1;
+      }
+
+      .chart-bar.gold {
+        background: linear-gradient(180deg, var(--gold-new) 0%, rgba(251, 191, 36, 0.35) 100%);
+      }
+
+      .chart-bar.gold:hover {
+        box-shadow: 0 8px 24px rgba(251, 191, 36, 0.4);
+      }
+
+      /* Enhanced Progress Bars with Animation */
+      .progress-bar {
+        height: 100%;
+        border-radius: 99px;
+        position: relative;
+        overflow: hidden;
+        transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .progress-bar::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        animation: shimmer 2s infinite;
+      }
+
+      /* Enhanced Health Progress Rings */
+      .health-track {
+        width: 90px;
+        height: 6px;
+        background: var(--gray-200);
+        border-radius: 99px;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .health-fill {
+        height: 100%;
+        border-radius: 99px;
+        position: relative;
+        transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .health-fill::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+        animation: shimmer 2s infinite;
+      }
+
+      /* Skeleton Loading States */
+      .skeleton-summary {
+        height: 120px;
+        border-radius: 14px;
+        margin-bottom: 2rem;
+      }
+
+      .skeleton-quick-action {
+        height: 80px;
+        border-radius: 12px;
+      }
+
+      .skeleton-transaction {
+        height: 60px;
+        border-radius: 8px;
+        margin-bottom: 0.5rem;
+      }
+
+      /* Dark Mode Enhancements */
+      [data-theme="dark"] .summary-bar {
+        background: linear-gradient(135deg, #1E293B 0%, #334155 100%);
+        border: 1px solid #475569;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      }
+
+      [data-theme="dark"] .summary-label {
+        color: rgba(226, 232, 240, 0.7);
+      }
+
+      [data-theme="dark"] .summary-val {
+        color: #F1F5F9;
+      }
+
+      [data-theme="dark"] .summary-val.gold {
+        color: #FCD34D;
+        text-shadow: 0 0 20px rgba(252, 211, 77, 0.3);
+      }
+
+      [data-theme="dark"] .summary-val.teal {
+        color: #34D399;
+        text-shadow: 0 0 20px rgba(52, 211, 153, 0.3);
+      }
+
+      [data-theme="dark"] .quick-link {
+        background: #334155;
+        border-color: #475569;
+      }
+
+      [data-theme="dark"] .quick-link:hover {
+        background: #475569;
+        box-shadow: 0 16px 32px rgba(252, 211, 77, 0.1);
+      }
+
+      [data-theme="dark"] .quick-link-label {
+        color: #E2E8F0;
+      }
+
+      [data-theme="dark"] .txn-item:hover {
+        background: #334155;
+      }
+
+      [data-theme="dark"] .ai-insight {
+        background: linear-gradient(135deg, #1E293B 0%, #334155 100%);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+      }
+
+      [data-theme="dark"] .chart-bar {
+        background: linear-gradient(180deg, #818CF8 0%, rgba(129, 140, 248, 0.45) 100%);
+      }
+
+      [data-theme="dark"] .chart-bar:hover {
+        box-shadow: 0 8px 24px rgba(129, 140, 248, 0.3);
+      }
+
+      [data-theme="dark"] .chart-bar.gold {
+        background: linear-gradient(180deg, #FCD34D 0%, rgba(252, 211, 77, 0.35) 100%);
+      }
+
+      [data-theme="dark"] .chart-bar.gold:hover {
+        box-shadow: 0 8px 24px rgba(252, 211, 77, 0.4);
+      }
+
+      /* Accessibility - Respect reduced motion preference */
+      @media (prefers-reduced-motion: reduce) {
+        .animate-counter,
+        .animate-card,
+        .particle,
+        .chart-bar,
+        .quick-link,
+        .txn-item,
+        .progress-bar,
+        .health-fill {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+
+      /* ═══════════════════════════════════════════════════════════════
+         Artha Sarvyan PREMIUM UI SYSTEM - ADVANCED PROFESSIONAL EFFECTS
+         ═══════════════════════════════════════════════════════════════ */
+
+      /* Advanced Glassmorphism Effects */
+      .glass-effect {
+        background: rgba(255, 255, 255, 0.25);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+      }
+
+      [data-theme="dark"] .glass-effect {
+        background: rgba(30, 41, 59, 0.4);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+      }
+
+      /* Advanced Morphing Buttons */
+      .morph-btn {
+        position: relative;
+        overflow: hidden;
+        transform-style: preserve-3d;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+
+      .morph-btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+        transition: left 0.6s ease;
+        z-index: 1;
+      }
+
+      .morph-btn:hover::before {
+        left: 100%;
+      }
+
+      .morph-btn:hover {
+        transform: translateY(-3px) rotateX(5deg);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+      }
+
+      /* Advanced 3D Card Transforms */
+      .card-3d {
+        transform-style: preserve-3d;
+        transition: all 0.6s cubic-bezier(0.23, 1, 0.320, 1);
+        position: relative;
+      }
+
+      .card-3d::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0));
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        pointer-events: none;
+        border-radius: inherit;
+      }
+
+      .card-3d:hover {
+        transform: translateY(-8px) rotateX(5deg) rotateY(2deg);
+        box-shadow: 
+          0 25px 50px rgba(0, 0, 0, 0.15),
+          0 0 0 1px rgba(255, 255, 255, 0.05);
+      }
+
+      .card-3d:hover::after {
+        opacity: 1;
+      }
+
+      /* Advanced Liquid Loading Animation */
+      .liquid-progress {
+        position: relative;
+        overflow: hidden;
+        border-radius: 50px;
+        background: var(--gray-200);
+      }
+
+      .liquid-fill {
+        position: relative;
+        height: 100%;
+        background: linear-gradient(45deg, var(--teal-new), var(--emerald));
+        border-radius: inherit;
+        overflow: hidden;
+      }
+
+      .liquid-fill::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.3) 20%, transparent 21%);
+        animation: liquidWave 3s linear infinite;
+      }
+
+      @keyframes liquidWave {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+
+      /* Advanced Magnetic Hover Effect */
+      .magnetic {
+        transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      }
+
+      /* Advanced Parallax Scrolling Cards */
+      .parallax-card {
+        transform-style: preserve-3d;
+        transition: transform 0.1s ease-out;
+      }
+
+      /* Advanced Neon Glow Effects */
+      .neon-glow {
+        position: relative;
+        overflow: hidden;
+      }
+
+      .neon-glow::before {
+        content: '';
+        position: absolute;
+        top: -2px;
+        left: -2px;
+        right: -2px;
+        bottom: -2px;
+        background: linear-gradient(45deg, 
+          var(--purple), var(--blue), var(--teal-new), 
+          var(--gold-new), var(--coral), var(--emerald));
+        border-radius: inherit;
+        z-index: -1;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        animation: neonRotate 3s linear infinite;
+      }
+
+      .neon-glow:hover::before {
+        opacity: 0.7;
+      }
+
+      @keyframes neonRotate {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+
+      /* Advanced Holographic Effect */
+      .holographic {
+        position: relative;
+        background: linear-gradient(45deg, 
+          rgba(167, 139, 250, 0.1), 
+          rgba(96, 165, 250, 0.1), 
+          rgba(45, 212, 191, 0.1));
+        background-size: 400% 400%;
+        animation: holographicShift 4s ease-in-out infinite;
+      }
+
+      .holographic::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, 
+          transparent, 
+          rgba(255, 255, 255, 0.4), 
+          transparent);
+        animation: holographicSweep 2s ease-in-out infinite;
+      }
+
+      @keyframes holographicShift {
+        0%, 100% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+      }
+
+      @keyframes holographicSweep {
+        0% { left: -100%; }
+        50% { left: 100%; }
+        100% { left: 100%; }
+      }
+
+      /* Advanced Micro-Interactions */
+      .micro-bounce {
+        transition: transform 0.2s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      }
+
+      .micro-bounce:active {
+        transform: scale(0.95);
+      }
+
+      /* Advanced Data Visualization Enhancements */
+      .data-viz-enhanced {
+        position: relative;
+        overflow: hidden;
+      }
+
+      .data-viz-enhanced::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, 
+          rgba(167, 139, 250, 0.05), 
+          rgba(45, 212, 191, 0.05));
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+
+      .data-viz-enhanced:hover::after {
+        opacity: 1;
+      }
+
+      /* Advanced Typography Effects */
+      .text-gradient {
+        background: linear-gradient(135deg, var(--navy), var(--teal-new));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-weight: 800;
+      }
+
+      [data-theme="dark"] .text-gradient {
+        background: linear-gradient(135deg, var(--gold-new), var(--emerald));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      /* Advanced Breathing Animation */
+      .breathing {
+        animation: breathe 4s ease-in-out infinite;
+      }
+
+      @keyframes breathe {
+        0%, 100% { transform: scale(1); opacity: 1; }
+        50% { transform: scale(1.02); opacity: 0.9; }
+      }
+
+      /* Advanced Floating Animation */
+      .floating {
+        animation: floating 6s ease-in-out infinite;
+      }
+
+      @keyframes floating {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+      }
+
+      /* Advanced Ripple Effect */
+      .ripple {
+        position: relative;
+        overflow: hidden;
+      }
+
+      .ripple::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.5);
+        transform: translate(-50%, -50%);
+        transition: width 0.6s, height 0.6s;
+      }
+
+      .ripple:hover::before {
+        width: 300px;
+        height: 300px;
+      }
+
+      /* Advanced Status Indicators */
+      .status-indicator {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--teal-new);
+        animation: statusPulse 2s ease-in-out infinite;
+        box-shadow: 0 0 0 0 rgba(45, 212, 191, 0.7);
+      }
+
+      @keyframes statusPulse {
+        0% { box-shadow: 0 0 0 0 rgba(45, 212, 191, 0.7); }
+        70% { box-shadow: 0 0 0 10px rgba(45, 212, 191, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(45, 212, 191, 0); }
+      }
+
+      /* Advanced Loading Skeleton with Pulse */
+      .skeleton-advanced {
+        background: linear-gradient(90deg, 
+          var(--gray-100) 25%, 
+          var(--gray-200) 50%, 
+          var(--gray-100) 75%);
+        background-size: 200% 100%;
+        animation: skeletonPulse 2s ease-in-out infinite;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .skeleton-advanced::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, 
+          transparent, 
+          rgba(255, 255, 255, 0.6), 
+          transparent);
+        animation: skeletonShine 2s ease-in-out infinite;
+      }
+
+      @keyframes skeletonPulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.7; }
+      }
+
+      @keyframes skeletonShine {
+        0% { left: -100%; }
+        100% { left: 100%; }
+      }
+
+      /* Dark Mode Enhancements for Advanced Effects */
+      [data-theme="dark"] .liquid-fill {
+        background: linear-gradient(45deg, var(--emerald), var(--teal-new));
+      }
+
+      [data-theme="dark"] .holographic {
+        background: linear-gradient(45deg, 
+          rgba(252, 211, 77, 0.1), 
+          rgba(52, 211, 153, 0.1), 
+          rgba(129, 140, 248, 0.1));
+      }
+
+      [data-theme="dark"] .status-dot {
+        background: var(--emerald);
+        box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
+      }
+
+      [data-theme="dark"] .status-dot {
+        animation-name: statusPulseDark;
+      }
+
+      @keyframes statusPulseDark {
+        0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
+        70% { box-shadow: 0 0 0 10px rgba(52, 211, 153, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+      }
+
+      [data-theme="dark"] .skeleton-advanced {
+        background: linear-gradient(90deg, 
+          #334155 25%, 
+          #475569 50%, 
+          #334155 75%);
+      }
+
+      [data-theme="dark"] .skeleton-advanced::after {
+        background: linear-gradient(90deg, 
+          transparent, 
+          rgba(148, 163, 184, 0.3), 
+          transparent);
+      }
+
+      .greeting em {
+        font-style: normal;
+        color: var(--gold);
+      }
+
+      /* ── SUMMARY BAR ── */
+      .summary-bar {
+        background: var(--navy);
+        border-radius: 14px;
+        padding: 1.5rem 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 2rem;
+        flex-wrap: wrap;
+        margin-bottom: 2rem;
+      }
+      .summary-item {
+        text-align: center;
+      }
+      .summary-label {
+        font-size: 0.72rem;
+        color: rgba(255, 255, 255, 0.4);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-bottom: 0.3rem;
+      }
+      .summary-val {
+        font-family: "Playfair Display", serif;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: white;
+      }
+      .summary-val.gold {
+        color: #e5ab40;
+      }
+      .summary-val.teal {
+        color: #5dd4b0;
+      }
+      .summary-sep {
+        width: 1px;
+        height: 40px;
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      /* Dark mode overrides for summary bar */
+      [data-theme="dark"] .summary-bar {
+        background: linear-gradient(135deg, #1E293B 0%, #334155 100%);
+        border: 1px solid #475569;
+      }
+      [data-theme="dark"] .summary-label {
+        color: rgba(226, 232, 240, 0.6);
+      }
+      [data-theme="dark"] .summary-val {
+        color: #F1F5F9;
+      }
+      [data-theme="dark"] .summary-val.gold {
+        color: #FCD34D;
+      }
+      [data-theme="dark"] .summary-val.teal {
+        color: #34D399;
+      }
+      [data-theme="dark"] .summary-sep {
+        background: rgba(226, 232, 240, 0.15);
+      }
+
+      /* Dark mode for month selector */
+      [data-theme="dark"] #month-select {
+        background: #334155 !important;
+        border-color: #475569 !important;
+        color: #E2E8F0 !important;
+      }
+      [data-theme="dark"] #month-select:focus {
+        border-color: #FCD34D !important;
+        box-shadow: 0 0 0 3px rgba(252, 211, 77, 0.1) !important;
+      }
+      [data-theme="dark"] #month-select option {
+        background: #334155;
+        color: #E2E8F0;
+      }
+      .summary-val.gold {
+        color: #e5ab40;
+      }
+      .summary-val.teal {
+        color: #5dd4b0;
+      }
+      .summary-sep {
+        width: 1px;
+        height: 40px;
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      /* ── GRIDS ── */
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+
+      /* ── QUICK LINKS ── */
+      .quick-links {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.75rem;
+      }
+      .quick-link {
+        background: var(--gray-50);
+        border: 1px solid var(--gray-200);
+        border-radius: 10px;
+        padding: 1rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+        text-decoration: none;
+        transition: all 0.2s;
+        cursor: pointer;
+      }
+      .quick-link:hover {
+        background: var(--card);
+        border-color: #c9922e;
+        box-shadow: 0 4px 12px rgba(201, 146, 46, 0.12);
+        transform: translateY(-2px);
+      }
+      .quick-link-icon {
+        font-size: 1.4rem;
+      }
+      .quick-link-label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--navy);
+        text-align: center;
+      }
+
+      /* ── TRANSACTIONS ── */
+      .txn-list {
+        display: flex;
+        flex-direction: column;
+      }
+      .txn-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.85rem 0;
+        border-bottom: 1px solid var(--gray-100);
+      }
+      .txn-item:last-child {
+        border-bottom: none;
+      }
+      .txn-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        flex-shrink: 0;
+      }
+      .txn-name {
+        flex: 1;
+      }
+      .txn-name strong {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--navy);
+      }
+      .txn-name span {
+        font-size: 0.75rem;
+        color: var(--gray-400);
+      }
+      .txn-amt {
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+      .txn-amt.debit {
+        color: #dc3545;
+      }
+      .txn-amt.credit {
+        color: #1d9e75;
+      }
+
+      /* ── AI INSIGHT ── */
+      .ai-insight {
+        background: linear-gradient(135deg, var(--navy) 0%, #12294d 100%);
+        border-radius: 12px;
+        padding: 1.25rem;
+        display: flex;
+        gap: 1rem;
+        align-items: flex-start;
+      }
+      .ai-icon {
+        font-size: 1.5rem;
+        flex-shrink: 0;
+        margin-top: 0.1rem;
+      }
+      .ai-label {
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        color: #e5ab40;
+        display: block;
+        margin-bottom: 0.35rem;
+      }
+      .ai-text p {
+        font-size: 0.85rem;
+        color: rgba(255, 255, 255, 0.72);
+        line-height: 1.75;
+      }
+      .ai-actions {
+        margin-top: 0.9rem;
+        display: flex;
+        gap: 0.5rem;
+      }
+      .ai-btn {
+        padding: 0.35rem 0.9rem;
+        border-radius: 6px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: opacity 0.2s;
+        border: none;
+        font-family: "DM Sans", sans-serif;
+      }
+      .ai-btn-gold {
+        background: #c9922e;
+        color: white;
+      }
+      .ai-btn-ghost {
+        background: rgba(255, 255, 255, 0.08);
+        color: rgba(255, 255, 255, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+      .ai-btn:hover {
+        opacity: 0.82;
+      }
+
+      /* ── CHART ── */
+      .chart-placeholder {
+        height: 160px;
+        background: var(--gray-50);
+        border-radius: 8px;
+        display: flex;
+        align-items: flex-end;
+        gap: 6px;
+        padding: 1rem;
+        justify-content: center;
+      }
+      .chart-bar {
+        flex: 1;
+        border-radius: 4px 4px 0 0;
+        background: linear-gradient(
+          180deg,
+          var(--navy) 0%,
+          rgba(11, 31, 58, 0.45) 100%
+        );
+        min-width: 18px;
+        max-width: 30px;
+        transition: opacity 0.2s;
+        cursor: pointer;
+      }
+      .chart-bar:hover {
+        opacity: 0.72;
+      }
+      .chart-bar.gold {
+        background: linear-gradient(
+          180deg,
+          #c9922e 0%,
+          rgba(201, 146, 46, 0.35) 100%
+        );
+      }
+      .chart-labels {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 0.75rem;
+        font-size: 0.72rem;
+        color: var(--gray-400);
+      }
+
+      /* ── SPENDING ── */
+      .spend-row {
+        margin-bottom: 0.9rem;
+      }
+      .spend-top {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.8rem;
+        margin-bottom: 0.35rem;
+      }
+      .spend-top span {
+        color: var(--gray-600);
+      }
+      .spend-top strong {
+        color: var(--navy);
+        font-weight: 600;
+      }
+      .progress {
+        height: 7px;
+        background: var(--gray-200);
+        border-radius: 99px;
+        overflow: hidden;
+      }
+      .progress-bar {
+        height: 100%;
+        border-radius: 99px;
+      }
+
+      /* ── VAULT HEALTH ── */
+      .health-row {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 0.8rem;
+      }
+      .health-name {
+        font-size: 0.82rem;
+        color: var(--gray-600);
+        flex: 1;
+      }
+      .health-track {
+        width: 90px;
+        height: 5px;
+        background: var(--gray-200);
+        border-radius: 99px;
+        overflow: hidden;
+      }
+      .health-fill {
+        height: 100%;
+        border-radius: 99px;
+      }
+      .health-pct {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--navy);
+        width: 34px;
+        text-align: right;
+      }
+
+      /* ── RESPONSIVE ── */
+      @media (max-width: 1100px) {
+        .grid-3 {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      @media (max-width: 768px) {
+        .grid-2,
+        .grid-3 {
+          grid-template-columns: 1fr;
+        }
+        .quick-links {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .summary-bar {
+          flex-direction: column;
+          text-align: center;
+        }
+        .summary-sep {
+          width: 80%;
+          height: 1px;
+        }
+      }
+    </style>
+  </head>
+  <body data-page="dashboard">
+    <!-- ═══════════════════════════════════════════════════════ NAVBAR -->
+    <div id="navbar-placeholder"></div>
+    <div id="toast-container"></div>
+
+    <!-- Floating Particle Background System -->
+    <div class="floating-particles">
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ LAYOUT -->
+    <div class="page-layout">
+      <!-- ─────────────────────────────────────────────────── SIDEBAR -->
+      <div id="sidebar-placeholder"></div>
+
+      <!-- ─────────────────────────────────────────────────── MAIN -->
+      <main class="main-content">
+        <!-- PAGE HEADER -->
+        <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+          <div>
+            <h1 class="greeting text-gradient breathing">Good morning, <em id="userName">there</em> 👋</h1>
+            <p id="todayDate" class="status-indicator">
+              <span class="status-dot"></span>
+              Here's your financial snapshot for today
+            </p>
+          </div>
+          <div style="display:flex;align-items:center;gap:1rem;">
+            <select id="month-select" onchange="filterByMonth()" class="form-control glass-effect" style="padding:0.45rem 0.85rem;border-radius:8px;border:1.5px solid var(--gray-300);background:var(--card);font-size:0.85rem;font-family:inherit;color:var(--navy);cursor:pointer;"></select>
+            <a href="profile.html" id="avatar-btn" title="Profile" class="magnetic micro-bounce" style="text-decoration:none;cursor:pointer;">
+              <div id="avatar-ring" class="neon-glow" style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#c9922e,#e5ab40);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1rem;color:white;overflow:hidden;transition:transform 0.2s;">U</div>
+            </a>
+          </div>
+        </div>
+
+        <!-- ── SUMMARY BAR ── -->
+        <div class="summary-bar holographic floating">
+          <div class="summary-item animate-stagger-1">
+            <div class="summary-label">Net Worth</div>
+            <div class="summary-val text-gradient" id="netWorth">Loading...</div>
+          </div>
+          <div class="summary-sep"></div>
+          <div class="summary-item animate-stagger-2">
+            <div class="summary-label">Monthly Income</div>
+            <div class="summary-val text-gradient" id="monthlyIncome">Loading...</div>
+          </div>
+          <div class="summary-sep"></div>
+          <div class="summary-item animate-stagger-3">
+            <div class="summary-label">Spent This Month</div>
+            <div class="summary-val gold text-gradient" id="monthlySpend">Loading...</div>
+          </div>
+          <div class="summary-sep"></div>
+          <div class="summary-item animate-stagger-4">
+            <div class="summary-label">Savings Rate</div>
+            <div class="summary-val teal text-gradient" id="savingsRate">Loading...</div>
+          </div>
+          <div class="summary-sep"></div>
+          <div class="summary-item animate-stagger-5">
+            <div class="summary-label">Tax Saved (FY)</div>
+            <div class="summary-val gold text-gradient" id="taxSaved">Loading...</div>
+          </div>
+        </div>
+
+        <!-- ── QUICK ACTIONS ── -->
+        <div class="card glass-effect animate-card animate-stagger-1" style="margin-bottom: 1.5rem">
+          <div class="card-header">
+            <div class="card-title text-gradient">Quick Actions</div>
+          </div>
+          <div class="quick-links">
+            <a href="transactions.html" class="quick-link animate-card animate-stagger-1 magnetic ripple">
+              <div class="quick-link-icon">➕</div>
+              <div class="quick-link-label">Add Transaction</div>
+            </a>
+            <a href="chatbot.html" class="quick-link animate-card animate-stagger-2 magnetic ripple">
+              <div class="quick-link-icon">🤖</div>
+              <div class="quick-link-label">Ask FinBot</div>
+            </a>
+            <a href="fraud.html" class="quick-link animate-card animate-stagger-3 magnetic ripple">
+              <div class="quick-link-icon">🛡️</div>
+              <div class="quick-link-label">Check Fraud</div>
+            </a>
+            <a href="tax-calculator.html" class="quick-link animate-card animate-stagger-4 magnetic ripple">
+              <div class="quick-link-icon">🧮</div>
+              <div class="quick-link-label">Tax Estimate</div>
+            </a>
+            <a href="legacy.html" class="quick-link animate-card animate-stagger-5 magnetic ripple">
+              <div class="quick-link-icon">🔐</div>
+              <div class="quick-link-label">Legacy Vault</div>
+            </a>
+            <a href="investments.html" class="quick-link animate-card animate-stagger-1 magnetic ripple">
+              <div class="quick-link-icon">📈</div>
+              <div class="quick-link-label">Add Investment</div>
+            </a>
+            <a href="remittance.html" class="quick-link animate-card animate-stagger-2 magnetic ripple">
+              <div class="quick-link-icon">💸</div>
+              <div class="quick-link-label">Send Money</div>
+            </a>
+            <a href="insights.html" class="quick-link animate-card animate-stagger-3 magnetic ripple">
+              <div class="quick-link-icon">💡</div>
+              <div class="quick-link-label">View Insights</div>
+            </a>
+          </div>
+        </div>
+
+        <!-- ── ROW 1: AI INSIGHT + RECENT TRANSACTIONS ── -->
+        <div class="grid-2">
+          <!-- AI INSIGHT -->
+          <div class="card ai-card animate-card animate-stagger-1 card-3d">
+            <div class="card-header">
+              <div>
+                <div class="card-title text-gradient">FinBot AI Insight</div>
+                <div class="card-subtitle">Personalised for your portfolio</div>
+              </div>
+              <span class="badge badge-teal breathing">Live</span>
+            </div>
+            <div class="ai-insight">
+              <div class="ai-icon breathing">🤖</div>
+              <div class="ai-text">
+                <span class="ai-label">AI ANALYSIS · TODAY</span>
+                <div id="aiInsightText">
+                  <div class="spinner" style="margin: 1rem 0;"></div>
+                  <span>Loading personalized AI insights...</span>
+                </div>
+                <div class="ai-actions">
+                  <a href="chatbot.html" class="ai-btn ai-btn-gold morph-btn micro-bounce"
+                    >Ask FinBot →</a
+                  >
+                  <a href="insights.html" class="ai-btn ai-btn-ghost morph-btn micro-bounce"
+                    >Full Insights</a
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RECENT TRANSACTIONS -->
+          <div class="card info-card animate-card animate-stagger-2 card-3d glass-effect">
+            <div class="card-header">
+              <div class="card-title text-gradient">Recent Transactions</div>
+              <a
+                href="transactions.html"
+                class="morph-btn micro-bounce"
+                style="
+                  font-size: 0.8rem;
+                  color: #c9922e;
+                  text-decoration: none;
+                  font-weight: 600;
+                "
+              >
+                View all →
+              </a>
+            </div>
+            <div class="txn-list" id="txnList">
+              <div class="spinner" style="margin: 2rem auto;"></div>
+            </div>
+          </div>
+        </div>
+        <!-- /grid-2 -->
+
+        <!-- ── ROW 2: PORTFOLIO CHART + SPENDING + VAULT ── -->
+        <div class="grid-3">
+          <!-- PORTFOLIO CHART -->
+          <div class="card profit-card animate-card animate-stagger-1">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Portfolio Value</div>
+                <div class="card-subtitle">Last 6 months</div>
+              </div>
+              <span class="badge badge-teal" id="portfolioGrowth">Loading...</span>
+            </div>
+            <div class="chart-placeholder" id="portfolioChart">
+              <div class="spinner"></div>
+            </div>
+            <div class="chart-labels" id="portfolioChartLabels">
+              <span>—</span><span>—</span><span>—</span><span>—</span><span>—</span><span>—</span>
+            </div>
+            <div
+              style="
+                margin-top: 1rem;
+                padding-top: 1rem;
+                border-top: 1px solid var(--gray-100);
+                display: flex;
+                justify-content: space-between;
+                font-size: 0.85rem;
+              "
+            >
+              <span style="color: var(--gray-600)">Current Value</span>
+              <strong
+                style="
+                  color: var(--navy);
+                  font-family: &quot;Playfair Display&quot;, serif;
+                "
+                id="portfolioValue"
+              >
+                Loading...
+              </strong>
+            </div>
+          </div>
+
+          <!-- SPENDING BREAKDOWN -->
+          <div class="card info-card animate-card animate-stagger-2">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Spending Breakdown</div>
+                <div class="card-subtitle" id="spendMonth">April 2025</div>
+              </div>
+            </div>
+            <div class="spend-row">
+              <div class="spend-top">
+                <span>🍕 Food &amp; Dining</span><strong id="spend-food">₹0</strong>
+              </div>
+              <div class="progress">
+                <div class="progress-bar" id="spend-food-bar" style="width: 0%; background: #c9922e"></div>
+              </div>
+            </div>
+            <div class="spend-row">
+              <div class="spend-top">
+                <span>🏠 Rent &amp; Bills</span><strong id="spend-rent">₹0</strong>
+              </div>
+              <div class="progress">
+                <div class="progress-bar" id="spend-rent-bar" style="width: 0%; background: var(--navy)"></div>
+              </div>
+            </div>
+            <div class="spend-row">
+              <div class="spend-top">
+                <span>🚗 Transport</span><strong id="spend-transport">₹0</strong>
+              </div>
+              <div class="progress">
+                <div class="progress-bar" id="spend-transport-bar" style="width: 0%; background: #1d9e75"></div>
+              </div>
+            </div>
+            <div class="spend-row">
+              <div class="spend-top">
+                <span>🎬 Entertainment</span><strong id="spend-entertainment">₹0</strong>
+              </div>
+              <div class="progress">
+                <div class="progress-bar" id="spend-entertainment-bar" style="width: 0%; background: #8b5cf6"></div>
+              </div>
+            </div>
+            <div class="spend-row">
+              <div class="spend-top">
+                <span>🛒 Shopping</span><strong id="spend-shopping">₹0</strong>
+              </div>
+              <div class="progress">
+                <div class="progress-bar" id="spend-shopping-bar" style="width: 0%; background: #ec4899"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LEGACY VAULT HEALTH -->
+          <div class="card neutral-card animate-card animate-stagger-3">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Legacy Vault</div>
+                <div class="card-subtitle">Documentation health</div>
+              </div>
+              <a
+                href="legacy.html"
+                style="
+                  font-size: 0.8rem;
+                  color: #c9922e;
+                  text-decoration: none;
+                  font-weight: 600;
+                "
+              >
+                Open →
+              </a>
+            </div>
+
+            <div style="text-align: center; margin-bottom: 1.5rem">
+              <div
+                id="legacyScore"
+                style="
+                  font-family: 'Playfair Display', serif;
+                  font-size: 2.5rem;
+                  font-weight: 700;
+                  color: #1d9e75;
+                  line-height: 1;
+                "
+              >
+                —
+              </div>
+              <div style="font-size: 0.75rem; color: var(--gray-400); margin-top: 0.2rem">
+                Nominee Health Score / 100
+              </div>
+              <div class="progress" style="margin-top: 0.75rem">
+                <div class="progress-bar" id="legacyScoreBar" style="width: 0%; background: #1d9e75"></div>
+              </div>
+            </div>
+
+            <div class="health-row">
+              <span class="health-name">Bank Accounts</span>
+              <div class="health-track">
+                <div class="health-fill" id="legacy-banks-fill" style="width: 0%; background: #1d9e75"></div>
+              </div>
+              <span class="health-pct" id="legacy-banks-pct" style="color: #1d9e75">—</span>
+            </div>
+            <div class="health-row">
+              <span class="health-name">Investments</span>
+              <div class="health-track">
+                <div class="health-fill" id="legacy-inv-fill" style="width: 0%; background: #1d9e75"></div>
+              </div>
+              <span class="health-pct" id="legacy-inv-pct" style="color: #1d9e75">—</span>
+            </div>
+            <div class="health-row">
+              <span class="health-name">Insurance</span>
+              <div class="health-track">
+                <div class="health-fill" id="legacy-ins-fill" style="width: 0%; background: #c9922e"></div>
+              </div>
+              <span class="health-pct" id="legacy-ins-pct" style="color: #c9922e">—</span>
+            </div>
+            <div class="health-row">
+              <span class="health-name">Property Docs</span>
+              <div class="health-track">
+                <div class="health-fill" id="legacy-prop-fill" style="width: 0%; background: #c9922e"></div>
+              </div>
+              <span class="health-pct" id="legacy-prop-pct" style="color: #c9922e">—</span>
+            </div>
+
+            <a
+              href="legacy.html"
+              class="btn btn-ghost btn-sm"
+              style="width: 100%; justify-content: center; margin-top: 1.1rem"
+            >
+              Improve Score →
+            </a>
+          </div>
+        </div>
+        <!-- /grid-3 -->
+      </main>
+    </div>
+    <!-- /page-layout -->
+
+    <!-- ═══════════════════════════════════════════════════════ SCRIPTS -->
+    <script src="/js/utils.js"></script>
+    <script src="/js/premium-ui.js"></script>
+    <script>
+      // ── Inject shared navbar + sidebar ────────────────────────────
+      document.getElementById('navbar-placeholder').innerHTML = buildNavbar('Dashboard');
+      document.getElementById('sidebar-placeholder').innerHTML = buildSidebar('Dashboard');
+      loadNotifCount();
+
+      // ── Greet user ────────────────────────────────────────────────
+      const user = getUser();
+      const firstName = (user.full_name || user.name || 'there').split(' ')[0];
+      const userNameEl = document.getElementById('userName');
+      if (userNameEl) userNameEl.textContent = firstName;
+
+      // ── Populate month selector ────────────────────────────────────
+      const monthSelect = document.getElementById("month-select");
+      const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+      for (let i = 0; i < 6; i++) {
+        const d = new Date(); d.setMonth(d.getMonth() - i);
+        const opt = document.createElement("option");
+        opt.value = d.toISOString().slice(0, 7);
+        opt.textContent = monthNames[d.getMonth()] + " " + d.getFullYear();
+        if (i === 0) opt.selected = true;
+        monthSelect.appendChild(opt);
+      }
+      
+      function filterByMonth() {
+        const selectedMonth = monthSelect.value;
+        loadDashboardData(selectedMonth);
+      }
+
+      // ── Show today's date ─────────────────────────────────────────
+      const days = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+      const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+      const now = new Date();
+      const todayDateEl = document.getElementById("todayDate");
+      if (todayDateEl) todayDateEl.textContent = `Here's your financial snapshot for today — ${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+      const spendMonthEl = document.getElementById("spendMonth");
+      if (spendMonthEl) spendMonthEl.textContent = `${months[now.getMonth()]} ${now.getFullYear()}`;
+
+      // ── Load Dynamic Dashboard Data ─────────────────────────────────
+      const loadDashboardData = async (selectedMonth = null) => {
+        try {
+          // Show loading states
+          showLoadingStates();
+          
+          // Load summary data
+          const currentMonth = selectedMonth || new Date().toISOString().slice(0, 7);
+          
+          console.log('Loading dashboard data for month:', currentMonth);
+          
+          const [summary, transactions, investments, aiInsight] = await Promise.all([
+            api('GET', `/transactions/summary?month=${currentMonth}`).catch(e => {
+              console.error('Failed to load summary:', e);
+              return null;
+            }),
+            api('GET', `/transactions?limit=5&month=${currentMonth}`).catch(e => {
+              console.error('Failed to load transactions:', e);
+              return [];
+            }),
+            api('GET', `/investments/portfolio`).catch(e => {
+              console.error('Failed to load investments:', e);
+              return null;
+            }),
+            api('GET', `/starter/monthly-report`).catch(e => {
+              console.log('Monthly report not available');
+              return null;
+            }),
+          ]);
+
+          console.log('Data loaded:', { summary, transactions, investments, aiInsight });
+
+          // Update all sections with real data
+          updateSummaryBar(summary, investments);
+          updateRecentTransactions(transactions);
+          updateAIInsight(aiInsight, summary);
+          await updatePortfolioChart(investments);
+          updateSpendingBreakdown(summary?.by_category || []);
+          await updateLegacyVault();
+          
+          // Load tax savings separately (may take longer)
+          await updateTaxSavings();
+
+        } catch (error) {
+          console.error('Error loading dashboard data:', error);
+          showToast('Failed to load dashboard data. Please refresh the page.', 'error');
+          showErrorStates();
+        }
+      };
+
+      const showLoadingStates = () => {
+        // Already set in HTML, but ensure spinners are visible
+        const txnList = document.getElementById('txnList');
+        txnList.innerHTML = '<div class="spinner" style="margin: 2rem auto;"></div>';
+      };
+
+      const showErrorStates = () => {
+        // Set error states for failed data loads
+        document.getElementById('netWorth').textContent = 'Error';
+        document.getElementById('monthlyIncome').textContent = 'Error';
+        document.getElementById('monthlySpend').textContent = 'Error';
+        document.getElementById('savingsRate').textContent = 'Error';
+        document.getElementById('taxSaved').textContent = 'Error';
+        document.getElementById('portfolioValue').textContent = 'Error';
+        document.getElementById('portfolioGrowth').textContent = 'Error';
+        
+        const txnList = document.getElementById('txnList');
+        txnList.innerHTML = '<div style="text-align:center;padding:2rem;color:var(--danger);">Failed to load transactions<br><button class="btn btn-primary btn-sm" onclick="loadDashboardData()" style="margin-top:0.5rem;">Retry</button></div>';
+        
+        const aiTextEl = document.getElementById('aiInsightText');
+        aiTextEl.innerHTML = '<p style="margin:0;color:var(--danger);">Unable to load AI insights. <a href="javascript:loadDashboardData()" style="color:var(--primary)">Try again</a></p>';
+      };
+
+      const updateSummaryBar = (summary, investments) => {
+        // Calculate net worth (investments + estimated cash - debts)
+        const totalInvestments = investments?.total_current_value || 0;
+        const monthlyIncome = parseFloat(summary.monthly_income || 0);
+        const monthlySpent = parseFloat(summary.total_spent || 0);
+        
+        // Rough net worth calculation: investments + 3 months of income as cash buffer
+        const estimatedCash = monthlyIncome * 3;
+        const netWorth = totalInvestments + estimatedCash;
+        
+        // Update DOM elements with fallbacks
+        document.getElementById('netWorth').textContent = netWorth > 0 ? formatINR(netWorth) : '₹0';
+        document.getElementById('monthlyIncome').textContent = monthlyIncome > 0 ? formatINR(monthlyIncome) : '₹0';
+        document.getElementById('monthlySpend').textContent = monthlySpent > 0 ? formatINR(monthlySpent) : '₹0';
+        
+        // Calculate and update savings rate
+        const savingsRate = monthlyIncome > 0 ? ((monthlyIncome - monthlySpent) / monthlyIncome * 100) : 0;
+        const savingsRateEl = document.getElementById('savingsRate');
+        savingsRateEl.textContent = savingsRate.toFixed(1) + '%';
+        
+        // Color code savings rate
+        savingsRateEl.className = 'summary-val text-gradient';
+        if (savingsRate >= 30) {
+          savingsRateEl.classList.add('teal');
+        } else if (savingsRate >= 15) {
+          savingsRateEl.classList.add('gold');
+        } else if (savingsRate < 0) {
+          savingsRateEl.style.color = 'var(--danger)';
+        }
+      };
+
+      const updateRecentTransactions = (transactions) => {
+        const txnList = document.getElementById('txnList');
+        if (!transactions || !transactions.length) {
+          txnList.innerHTML = '<div style="text-align:center;padding:2rem;color:var(--muted)">No recent transactions found.<br><a href="transactions.html" class="btn btn-primary btn-sm" style="margin-top:0.5rem">Add Transaction</a></div>';
+          return;
+        }
+
+        const getTransactionIcon = (description, category) => {
+          const desc = description.toLowerCase();
+          if (desc.includes('swiggy') || desc.includes('zomato') || desc.includes('food')) return '🍕';
+          if (desc.includes('salary') || desc.includes('credit')) return '💰';
+          if (desc.includes('jio') || desc.includes('airtel') || desc.includes('recharge')) return '📱';
+          if (desc.includes('netflix') || desc.includes('prime') || desc.includes('subscription')) return '🎬';
+          if (desc.includes('sip') || desc.includes('mutual') || desc.includes('investment')) return '📈';
+          if (desc.includes('uber') || desc.includes('ola') || desc.includes('transport')) return '🚗';
+          if (desc.includes('amazon') || desc.includes('flipkart') || desc.includes('shopping')) return '🛒';
+          if (category === 'entertainment') return '🎬';
+          if (category === 'food') return '🍕';
+          if (category === 'transport') return '🚗';
+          if (category === 'shopping') return '🛒';
+          if (category === 'investment') return '📈';
+          return '💳';
+        };
+
+        const getIconBackground = (type) => {
+          return type === 'credit' ? '#e1f5ee' : '#fef9ec';
+        };
+
+        txnList.innerHTML = transactions.slice(0, 5).map(txn => {
+          const amount = parseFloat(txn.amount);
+          const isCredit = txn.type === 'credit' || amount > 0;
+          const icon = getTransactionIcon(txn.description || '', txn.category);
+          const bgColor = getIconBackground(txn.type);
+          
+          return `
+            <div class="txn-item magnetic">
+              <div class="txn-icon" style="background: ${bgColor}">${icon}</div>
+              <div class="txn-name">
+                <strong>${txn.decoded_description || txn.description || 'Transaction'}</strong>
+                <span>${formatDate(txn.transaction_date)} · ${txn.payment_method || 'UPI'}</span>
+              </div>
+              <div class="txn-amt ${isCredit ? 'credit' : 'debit'}">
+                ${isCredit ? '+' : '−'}${formatINR(Math.abs(amount))}
+              </div>
+            </div>
+          `;
+        }).join('');
+      };
+
+      const updateAIInsight = (aiData, summary) => {
+        const aiTextEl = document.getElementById('aiInsightText');
+        if (!aiTextEl) return;
+        
+        if (aiData && aiData.ai_summary) {
+          aiTextEl.innerHTML = `<p style="margin:0;line-height:1.6;">${aiData.ai_summary}</p>`;
+        } else if (summary) {
+          // Generate basic insight from summary data
+          const spent = parseFloat(summary.total_spent || 0);
+          const income = parseFloat(summary.monthly_income || 0);
+          const savingsRate = income > 0 ? ((income - spent) / income * 100) : 0;
+          
+          let insight = '';
+          if (savingsRate >= 30) {
+            insight = `Excellent! You're saving ${savingsRate.toFixed(1)}% of your income this month. Consider increasing your investment allocation to maximize long-term wealth building.`;
+          } else if (savingsRate >= 15) {
+            insight = `Good progress! You're saving ${savingsRate.toFixed(1)}% this month. Try to optimize your spending in top categories to reach the ideal 30% savings rate.`;
+          } else if (savingsRate > 0) {
+            insight = `Your savings rate is ${savingsRate.toFixed(1)}% this month. Focus on reducing discretionary spending to improve your financial health.`;
+          } else {
+            insight = `You're spending more than your income this month. Review your expenses and consider creating a budget to get back on track.`;
+          }
+          
+          aiTextEl.innerHTML = `<p style="margin:0;line-height:1.6;">${insight}</p>`;
+        } else {
+          aiTextEl.innerHTML = `<p style="margin:0;line-height:1.6;color:var(--muted);">Start tracking your transactions to receive personalized AI insights. <a href="transactions.html" style="color:var(--primary)">Add Transaction</a></p>`;
+        }
+      };
+
+      const updatePortfolioChart = async (investments) => {
+        const chartEl  = document.getElementById('portfolioChart');
+        const valueEl  = document.getElementById('portfolioValue');
+        const growthEl = document.getElementById('portfolioGrowth');
+        const labelsEl = document.getElementById('portfolioChartLabels');
+
+        if (!chartEl || !valueEl || !growthEl) {
+          console.error('Portfolio chart elements not found');
+          return;
+        }
+
+        // Generate last-6-month labels
+        const monthShort = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        const labels = [];
+        for (let i = 5; i >= 0; i--) {
+          const d = new Date(); d.setMonth(d.getMonth() - i);
+          labels.push(monthShort[d.getMonth()]);
+        }
+        if (labelsEl) labelsEl.innerHTML = labels.map(l => `<span>${l}</span>`).join('');
+
+        console.log('Portfolio data received:', investments);
+
+        if (investments && investments.total_current_value) {
+          const currentValue = parseFloat(investments.total_current_value);
+          valueEl.textContent = formatINR(currentValue);
+
+          const growthPct = parseFloat(investments.total_profit_loss_percent || 0);
+          growthEl.textContent = (growthPct >= 0 ? '↑ ' : '↓ ') + Math.abs(growthPct).toFixed(1) + '%';
+          growthEl.className   = 'badge ' + (growthPct >= 0 ? 'badge-teal' : 'badge-red');
+
+          // Try to get 6-month investment trend
+          try {
+            const trend = await api('GET', '/investments/summary?months=6').catch(() => null);
+            if (trend && trend.monthly && trend.monthly.length) {
+              const vals = trend.monthly.map(m => parseFloat(m.total_current || m.total_invested || 0));
+              const maxVal = Math.max(...vals, 1);
+              chartEl.innerHTML = vals.map((v, i) => {
+                const h = Math.max(15, Math.round((v / maxVal) * 90));
+                return `<div class="chart-bar ${i === vals.length - 1 ? 'gold' : ''}" style="height:${h}%"></div>`;
+              }).join('');
+            } else {
+              // Fallback: simple ascending bars based on current value
+              const heights = [45, 52, 55, 63, 72, 90];
+              chartEl.innerHTML = heights.map((h, i) =>
+                `<div class="chart-bar ${i === 5 ? 'gold' : ''}" style="height:${h}%"></div>`
+              ).join('');
+            }
+          } catch (e) {
+            console.log('Using fallback chart bars');
+            const heights = [45, 52, 55, 63, 72, 90];
+            chartEl.innerHTML = heights.map((h, i) =>
+              `<div class="chart-bar ${i === 5 ? 'gold' : ''}" style="height:${h}%"></div>`
+            ).join('');
+          }
+        } else {
+          console.log('No investment data available');
+          valueEl.textContent  = '₹0';
+          growthEl.textContent = 'No Data';
+          growthEl.className   = 'badge badge-gray';
+          chartEl.innerHTML    = '<div style="text-align:center;padding:2rem;color:var(--muted);font-size:0.85rem;">No investment data<br><a href="investments.html" class="btn btn-primary btn-sm" style="margin-top:0.5rem;">Add Investment</a></div>';
+        }
+      };
+
+      // Add tax savings calculation
+      const updateTaxSavings = async () => {
+        try {
+          // Tax calculation endpoint doesn't exist yet - use placeholder
+          const taxSavedEl = document.getElementById('taxSaved');
+          if (taxSavedEl) {
+            // Estimate based on 80C investments (rough calculation)
+            const investments = await api('GET', '/investments/portfolio').catch(() => null);
+            if (investments && investments.total_invested) {
+              // Rough estimate: 30% tax benefit on investments up to ₹1.5L limit
+              const eligible80C = Math.min(150000, investments.total_invested);
+              const estimatedSavings = Math.round(eligible80C * 0.3);
+              taxSavedEl.textContent = formatINR(estimatedSavings);
+            } else {
+              taxSavedEl.textContent = '₹0';
+            }
+          }
+        } catch (error) {
+          const taxSavedEl = document.getElementById('taxSaved');
+          if (taxSavedEl) taxSavedEl.textContent = '₹0';
+        }
+      };
+
+      // ── Spending Breakdown by Category ────────────────────────────
+      const updateSpendingBreakdown = (categories) => {
+        if (!categories || !categories.length) return;
+        const catMap = {
+          food:          'food',
+          dining:        'food',
+          rent:          'rent',
+          bills:         'rent',
+          utilities:     'rent',
+          transport:     'transport',
+          travel:        'transport',
+          entertainment: 'entertainment',
+          shopping:      'shopping',
+        };
+        // Aggregate by mapped key
+        const totals = { food: 0, rent: 0, transport: 0, entertainment: 0, shopping: 0 };
+        categories.forEach(cat => {
+          const key = catMap[(cat.category || '').toLowerCase()];
+          if (key) totals[key] += parseFloat(cat.total || 0);
+        });
+        const maxSpend = Math.max(...Object.values(totals), 1);
+        Object.entries(totals).forEach(([key, amt]) => {
+          const pct = Math.round((amt / maxSpend) * 100);
+          const el  = document.getElementById('spend-' + key);
+          const bar = document.getElementById('spend-' + key + '-bar');
+          if (el)  el.textContent   = formatINR(amt);
+          if (bar) bar.style.width  = pct + '%';
+        });
+      };
+
+      // ── Legacy Vault Health ───────────────────────────────────────
+      const updateLegacyVault = async () => {
+        try {
+          // TODO: Backend endpoint /api/legacy/health not implemented yet
+          // Using placeholder values for now
+          const score = 65; // Default moderate score
+          const color = score >= 80 ? '#1d9e75' : score >= 50 ? '#c9922e' : '#dc3545';
+          const scoreEl  = document.getElementById('legacyScore');
+          const scoreBar = document.getElementById('legacyScoreBar');
+          if (scoreEl)  { scoreEl.textContent = score; scoreEl.style.color = color; }
+          if (scoreBar) { scoreBar.style.width = score + '%'; scoreBar.style.background = color; }
+          
+          // Default section scores (will be replaced when backend is ready)
+          const defaultScores = {
+            banks_score: 70,
+            investments_score: 60,
+            insurance_score: 55,
+            property_score: 75
+          };
+          
+          const sections = [
+            { key: 'banks',       id: 'legacy-banks' },
+            { key: 'investments', id: 'legacy-inv'   },
+            { key: 'insurance',   id: 'legacy-ins'   },
+            { key: 'property',    id: 'legacy-prop'  },
+          ];
+          
+          sections.forEach(s => {
+            const pct  = defaultScores[s.key + '_score'] || 0;
+            const c    = pct >= 80 ? '#1d9e75' : '#c9922e';
+            const fill = document.getElementById(s.id + '-fill');
+            const pctEl= document.getElementById(s.id + '-pct');
+            if (fill)  { fill.style.width = pct + '%'; fill.style.background = c; }
+            if (pctEl) { pctEl.textContent = pct + '%'; pctEl.style.color = c; }
+          });
+        } catch (e) { 
+          console.log('Legacy vault: using placeholder values');
+        }
+      };
+
+      // Load data when page loads
+      loadDashboardData();
+    </script>
+  <script src="/js/ai-suggestions.js"></script>
+</body>
+</html>

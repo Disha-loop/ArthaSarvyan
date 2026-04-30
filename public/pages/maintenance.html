@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>Maintenance — Artha Sarvyan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/glass.css" />
+  <link rel="stylesheet" href="/css/enhancements.css" />
+  <script src="../js/sidebar-toggle.js"></script>
+  <script src="../js/theme-toggle.js"></script>
+  <script src="../js/settings-toggle.js"></script>
+  <script src="/js/chart.min.js"></script>
+  <style>
+    body { background: var(--gray-50); color: var(--gray-800); font-family: var(--font-body); }
+    .wrap { padding: 0; }
+
+    /* ── PAGE HEADER ── */
+    .page-hero { display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem; flex-wrap:wrap; gap:1rem; }
+    .page-hero h1 { font-family:var(--font-display); font-size:1.7rem; font-weight:700; color:var(--navy); letter-spacing:-0.3px; }
+    .page-hero p { color:var(--gray-400); font-size:0.88rem; margin-top:0.2rem; }
+    .hero-btns { display:flex; gap:0.75rem; flex-wrap:wrap; }
+
+    /* ── CARDS ── */
+    .gc { background:var(--white); border:1px solid var(--gray-200); border-radius:14px; padding:1.5rem; box-shadow:var(--shadow-sm); margin-bottom:1.5rem; }
+
+    /* ── SECTION TITLE ── */
+    .sec { font-size:0.88rem; font-weight:700; color:var(--navy); margin-bottom:1.25rem; display:flex; align-items:center; gap:0.5rem; }
+    .sec::after { content:""; flex:1; height:1px; background:var(--gray-200); }
+
+    /* ── STAT PILLS ── */
+    .stat-row { display:grid; grid-template-columns:repeat(5,1fr); gap:1rem; margin-bottom:1.5rem; }
+    .stat-pill { background:var(--white); border:1px solid var(--gray-200); border-radius:14px; padding:1.25rem; text-align:center; box-shadow:var(--shadow-sm); transition:transform 0.2s,box-shadow 0.2s; position:relative; overflow:hidden; }
+    .stat-pill:hover { transform:translateY(-3px); box-shadow:var(--shadow-md); }
+    .stat-pill::before { content:''; position:absolute; top:0; left:0; width:100%; height:3px; border-radius:14px 14px 0 0; }
+    .stat-pill:nth-child(1)::before { background:var(--gold); }
+    .stat-pill:nth-child(2)::before { background:var(--danger); }
+    .stat-pill:nth-child(3)::before { background:var(--teal); }
+    .stat-pill:nth-child(4)::before { background:var(--navy); }
+    .stat-pill:nth-child(5)::before { background:var(--warning); }
+    .pill-icon { font-size:1.3rem; margin-bottom:0.4rem; }
+    .pill-val { font-family:var(--font-display); font-size:1.3rem; font-weight:700; color:var(--navy); line-height:1.1; margin-bottom:0.25rem; }
+    .pill-lbl { font-size:0.68rem; color:var(--gray-400); text-transform:uppercase; letter-spacing:0.06em; }
+
+    /* ── ALERTS ── */
+    .alert-banner { border-radius:10px; padding:0.9rem 1rem; margin-bottom:0.75rem; display:flex; align-items:flex-start; gap:0.75rem; border:1px solid; transition:transform 0.2s; }
+    .alert-banner:hover { transform:translateX(4px); }
+    .alert-banner.danger { background:rgba(220,53,69,0.05); border-color:rgba(220,53,69,0.25); border-left:4px solid var(--danger); }
+    .alert-banner.warning { background:rgba(245,158,11,0.05); border-color:rgba(245,158,11,0.25); border-left:4px solid var(--warning); }
+    .alert-icon { font-size:1.2rem; flex-shrink:0; margin-top:1px; }
+    .alert-title { font-weight:700; font-size:0.85rem; color:var(--navy); margin-bottom:0.2rem; }
+    .alert-msg { font-size:0.78rem; color:var(--gray-600); line-height:1.5; }
+
+    /* ── CHARTS ── */
+    .charts-row { display:grid; grid-template-columns:2fr 1fr; gap:1.5rem; margin-bottom:1.5rem; }
+    .chart-box { background:var(--white); border:1px solid var(--gray-200); border-radius:14px; padding:1.5rem; box-shadow:var(--shadow-sm); }
+    .chart-title { font-size:0.78rem; font-weight:700; color:var(--gray-400); text-transform:uppercase; letter-spacing:0.07em; margin-bottom:1rem; text-align:center; }
+    .chart-box canvas { max-height:240px; }
+
+    /* ── PAYMENT CARDS ── */
+    .payments-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:1rem; }
+    .pay-card { border-radius:12px; padding:1.25rem; border:1px solid var(--gray-200); background:var(--white); transition:transform 0.2s,box-shadow 0.2s; cursor:pointer; box-shadow:var(--shadow-sm); }
+    .pay-card:hover { transform:translateY(-3px); box-shadow:var(--shadow-md); }
+    .pay-card.anomaly { border-color:rgba(220,53,69,0.35); background:rgba(220,53,69,0.03); }
+    .pay-card.no-breakdown { border-color:rgba(245,158,11,0.3); background:rgba(245,158,11,0.03); }
+    .pc-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:0.75rem; }
+    .pc-month { font-size:1rem; font-weight:700; color:var(--navy); }
+    .pc-society { font-size:0.75rem; color:var(--gray-400); margin-top:2px; }
+    .pc-amount { font-family:var(--font-display); font-size:1.3rem; font-weight:700; color:var(--gold); text-align:right; }
+    .pc-sqft { font-size:0.7rem; color:var(--gray-400); text-align:right; margin-top:2px; }
+    .breakdown-bars { margin-top:0.75rem; display:flex; flex-direction:column; gap:6px; }
+    .bb-row { display:flex; align-items:center; gap:8px; }
+    .bb-label { font-size:0.72rem; color:var(--gray-600); width:80px; flex-shrink:0; text-transform:capitalize; }
+    .bb-track { flex:1; height:5px; border-radius:5px; background:var(--gray-200); overflow:hidden; }
+    .bb-fill { height:100%; border-radius:5px; transition:width 0.6s ease; }
+    .bb-val { font-size:0.72rem; color:var(--gray-600); width:52px; text-align:right; flex-shrink:0; }
+    .no-breakdown-tag { display:inline-flex; align-items:center; gap:5px; font-size:0.72rem; color:#92400e; background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.25); border-radius:20px; padding:3px 10px; margin-top:0.6rem; }
+    .anomaly-tag { display:inline-flex; align-items:center; gap:5px; font-size:0.72rem; color:#b02a37; background:rgba(220,53,69,0.08); border:1px solid rgba(220,53,69,0.2); border-radius:20px; padding:3px 10px; margin-top:6px; }
+
+    /* ── MODALS ── */
+    .modal-overlay { position:fixed; inset:0; background:rgba(11,31,58,0.5); z-index:1000; display:flex; align-items:center; justify-content:center; backdrop-filter:blur(4px); padding:1rem; }
+    .modal-overlay.hidden { display:none; }
+    .modal-box { background:var(--white); border:1px solid var(--gray-200); border-radius:16px; padding:1.75rem; width:100%; max-width:500px; max-height:90vh; overflow-y:auto; box-shadow:var(--shadow-lg); }
+    .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem; }
+    .modal-title { font-family:var(--font-display); font-size:1.05rem; font-weight:700; color:var(--navy); }
+    .modal-close { background:var(--gray-100); border:none; color:var(--gray-400); width:30px; height:30px; border-radius:8px; cursor:pointer; font-size:1rem; transition:all 0.2s; }
+    .modal-close:hover { background:var(--gray-200); color:var(--navy); }
+
+    /* ── FORMS ── */
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; }
+    .f-group { display:flex; flex-direction:column; gap:4px; }
+    .f-group.full { grid-column:1/-1; }
+    .f-label { font-size:0.7rem; font-weight:700; color:var(--gray-400); text-transform:uppercase; letter-spacing:0.06em; }
+    .f-input,.f-select { background:var(--white); border:1.5px solid var(--gray-300); border-radius:8px; padding:0.55rem 0.75rem; color:var(--gray-800); font-size:0.85rem; outline:none; transition:all 0.2s; width:100%; font-family:var(--font-body); }
+    .f-input:focus,.f-select:focus { border-color:var(--gold); box-shadow:0 0 0 3px rgba(201,146,46,0.1); }
+    .f-select option { background:white; color:var(--gray-800); }
+    .breakdown-section { background:var(--gray-50); border:1px solid var(--gray-200); border-radius:10px; padding:1rem; margin-top:0.75rem; }
+
+    /* ── INSIGHT BOX ── */
+    .insight-box { border-radius:10px; padding:1rem; background:rgba(201,146,46,0.06); border:1px solid rgba(201,146,46,0.2); border-left:4px solid var(--gold); font-size:0.85rem; color:var(--gray-700); line-height:1.7; margin-bottom:0.75rem; }
+    .insight-box strong { color:var(--navy); }
+
+    /* ── SCORE RING ── */
+    .score-ring { position:relative; width:100px; height:100px; margin:0 auto 0.75rem; }
+    .score-ring svg { transform:rotate(-90deg); }
+    .score-ring .score-text { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-size:1.4rem; font-weight:700; color:var(--navy); }
+
+    /* ── BUTTONS ── */
+    .btn-primary { padding:0.55rem 1.15rem; background:var(--navy); color:white; border:none; border-radius:var(--radius); font-size:0.85rem; font-weight:600; cursor:pointer; transition:all 0.2s; font-family:var(--font-body); }
+    .btn-primary:hover { background:var(--navy-2); transform:translateY(-1px); box-shadow:var(--shadow-md); }
+    .btn-outline { padding:0.55rem 1.15rem; background:transparent; color:var(--gray-600); border:1.5px solid var(--gray-300); border-radius:var(--radius); font-size:0.85rem; font-weight:600; cursor:pointer; transition:all 0.2s; font-family:var(--font-body); }
+    .btn-outline:hover { border-color:var(--navy); color:var(--navy); }
+    .btn-sm { padding:0.35rem 0.85rem; font-size:0.78rem; }
+
+    /* ── SPINNER ── */
+    .spin-wrap { display:flex; align-items:center; justify-content:center; padding:2.5rem; gap:0.6rem; color:var(--gray-400); }
+    .spinner { width:22px; height:22px; border:3px solid var(--gray-200); border-top-color:var(--navy); border-radius:50%; animation:spin 0.8s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+    .fade-in { animation:fadeUp 0.35s ease; }
+
+    .empty-state { text-align:center; padding:3rem; color:var(--gray-400); font-size:0.88rem; }
+    .empty-state .empty-icon { font-size:2.5rem; margin-bottom:0.75rem; }
+
+    /* ── TOAST ── */
+    #toast-container { position:fixed; bottom:2rem; right:2rem; z-index:9999; display:flex; flex-direction:column; gap:0.5rem; }
+    .toast { padding:0.85rem 1.2rem; border-radius:var(--radius); font-size:0.875rem; font-weight:600; box-shadow:var(--shadow-md); animation:fadeUp 0.3s ease; color:white; }
+    .toast.success { background:var(--teal); }
+    .toast.error { background:var(--danger); }
+
+    @media(max-width:1000px) { .stat-row { grid-template-columns:repeat(3,1fr); } .charts-row { grid-template-columns:1fr; } }
+    @media(max-width:600px) { .stat-row { grid-template-columns:1fr 1fr; } .form-grid { grid-template-columns:1fr; } }
+  </style>
+  <script src="/js/premium-ui.js"></script>
+</head>
+<body data-page="maintenance">
+    <!-- Floating Particle Background -->
+    <div class="floating-particles" aria-hidden="true">
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+<div id="navbar-placeholder"></div>
+<div id="toast-container"></div>
+
+<div class="page-layout">
+
+  <!-- ── SIDEBAR ── -->
+  <div id="sidebar-placeholder"></div>
+
+  <!-- ── MAIN CONTENT ── -->
+  <div class="main-content">
+    <div class="wrap">
+
+  <!-- HERO -->
+  <div class="page-hero">
+    <div>
+      <h1>🏢 Maintenance Tracker</h1>
+      <p>Apartment maintenance transparency — track, analyse and question every rupee</p>
+    </div>
+    <div class="hero-btns">
+      <button class="btn-outline btn-sm" onclick="openModal('profile-modal')">⚙️ My Profile</button>
+      <button class="btn-primary btn-sm" onclick="openModal('add-modal')">+ Add Payment</button>
+    </div>
+  </div>
+
+  <!-- STAT PILLS -->
+  <div class="stat-row">
+    <div class="stat-pill"><div class="pill-icon">🏠</div><div class="pill-val" id="s-avg">—</div><div class="pill-lbl">Avg Monthly</div></div>
+    <div class="stat-pill"><div class="pill-icon">💸</div><div class="pill-val" id="s-total">—</div><div class="pill-lbl">Total Paid</div></div>
+    <div class="stat-pill"><div class="pill-icon">✅</div><div class="pill-val" id="s-score">—</div><div class="pill-lbl">Transparency</div></div>
+    <div class="stat-pill"><div class="pill-icon">📐</div><div class="pill-val" id="s-sqft">—</div><div class="pill-lbl">Cost / sq.ft</div></div>
+    <div class="stat-pill"><div class="pill-icon">🚨</div><div class="pill-val" id="s-alerts">—</div><div class="pill-lbl">Alerts</div></div>
+  </div>
+
+  <!-- ALERTS -->
+  <div class="gc" id="alerts-section" style="display:none">
+    <div class="sec">🚨 Alerts</div>
+    <div id="alerts-list"></div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="charts-row">
+    <div class="chart-box">
+      <div class="chart-title">📊 6-Month Maintenance Trend</div>
+      <canvas id="chartBar"></canvas>
+    </div>
+    <div class="chart-box" style="display:flex;flex-direction:column;align-items:center;justify-content:center">
+      <div class="chart-title">🔍 Transparency Score</div>
+      <div class="score-ring">
+        <svg width="100" height="100" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="40" fill="none" stroke="var(--gray-200)" stroke-width="10"/>
+          <circle id="score-arc" cx="50" cy="50" r="40" fill="none" stroke="#C9922E" stroke-width="10"
+            stroke-dasharray="251.2" stroke-dashoffset="251.2" stroke-linecap="round" style="transition:stroke-dashoffset 1s ease"/>
+        </svg>
+        <div class="score-text" id="score-pct">0%</div>
+      </div>
+      <div style="font-size:.78rem;color:var(--gray-400);text-align:center;max-width:160px;line-height:1.5;margin-bottom:12px">
+        % of months with itemized breakdown
+      </div>
+      <canvas id="chartPie" style="max-height:160px"></canvas>
+    </div>
+  </div>
+
+  <!-- INSIGHTS -->
+  <div class="gc">
+    <div class="sec">💡 Insights</div>
+    <div id="insights-list"><div class="spin-wrap"><div class="spinner"></div><span>Analysing...</span></div></div>
+  </div>
+
+  <!-- PAYMENT HISTORY -->
+  <div class="gc">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:10px">
+      <div class="sec" style="margin:0">📋 Payment History</div>
+      <button class="btn-outline btn-sm" onclick="loadDashboard()">🔄 Refresh</button>
+    </div>
+    <div id="payments-grid" class="payments-grid">
+      <div class="spin-wrap"><div class="spinner"></div><span>Loading...</span></div>
+    </div>
+  </div>
+
+</div>
+
+  </div><!-- /.wrap -->
+  </div><!-- /.main-content -->
+</div><!-- /.page-layout -->
+
+<!-- ADD PAYMENT MODAL -->
+<div id="add-modal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title">🏢 Add Maintenance Payment</span>
+      <button class="modal-close" onclick="closeModal('add-modal')">✕</button>
+    </div>
+
+    <!-- Quick fill actions -->
+    <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+      <button class="btn-outline btn-sm" onclick="useLastTemplate()" id="btn-template">
+        🔁 Use Last Month's Template
+      </button>
+    </div>
+    <div id="parse-status" style="display:none;font-size:.78rem;padding:8px 12px;border-radius:8px;margin-bottom:12px"></div>
+    <div class="form-grid">
+      <div class="f-group">
+        <label class="f-label">Payment Month</label>
+        <input type="month" id="a-month" class="f-input" />
+      </div>
+      <div class="f-group">
+        <label class="f-label">Total Amount (₹)</label>
+        <input type="number" id="a-amount" class="f-input" placeholder="3500" min="1" />
+      </div>
+      <div class="f-group full">
+        <label class="f-label">Society / RWA Name</label>
+        <input type="text" id="a-society" class="f-input" placeholder="Green Valley Apartments" />
+      </div>
+      <div class="f-group">
+        <label class="f-label">Flat Size (sq.ft)</label>
+        <input type="number" id="a-flatsize" class="f-input" placeholder="850" />
+      </div>
+    </div>
+    <div class="breakdown-section" style="margin-top:16px">
+      <div class="sec" style="font-size:.78rem;margin-bottom:12px">📦 Itemized Breakdown (optional but recommended)</div>
+      <div class="form-grid">
+        <div class="f-group">
+          <label class="f-label">🔒 Security (₹)</label>
+          <input type="number" id="a-security" class="f-input" placeholder="0" min="0" />
+        </div>
+        <div class="f-group">
+          <label class="f-label">🧹 Cleaning (₹)</label>
+          <input type="number" id="a-cleaning" class="f-input" placeholder="0" min="0" />
+        </div>
+        <div class="f-group">
+          <label class="f-label">⚡ Electricity (₹)</label>
+          <input type="number" id="a-electricity" class="f-input" placeholder="0" min="0" />
+        </div>
+        <div class="f-group">
+          <label class="f-label">🔧 Repairs (₹)</label>
+          <input type="number" id="a-repairs" class="f-input" placeholder="0" min="0" />
+        </div>
+        <div class="f-group full">
+          <label class="f-label">📦 Other (₹)</label>
+          <input type="number" id="a-other" class="f-input" placeholder="0" min="0" />
+        </div>
+      </div>
+      <div id="breakdown-sum-row" style="margin-top:10px;font-size:.8rem;color:var(--gray-400);display:none">
+        Breakdown total: <span id="breakdown-sum" style="color:var(--gold);font-weight:700">₹0</span>
+        <span id="breakdown-diff" style="margin-left:8px"></span>
+      </div>
+    </div>
+    <button class="btn-primary" style="width:100%;margin-top:18px" onclick="addPayment()">Record Payment</button>
+  </div>
+</div>
+
+<!-- BREAKDOWN DETAIL MODAL -->
+<div id="breakdown-modal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title" id="bd-title">Breakdown Detail</span>
+      <button class="modal-close" onclick="closeModal('breakdown-modal')">✕</button>
+    </div>
+    <div id="bd-content"></div>
+  </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div id="profile-modal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title">⚙️ My Apartment Profile</span>
+      <button class="modal-close" onclick="closeModal('profile-modal')">✕</button>
+    </div>
+    <div class="f-group" style="margin-bottom:14px">
+      <label class="f-label">Flat Size (sq.ft)</label>
+      <input type="number" id="pr-flatsize" class="f-input" placeholder="850" />
+    </div>
+    <div class="f-group" style="margin-bottom:18px">
+      <label class="f-label">City</label>
+      <input type="text" id="pr-city" class="f-input" placeholder="Bengaluru" />
+    </div>
+    <button class="btn-primary" style="width:100%" onclick="saveProfile()">Save Profile</button>
+  </div>
+</div>
+
+<script src="/js/utils.js"></script>
+<script>
+if (!requireAuth()) throw new Error();
+document.getElementById('navbar-placeholder').innerHTML = buildNavbar('Maintenance');
+document.getElementById('sidebar-placeholder').innerHTML = buildSidebar('Maintenance');
+loadNotifCount();
+
+document.getElementById('a-month').value = new Date().toISOString().slice(0,7);
+
+const API = async (method, path, body) => {
+  const r = await fetch('/api/maintenance' + path, {
+    method,
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getToken() },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || 'Request failed');
+  return d;
+};
+
+const fmt  = v => '₹' + Number(v||0).toLocaleString('en-IN');
+const fmtK = v => { const n = Number(v||0); return n >= 1000 ? '₹' + (n/1000).toFixed(1) + 'k' : fmt(n); };
+
+// ── Breakdown live sum ────────────────────────────────────────────────────────
+['a-security','a-cleaning','a-electricity','a-repairs','a-other','a-amount'].forEach(id => {
+  document.getElementById(id).addEventListener('input', updateBreakdownSum);
+});
+function updateBreakdownSum() {
+  const fields = ['a-security','a-cleaning','a-electricity','a-repairs','a-other'];
+  const sum = fields.reduce((s,id) => s + (parseFloat(document.getElementById(id).value)||0), 0);
+  const total = parseFloat(document.getElementById('a-amount').value)||0;
+  const row = document.getElementById('breakdown-sum-row');
+  if (sum > 0) {
+    row.style.display = 'block';
+    document.getElementById('breakdown-sum').textContent = fmt(sum);
+    const diff = sum - total;
+    const diffEl = document.getElementById('breakdown-diff');
+    if (total > 0 && Math.abs(diff) > 1) {
+      diffEl.textContent = (diff > 0 ? '⚠️ Over by ' : '⚠️ Under by ') + fmt(Math.abs(diff));
+      diffEl.style.color = 'var(--danger)';
+    } else if (total > 0) {
+      diffEl.textContent = '✅ Matches total';
+      diffEl.style.color = 'var(--teal)';
+    } else { diffEl.textContent = ''; }
+  } else { row.style.display = 'none'; }
+}
+
+// ── Charts ────────────────────────────────────────────────────────────────────
+let barChart = null, pieChart = null;
+
+function renderBarChart(monthly) {
+  const last6 = [...monthly].reverse().slice(-6);
+  const ctx = document.getElementById('chartBar').getContext('2d');
+  if (barChart) barChart.destroy();
+  barChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: last6.map(m => m.month),
+      datasets: [{
+        label: 'Maintenance (₹)',
+        data: last6.map(m => m.amount),
+        backgroundColor: last6.map(m => m.anomaly ? 'rgba(220,53,69,0.65)' : 'rgba(201,146,46,0.65)'),
+        borderColor:     last6.map(m => m.anomaly ? '#DC3545' : '#C9922E'),
+        borderWidth: 2, borderRadius: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ' ' + fmt(c.raw) } } },
+      scales: {
+        x: { ticks: { color: '#868E96', font: { size: 11 } }, grid: { color: 'rgba(0,0,0,0.05)' } },
+        y: { ticks: { color: '#868E96', font: { size: 11 }, callback: v => fmtK(v) }, grid: { color: 'rgba(0,0,0,0.06)' } }
+      }
+    }
+  });
+}
+
+function renderPieChart(breakdown) {
+  if (!breakdown || !Object.keys(breakdown).length) return;
+  const colors = ['#fb923c','#a78bfa','#2dd4bf','#60a5fa','#fbbf24','#f87171'];
+  const ctx = document.getElementById('chartPie').getContext('2d');
+  if (pieChart) pieChart.destroy();
+  pieChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: Object.keys(breakdown).map(k => k.charAt(0).toUpperCase()+k.slice(1)),
+      datasets: [{ data: Object.values(breakdown), backgroundColor: colors, borderWidth: 0 }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { position: 'bottom', labels: { color: '#495057', font: { size: 11 }, padding: 10 } },
+        tooltip: { callbacks: { label: c => ' ' + fmt(c.raw) } }
+      }
+    }
+  });
+}
+
+// ── Transparency score ring ───────────────────────────────────────────────────
+function setScoreRing(pct) {
+  const circumference = 251.2;
+  const offset = circumference - (pct / 100) * circumference;
+  document.getElementById('score-arc').style.strokeDashoffset = offset;
+  document.getElementById('score-pct').textContent = pct + '%';
+  const arc = document.getElementById('score-arc');
+  arc.style.stroke = pct >= 70 ? 'var(--teal)' : pct >= 40 ? 'var(--warning)' : 'var(--danger)';
+}
+
+// ── Render payment cards ──────────────────────────────────────────────────────
+const BB_COLORS = ['#fb923c','#a78bfa','#2dd4bf','#60a5fa','#fbbf24'];
+
+function renderPaymentCards(monthly) {
+  const grid = document.getElementById('payments-grid');
+  if (!monthly.length) {
+    grid.innerHTML = `<div class="empty-state"><div class="empty-icon">🏢</div
+>No maintenance payments yet.<br>Click "+ Add Payment" to get started.</div></div>`;
+    return;
+  }
+  grid.innerHTML = monthly.map((m, i) => {
+    const hasBreakdown = m.has_breakdown && Object.keys(m.breakdown||{}).length > 0;
+    const cardClass = m.anomaly ? 'anomaly' : !hasBreakdown ? 'no-breakdown' : '';
+    const barsHtml = hasBreakdown ? `
+      <div class="breakdown-bars">
+        ${Object.entries(m.breakdown).map(([k,v],ci) => `
+          <div class="bb-row">
+            <span class="bb-label">${k}</span>
+            <div class="bb-track"><div class="bb-fill" style="width:${Math.round((v/m.amount)*100)}%;background:${BB_COLORS[ci%BB_COLORS.length]}"></div></div>
+            <span class="bb-val">${fmt(v)}</span>
+          </div>`).join('')}
+      </div>` : `<div class="no-breakdown-tag">⚠️ No breakdown provided</div>`;
+    const anomalyTag = m.anomaly ? `<div class="anomaly-tag">📈 +${m.increase_pct}% vs prev month</div>` : '';
+    return `
+      <div class="pay-card ${cardClass} fade-in" onclick="openBreakdown('${m.month}')">
+        <div class="pc-header">
+          <div>
+            <div class="pc-month">${m.month}</div>
+            <div class="pc-society">${m.society || 'Society not set'}</div>
+          </div>
+          <div>
+            <div class="pc-amount">${fmt(m.amount)}</div>
+            ${m.cost_per_sqft ? `<div class="pc-sqft">₹${m.cost_per_sqft}/sq.ft</div>` : ''}
+          </div>
+        </div>
+        ${barsHtml}
+        ${anomalyTag}
+      </div>`;
+  }).join('');
+}
+
+// ── Render insights ───────────────────────────────────────────────────────────
+function renderInsights(data) {
+  const el = document.getElementById('insights-list');
+  const items = [];
+
+  if (data.current_month) {
+    items.push(`<div class="insight-box">${data.insights}</div>`);
+  }
+
+  if (data.transparency_score < 50) {
+    items.push(`<div class="insight-box" style="border-left-color:var(--warning);background:rgba(245,158,11,0.05)">
+      <strong>⚠️ Low Transparency:</strong> Only ${data.transparency_score}% of your payments have an itemized breakdown. 
+      Always request a detailed bill from your society/RWA.
+    </div>`);
+  }
+
+  if (data.avg_cost_per_sqft) {
+    items.push(`<div class="insight-box" style="border-left-color:var(--navy);background:rgba(11,31,58,0.04)">
+      <strong>📐 Cost Efficiency:</strong> You're paying an average of 
+      <strong>₹${data.avg_cost_per_sqft}/sq.ft</strong> per month. 
+      Compare this with your neighbours to spot overcharging.
+    </div>`);
+  }
+
+  const anomalies = (data.monthly_trend||[]).filter(m => m.anomaly);
+  if (anomalies.length) {
+    items.push(`<div class="insight-box" style="border-left-color:var(--danger);background:rgba(220,53,69,0.05)">
+      <strong>🚨 ${anomalies.length} Sudden Increase${anomalies.length>1?'s':''} Detected:</strong> 
+      ${anomalies.map(a => `${a.month} (+${a.increase_pct}%)`).join(', ')}. 
+      Ask your society for a written justification.
+    </div>`);
+  }
+
+  if (!items.length) {
+    items.push(`<div class="insight-box" style="border-left-color:var(--teal);background:rgba(29,158,117,0.05)">
+      <strong>✅ All Good:</strong> Your maintenance payments look consistent. Keep requesting itemized breakdowns every month.
+    </div>`);
+  }
+
+  el.innerHTML = items.join('');
+}
+
+// ── Render alerts ─────────────────────────────────────────────────────────────
+function renderAlerts(alerts) {
+  const sec = document.getElementById('alerts-section');
+  const list = document.getElementById('alerts-list');
+  document.getElementById('s-alerts').textContent = alerts.length || '0';
+  if (!alerts.length) { sec.style.display = 'none'; return; }
+  sec.style.display = 'block';
+  list.innerHTML = alerts.map(a => `
+    <div class="alert-banner ${a.type}">
+      <div class="alert-icon">${a.type === 'danger' ? '📈' : '⚠️'}</div>
+      <div>
+        <div class="alert-title">${a.type === 'danger' ? 'Sudden Increase' : 'Missing Breakdown'}</div>
+        <div class="alert-msg">${a.message}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ── Load dashboard ────────────────────────────────────────────────────────────
+async function loadDashboard() {
+  try {
+    const data = await API('GET', '/dashboard');
+
+    // Stat pills
+    document.getElementById('s-avg').textContent   = fmtK(data.avg_monthly);
+    document.getElementById('s-total').textContent = fmtK(data.total_paid);
+    document.getElementById('s-score').textContent = (data.transparency_score||0) + '%';
+    document.getElementById('s-sqft').textContent  = data.avg_cost_per_sqft ? '₹'+data.avg_cost_per_sqft : '—';
+
+    // Score ring
+    setScoreRing(data.transparency_score || 0);
+
+    // Charts
+    if (data.monthly_trend?.length) {
+      renderBarChart(data.monthly_trend);
+      const latest = data.monthly_trend.find(m => m.has_breakdown && Object.keys(m.breakdown||{}).length);
+      if (latest) renderPieChart(latest.breakdown);
+    }
+
+    // Alerts
+    renderAlerts(data.alerts || []);
+
+    // Insights
+    renderInsights(data);
+
+    // Payment cards
+    renderPaymentCards(data.monthly_trend || []);
+
+  } catch(e) {
+    showToast(e.message, 'error');
+    document.getElementById('payments-grid').innerHTML =
+      `<div class="empty-state"><div class="empty-icon">⚠️</div>${e.message}</div>`;
+    document.getElementById('insights-list').innerHTML =
+      `<div class="insight-box" style="border-left-color:var(--danger)">${e.message}</div>`;
+  }
+}
+
+// ── Open breakdown detail modal ───────────────────────────────────────────────
+async function openBreakdown(month) {
+  openModal('breakdown-modal');
+  document.getElementById('bd-title').textContent = '📦 Breakdown — ' + month;
+  document.getElementById('bd-content').innerHTML = '<div class="spin-wrap"><div class="spinner"></div><span>Loading...</span></div>';
+  try {
+    const d = await API('GET', '/breakdown/' + month);
+    const colors = ['#fb923c','#a78bfa','#2dd4bf','#60a5fa','#fbbf24','#f87171'];
+    const barsHtml = d.has_breakdown && d.chart_data.length
+      ? d.chart_data.map((item, i) => `
+          <div class="bb-row" style="margin-bottom:10px">
+            <span class="bb-label" style="width:90px">${item.label}</span>
+            <div class="bb-track" style="height:8px">
+              <div class="bb-fill" style="width:${item.percent}%;background:${colors[i%colors.length]}"></div>
+            </div>
+            <span class="bb-val" style="width:70px">${fmt(item.value)} <span style="color:rgba(255,255,255,.35)">(${item.percent}%)</span></span>
+          </div>`).join('')
+      : `<div class="no-breakdown-tag" style="margin-bottom:12px">⚠️ No itemized breakdown — request one from your society</div>`;
+
+    document.getElementById('bd-content').innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+        <div>
+          <div style="font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--gold)">${fmt(d.amount)}</div>
+          <div style="font-size:.8rem;color:var(--gray-400);margin-top:3px">${d.society || 'Society not specified'}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:.75rem;color:var(--gray-400);text-transform:uppercase;letter-spacing:.5px">Month</div>
+          <div style="font-weight:700;color:var(--navy)">${d.month}</div>
+        </div>
+      </div>
+      <div style="margin-bottom:16px">${barsHtml}</div>
+      <div class="insight-box">${d.insight}</div>`;
+  } catch(e) {
+    document.getElementById('bd-content').innerHTML =
+      `<div class="insight-box" style="border-left-color:var(--danger)">${e.message}</div>`;
+  }
+}
+
+// ── Use last month template ───────────────────────────────────────────────────
+async function useLastTemplate() {
+  const btn = document.getElementById('btn-template');
+  btn.textContent = '⏳ Loading...';
+  btn.disabled = true;
+  try {
+    const d = await API('GET', '/last-template');
+    document.getElementById('a-amount').value      = d.amount;
+    document.getElementById('a-society').value     = d.society_name || '';
+    document.getElementById('a-security').value    = d.security    || '';
+    document.getElementById('a-cleaning').value    = d.cleaning    || '';
+    document.getElementById('a-electricity').value = d.electricity || '';
+    document.getElementById('a-repairs').value     = d.repairs     || '';
+    document.getElementById('a-other').value       = d.other       || '';
+    updateBreakdownSum();
+    showParseStatus(`✅ Filled from ${d.last_month} — review and adjust if needed.`, 'success');
+  } catch(e) {
+    showParseStatus('⚠️ ' + e.message, 'error');
+  } finally {
+    btn.textContent = '🔁 Use Last Month\'s Template';
+    btn.disabled = false;
+  }
+}
+
+// ── Add payment ───────────────────────────────────────────────────────────────
+async function addPayment() {
+  const month   = document.getElementById('a-month').value;
+  const amount  = document.getElementById('a-amount').value;
+  const society = document.getElementById('a-society').value;
+  const flatsize= document.getElementById('a-flatsize').value;
+
+  if (!month || !amount || parseFloat(amount) <= 0) {
+    showToast('Month and amount are required', 'error'); return;
+  }
+
+  try {
+    const result = await API('POST', '/add', {
+      payment_month: month,
+      amount:        parseFloat(amount),
+      society_name:  society,
+      flat_size:     flatsize ? parseFloat(flatsize) : undefined,
+      security:      parseFloat(document.getElementById('a-security').value)||0,
+      cleaning:      parseFloat(document.getElementById('a-cleaning').value)||0,
+      electricity:   parseFloat(document.getElementById('a-electricity').value)||0,
+      repairs:       parseFloat(document.getElementById('a-repairs').value)||0,
+      other:         parseFloat(document.getElementById('a-other').value)||0,
+    });
+
+    closeModal('add-modal');
+    showToast(result.anomaly_detected
+      ? `⚠️ Recorded — maintenance up ${result.increase_pct}% vs last month!`
+      : '✅ Payment recorded successfully');
+
+    // Reset form
+    ['a-amount','a-society','a-flatsize','a-security','a-cleaning','a-electricity','a-repairs','a-other']
+      .forEach(id => document.getElementById(id).value = '');
+    document.getElementById('breakdown-sum-row').style.display = 'none';
+
+    loadDashboard();
+  } catch(e) {
+    showToast(e.message, 'error');
+  }
+}
+
+// ── Save profile ──────────────────────────────────────────────────────────────
+async function saveProfile() {
+  const flat_size = document.getElementById('pr-flatsize').value;
+  const city      = document.getElementById('pr-city').value;
+  try {
+    await API('PUT', '/profile', { flat_size: flat_size ? parseFloat(flat_size) : null, city });
+    closeModal('profile-modal');
+    showToast('✅ Profile updated');
+    loadDashboard();
+  } catch(e) {
+    showToast(e.message, 'error');
+  }
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+loadDashboard();
+</script>
+</body>
+</html>

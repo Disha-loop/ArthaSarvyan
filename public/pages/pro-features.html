@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pro Features � Artha Sarvyan</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/glass.css" />
+  <link rel="stylesheet" href="/css/enhancements.css" />
+  <script src="../js/sidebar-toggle.js"></script>
+  <script src="../js/theme-toggle.js"></script>
+  <script src="../js/settings-toggle.js"></script>
+  <style>
+    .ftab{padding:0.45rem 0.9rem;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-size:0.8rem;font-weight:500;transition:all 0.2s;font-family:inherit}
+    .ftab.active{background:var(--primary);color:white;border-color:var(--primary)}
+    .insight-box{background:rgba(99,102,241,0.06);border:1px solid rgba(99,102,241,0.2);border-radius:14px;padding:1.25rem;margin-bottom:1rem}
+    .ai-text{font-size:0.9rem;color:var(--text);line-height:1.8}
+    .locked-overlay{background:rgba(99,102,241,0.05);border:1px dashed rgba(99,102,241,0.3);border-radius:14px;padding:2rem;text-align:center}
+  </style>
+  <script src="/js/premium-ui.js"></script>
+</head>
+<body data-page="smart-insights">
+    <!-- Floating Particle Background -->
+    <div class="floating-particles" aria-hidden="true">
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+<div id="toast-container"></div>
+<div id="navbar-placeholder"></div>
+
+<div class="page-layout">
+<div id="sidebar-placeholder"></div>
+<div class="main-content">
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <div class="page-title">??? Pro Features</div>
+      <div style="color:var(--muted);font-size:0.85rem">AI automation exclusive to Pro plan (?499/month)</div>
+    </div>
+    <div id="plan-badge"></div>
+  </div>
+
+  <div id="access-check"><div class="spinner"></div></div>
+  <div id="main-content" style="display:none">
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.5rem" id="tab-nav"></div>
+    <div id="tab-content"><div class="spinner"></div></div>
+  </div>
+</div>
+</div><!-- /.main-content -->
+</div><!-- /.page-layout -->
+
+<script src="/js/utils.js"></script>
+<script>
+if (!requireAuth()) throw new Error();
+document.getElementById('navbar-placeholder').innerHTML = buildNavbar('Pro');
+document.getElementById('sidebar-placeholder').innerHTML = buildSidebar('Pro');
+loadNotifCount();
+
+const tabs = [
+  { id: 'personality',  label: 'Spending Personality',  endpoint: '/pro/spending-personality' },
+  { id: 'budget',       label: 'Auto Budget',            endpoint: '/pro/auto-budget' },
+  { id: 'moodlock',     label: '🔒 Mood Lock',           endpoint: null },
+  { id: 'autodecision', label: '🤖 Auto Decision',       endpoint: null },
+  { id: 'cancel',       label: 'Auto Cancel',            endpoint: '/pro/auto-cancel' },
+  { id: 'bundle',       label: 'Bundle Suggestions',     endpoint: '/pro/bundle-suggestion' },
+  { id: 'stacking',     label: 'Reward Stacking',        endpoint: '/pro/reward-stacking' },
+  { id: 'redeem',       label: 'Auto Redeem',            endpoint: '/pro/auto-redeem' },
+  { id: 'behavioral',   label: 'Behavioral Fraud',       endpoint: '/pro/behavioral-fraud' },
+  { id: 'biometrics',   label: 'Behavior Biometrics',    endpoint: '/pro/behavior-biometrics' },
+  { id: 'prepay',       label: 'Prepayment Optimizer',   endpoint: '/pro/prepayment-optimizer' },
+  { id: 'rates',        label: 'Personalized Rates',     endpoint: '/pro/personalized-rates' },
+  { id: 'tax',          label: 'Auto Tax Summary',       endpoint: '/pro/auto-tax-summary' },
+  { id: 'assistant',    label: '?? Financial Assistant',  endpoint: null },
+];
+
+let activeTab = 'personality';
+
+const submitMoodLock = async () => {
+  const amount   = document.getElementById('ml-amount').value;
+  const category = document.getElementById('ml-category').value;
+  const desc     = document.getElementById('ml-desc').value;
+  const mood     = document.getElementById('ml-mood').value;
+  const el       = document.getElementById('ml-result');
+  if (!amount) { showToast('Enter an amount', 'error'); return; }
+  el.innerHTML = '<div class="spinner"></div>';
+  try {
+    const d = await api('POST', '/pro/mood-lock', { amount, category, description: desc, mood_score: mood });
+    const colors = { approved: 'var(--success)', delayed: 'var(--warning)', blocked: 'var(--danger)' };
+    const icons  = { approved: '✅', delayed: '⏳', blocked: '🚫' };
+    el.innerHTML = `
+      <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-left:4px solid ${colors[d.decision]};border-radius:12px;padding:1.25rem">
+        <div style="font-size:1.1rem;font-weight:700;color:${colors[d.decision]};margin-bottom:0.5rem">${icons[d.decision]} ${d.decision.toUpperCase()}</div>
+        <p style="font-size:0.88rem;color:var(--text);margin-bottom:${d.suggestion ? '0.5rem' : '0'}">${d.reason}</p>
+        ${d.suggestion ? `<p style="font-size:0.82rem;color:var(--muted)">${d.suggestion}</p>` : ''}
+      </div>`;
+  } catch(e) { el.innerHTML = `<div class="alert alert-danger">${e.message}</div>`; }
+};
+
+const submitAutoDecision = async () => {
+  const amount   = document.getElementById('ad-amount').value;
+  const category = document.getElementById('ad-category').value;
+  const desc     = document.getElementById('ad-desc').value;
+  const el       = document.getElementById('ad-result');
+  if (!amount) { showToast('Enter an amount', 'error'); return; }
+  el.innerHTML = '<div class="spinner"></div>';
+  try {
+    const d = await api('POST', '/pro/auto-decision', { amount, category, description: desc });
+    const colors = { proceed: 'var(--success)', review: 'var(--warning)', delay: 'var(--danger)' };
+    const icons  = { proceed: '✅', review: '🔍', delay: '⏳' };
+    el.innerHTML = `
+      <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-left:4px solid ${colors[d.recommendation]};border-radius:12px;padding:1.25rem">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem">
+          <div style="font-size:1.1rem;font-weight:700;color:${colors[d.recommendation]}">${icons[d.recommendation]} ${d.recommendation.toUpperCase()}</div>
+          <span style="font-size:0.8rem;color:var(--muted)">Confidence: ${d.confidence}%</span>
+        </div>
+        <p style="font-size:0.88rem;color:var(--text);margin-bottom:0.5rem">${d.reasoning}</p>
+        ${d.ai_decision ? `<p style="font-size:0.82rem;color:var(--muted);border-top:1px solid var(--border);padding-top:0.5rem;margin-top:0.5rem">🧠 ${d.ai_decision}</p>` : ''}
+        <div style="font-size:0.78rem;color:var(--muted);margin-top:0.5rem">Remaining budget this month: <strong style="color:var(--text)">₹${Number(d.remaining_budget).toLocaleString('en-IN')}</strong></div>
+      </div>`;
+  } catch(e) { el.innerHTML = `<div class="alert alert-danger">${e.message}</div>`; }
+};
+
+// Check plan access first
+const checkAccess = async () => {
+  const checkEl = document.getElementById('access-check');
+  try {
+    const plan = await api('GET', '/plan/current');
+    document.getElementById('plan-badge').innerHTML =
+      `<span class="badge badge-${plan.plan === 'pro' ? 'green' : 'red'}">${plan.label} Plan</span>`;
+
+    if (plan.plan !== 'pro') {
+      checkEl.innerHTML = `<div class="locked-overlay">
+        <div style="font-size:3rem;margin-bottom:1rem">??</div>
+        <div style="font-weight:700;font-size:1.1rem;margin-bottom:0.5rem">Pro Plan Required</div>
+        <p style="color:var(--muted);font-size:0.9rem;margin-bottom:1.5rem">
+          You are on the <strong>${plan.label}</strong> plan.<br>
+          Upgrade to Pro (?499/month) to unlock all 14 AI automation features.
+        </p>
+        <a href="/pages/subscriptions.html" class="btn btn-primary">Upgrade to Pro ?</a>
+      </div>`;
+      return;
+    }
+
+    // Pro user � show features
+    checkEl.style.display = 'none';
+    document.getElementById('main-content').style.display = 'block';
+    buildTabs();
+    loadTab('personality');
+  } catch(e) {
+    checkEl.innerHTML = `<div class="alert alert-danger">${e.message}</div>`;
+  }
+};
+
+const buildTabs = () => {
+  const nav = document.getElementById('tab-nav');
+  nav.innerHTML = tabs.map(t =>
+    `<button class="ftab${t.id === activeTab ? ' active' : ''}" onclick="switchTab('${t.id}')">${t.label}</button>`
+  ).join('');
+};
+
+const switchTab = async (id) => {
+  activeTab = id;
+  document.querySelectorAll('.ftab').forEach((b, i) => b.classList.toggle('active', tabs[i].id === id));
+  await loadTab(id);
+};
+
+const loadTab = async (id) => {
+  const el = document.getElementById('tab-content');
+  el.innerHTML = '<div class="spinner"></div>';
+
+  // Interactive tabs — special handling
+  if (id === 'moodlock') {
+    el.innerHTML = `
+      <div class="insight-box" style="margin-bottom:1rem">
+        <div style="font-weight:700;margin-bottom:0.5rem">🔒 Mood Lock — Impulse Spend Guard</div>
+        <p style="font-size:0.85rem;color:var(--muted);margin:0">Enter a payment you're about to make. Rate your current mood to get an AI-powered go/no-go decision.</p>
+      </div>
+      <div class="grid-2" style="margin-bottom:1rem">
+        <div><label style="font-size:0.78rem;color:var(--muted);display:block;margin-bottom:0.4rem">Amount (₹)</label>
+          <input type="number" id="ml-amount" class="form-control" placeholder="e.g. 5000" /></div>
+        <div><label style="font-size:0.78rem;color:var(--muted);display:block;margin-bottom:0.4rem">Category</label>
+          <select id="ml-category" class="form-control">
+            <option value="shopping">Shopping</option><option value="food">Food</option>
+            <option value="entertainment">Entertainment</option><option value="transport">Transport</option>
+            <option value="health">Health</option><option value="other">Other</option>
+          </select></div>
+      </div>
+      <div style="margin-bottom:1rem">
+        <label style="font-size:0.78rem;color:var(--muted);display:block;margin-bottom:0.4rem">Description</label>
+        <input type="text" id="ml-desc" class="form-control" placeholder="e.g. New sneakers" />
+      </div>
+      <div style="margin-bottom:1.25rem">
+        <label style="font-size:0.78rem;color:var(--muted);display:block;margin-bottom:0.6rem">Mood Score: <strong id="ml-mood-val">5</strong>/10 &nbsp;<span style="color:var(--muted);font-size:0.75rem">(1 = stressed/impulsive, 10 = calm/rational)</span></label>
+        <input type="range" id="ml-mood" min="1" max="10" value="5" style="width:100%;accent-color:var(--primary)" oninput="document.getElementById('ml-mood-val').textContent=this.value" />
+      </div>
+      <button class="btn btn-primary" onclick="submitMoodLock()">Check Payment</button>
+      <div id="ml-result" style="margin-top:1.25rem"></div>`;
+    return;
+  }
+
+  if (id === 'autodecision') {
+    el.innerHTML = `
+      <div class="insight-box" style="margin-bottom:1rem">
+        <div style="font-weight:700;margin-bottom:0.5rem">🤖 Auto Decision Engine</div>
+        <p style="font-size:0.85rem;color:var(--muted);margin:0">Enter a payment and get an AI recommendation — proceed, delay, or review — based on your current budget.</p>
+      </div>
+      <div class="grid-2" style="margin-bottom:1rem">
+        <div><label style="font-size:0.78rem;color:var(--muted);display:block;margin-bottom:0.4rem">Amount (₹)</label>
+          <input type="number" id="ad-amount" class="form-control" placeholder="e.g. 8000" /></div>
+        <div><label style="font-size:0.78rem;color:var(--muted);display:block;margin-bottom:0.4rem">Category</label>
+          <select id="ad-category" class="form-control">
+            <option value="shopping">Shopping</option><option value="food">Food</option>
+            <option value="entertainment">Entertainment</option><option value="transport">Transport</option>
+            <option value="health">Health</option><option value="investment">Investment</option>
+            <option value="other">Other</option>
+          </select></div>
+      </div>
+      <div style="margin-bottom:1.25rem">
+        <label style="font-size:0.78rem;color:var(--muted);display:block;margin-bottom:0.4rem">Description</label>
+        <input type="text" id="ad-desc" class="form-control" placeholder="e.g. Weekend trip booking" />
+      </div>
+      <button class="btn btn-primary" onclick="submitAutoDecision()">Get Decision</button>
+      <div id="ad-result" style="margin-top:1.25rem"></div>`;
+    return;
+  }
+
+  // Financial assistant is interactive — special handling
+  if (id === 'assistant') {
+    el.innerHTML = `
+      <div class="insight-box" style="margin-bottom:1rem">
+        <div style="font-weight:700;margin-bottom:0.5rem">?? Full AI Financial Assistant</div>
+        <p style="font-size:0.85rem;color:var(--muted);margin:0">Ask anything about your finances � budgeting, investments, tax, loans, savings goals.</p>
+      </div>
+      <div id="assistant-history" style="display:flex;flex-direction:column;gap:0.75rem;margin-bottom:1rem;max-height:400px;overflow-y:auto"></div>
+      <div style="display:flex;gap:0.75rem">
+        <input type="text" id="assistant-input" class="form-control" placeholder="e.g. How much can I invest this month?" onkeydown="if(event.key==='Enter')askAssistant()" />
+        <button class="btn btn-primary" onclick="askAssistant()">Ask</button>
+      </div>`;
+    return;
+  }
+
+  try {
+    const endpoint = tabs.find(t => t.id === id).endpoint;
+    const d = await api('GET', endpoint);
+    el.innerHTML = renderTab(id, d);
+  } catch(e) {
+    el.innerHTML = `<div class="alert alert-danger">${e.message}</div>`;
+  }
+};
+
+const askAssistant = async () => {
+  const input = document.getElementById('assistant-input');
+  const q = input.value.trim();
+  if (!q) return;
+  input.value = '';
+  const history = document.getElementById('assistant-history');
+  history.innerHTML += `<div style="align-self:flex-end;background:rgba(99,102,241,0.15);border-radius:12px 12px 2px 12px;padding:0.65rem 1rem;max-width:80%;font-size:0.88rem">${q}</div>`;
+  history.innerHTML += `<div id="assistant-thinking" style="color:var(--muted);font-size:0.82rem;padding:0.5rem">Thinking...</div>`;
+  history.scrollTop = history.scrollHeight;
+  try {
+    const d = await api('POST', '/pro/financial-assistant', { question: q });
+    document.getElementById('assistant-thinking')?.remove();
+    history.innerHTML += `<div style="align-self:flex-start;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:12px 12px 12px 2px;padding:0.65rem 1rem;max-width:85%;font-size:0.88rem;line-height:1.7">${d.answer}</div>`;
+    history.scrollTop = history.scrollHeight;
+  } catch(e) {
+    document.getElementById('assistant-thinking')?.remove();
+    history.innerHTML += `<div style="color:var(--danger);font-size:0.82rem;padding:0.5rem">${e.message}</div>`;
+  }
+};
+
+const renderTab = (tab, d) => {
+  const aiBox = (title, text) => text
+    ? `<div class="insight-box"><div style="font-weight:700;margin-bottom:0.5rem">${title}</div><p class="ai-text">${text}</p></div>`
+    : '';
+
+  const statCard = (label, value, color) =>
+    `<div class="card" style="text-align:center"><div style="font-size:0.75rem;color:var(--muted)">${label}</div><div style="font-size:1.4rem;font-weight:700;color:${color||'var(--text)'}">${value}</div></div>`;
+
+  const listItem = (left, right, sub) =>
+    `<div style="padding:0.6rem 0;border-bottom:1px solid var(--border)"><div style="display:flex;justify-content:space-between;font-size:0.85rem"><span>${left}</span><span style="font-weight:600">${right}</span></div>${sub ? `<div style="font-size:0.75rem;color:var(--muted);margin-top:0.2rem">${sub}</div>` : ''}</div>`;
+
+  if (tab === 'personality') return `
+    ${aiBox('AI Spending Personality', d.ai_personality || 'No analysis available.')}
+    <div class="card"><div style="font-weight:700;margin-bottom:1rem">Top Categories (90 days)</div>
+    ${(d.categories || []).slice(0, 6).map(c => listItem(`<strong>${c.category}</strong>`, formatINR(c.total))).join('')}
+    </div>`;
+
+  if (tab === 'budget') return `
+    <div class="grid-2" style="margin-bottom:1.5rem">
+      ${statCard('Monthly Income', formatINR(d.monthly_income), 'var(--success)')}
+      ${statCard('Total Savable', formatINR(d.total_savable) + '/mo', 'var(--success)')}
+    </div>
+    ${aiBox('AI Budget Correction', d.ai_correction)}
+    <div class="card">${(d.budgets || []).map(b => listItem(
+      `<strong>${b.category}</strong>`,
+      `<span style="color:${b.can_reduce ? 'var(--warning)' : 'var(--success)'}">Avg: ${formatINR(b.avg_monthly)} ? Rec: ${formatINR(b.recommended_budget)}</span>`
+    )).join('')}</div>`;
+
+  if (tab === 'cancel') return d.count === 0
+    ? `<div class="alert alert-success">All subscriptions are being used regularly!</div>`
+    : `<div class="alert alert-warning">Cancel ${d.count} unused subscriptions to save <strong>${formatINR(d.monthly_waste)}/month</strong> (${formatINR(d.annual_waste)}/year)</div>
+    <div class="card">${(d.cancel_suggestions || []).map(s => listItem(
+      `<strong>${s.service_name}</strong>`,
+      `<span style="color:var(--danger)">${formatINR(s.monthly_cost)}/mo</span>`,
+      `Unused for ${s.days_unused === 999 ? 'a long time' : s.days_unused + ' days'} � ${formatINR(s.annual_waste)}/year wasted`
+    )).join('')}</div>`;
+
+  if (tab === 'bundle') return `
+    ${aiBox('AI Bundle Strategy', d.ai_suggestion)}
+    <div class="card"><div style="font-weight:700;margin-bottom:1rem">Current Subscriptions (${formatINR(d.total_monthly)}/mo)</div>
+    ${(d.subscriptions || []).map(s => listItem(s.service_name, `<span style="color:var(--primary)">${formatINR(s.amount)}</span>`)).join('')}
+    </div>`;
+
+  if (tab === 'stacking') return `
+    ${aiBox('Stacking Strategy', d.ai_strategy)}
+    <div class="card"><div style="font-weight:700;margin-bottom:1rem">Rewards (Total: ${formatINR(d.total_value)})</div>
+    ${(d.rewards || []).length ? (d.rewards || []).map(r => listItem(`<strong>${r.platform}</strong> � ${r.reward_type}`, `<span style="color:var(--warning)">${formatINR(r.amount)}</span>`)).join('') : '<p style="color:var(--muted)">No pending rewards.</p>'}
+    </div>`;
+
+  if (tab === 'redeem') return d.count === 0
+    ? `<div class="alert alert-success">No rewards expiring in the next 14 days.</div>`
+    : `<div class="alert alert-warning">${d.count} reward(s) need auto-redemption. Total: ${formatINR(d.total_value)}</div>
+    <div class="card">${(d.auto_redeem_plan || []).map(r => listItem(
+      `<strong>${r.platform}</strong> � ${formatINR(r.amount)}`,
+      `<span class="badge badge-${r.urgency === 'critical' ? 'red' : r.urgency === 'high' ? 'yellow' : 'blue'}">${r.days_left === 0 ? 'Today!' : r.days_left + ' days'}</span>`,
+      `Redeem for: ${r.auto_redeem_for}`
+    )).join('')}</div>`;
+
+  if (tab === 'behavioral') return `
+    <div class="grid-3" style="margin-bottom:1.5rem">
+      ${statCard('Overall Risk', (d.overall_risk || 'low').toUpperCase(), d.overall_risk === 'high' ? 'var(--danger)' : d.overall_risk === 'medium' ? 'var(--warning)' : 'var(--success)')}
+      ${statCard('High Risk Txns', d.high_risk_count || 0, 'var(--danger)')}
+      ${statCard('Patterns Analyzed', d.behavioral_patterns || 0)}
+    </div>
+    <div class="card">${(d.scored_transactions || []).filter(t => t.risk_level !== 'low').slice(0, 8).map(t => listItem(
+      `<strong>${t.decoded_description || t.raw_description}</strong>`,
+      `<span class="risk-${t.risk_level}">Score: ${t.anomaly_score}</span>`,
+      (t.flags || []).join(' � ')
+    )).join('') || '<p style="color:var(--success)">No suspicious behavioral patterns.</p>'}</div>`;
+
+  if (tab === 'biometrics') return `
+    <div class="grid-2" style="margin-bottom:1.5rem">
+      <div class="card"><div style="font-weight:700;margin-bottom:1rem">Behavioral Profile</div>
+      ${Object.entries(d.biometric_profile || {}).map(([k, v]) => listItem(`<span style="color:var(--muted)">${k.replace(/_/g, ' ')}</span>`, `<strong>${v}</strong>`)).join('')}
+      </div>
+      <div class="card"><div style="font-weight:700;margin-bottom:1rem">Peak Activity Hours</div>
+      ${(d.transaction_patterns || []).slice(0, 5).map(p => listItem(`${p.hour}:00 � ${p.hour + 1}:00`, `<span style="color:var(--primary)">${p.count} txns</span>`)).join('')}
+      </div>
+    </div>`;
+
+  if (tab === 'prepay') return !d.suggestions || d.suggestions.length === 0
+    ? `<div class="alert alert-info">No active loans found.</div>`
+    : `${aiBox('AI Prepayment Advice', d.ai_advice)}
+    <div class="card">${(d.suggestions || []).map(s => listItem(
+      `<strong>${s.loan_type}</strong>`,
+      `<span style="color:var(--danger)">Monthly interest: ${formatINR(s.monthly_interest)}</span>`,
+      `Suggested prepayment: <strong style="color:var(--success)">${formatINR(s.suggested_prepayment)}</strong> saves ${formatINR(s.annual_interest_saved)}/year`
+    )).join('')}</div>`;
+
+  if (tab === 'rates') return `
+    <div class="grid-3" style="margin-bottom:1.5rem">
+      ${statCard('Est. Credit Score', d.estimated_credit_score, d.estimated_credit_score > 750 ? 'var(--success)' : d.estimated_credit_score > 650 ? 'var(--warning)' : 'var(--danger)')}
+      ${statCard('DTI Ratio', d.dti_ratio + '%', d.dti_ratio < 40 ? 'var(--success)' : 'var(--danger)')}
+      ${statCard('Monthly Income', formatINR(d.monthly_income))}
+    </div>
+    <div class="card">${(d.personalized_rates || []).map(r => `
+      <div style="padding:0.75rem 0;border-bottom:1px solid var(--border)">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><div style="font-weight:600">${r.type}</div><div style="font-size:0.75rem;color:var(--muted)">Market: ${r.market_rate}</div></div>
+          <div style="text-align:right"><div style="font-weight:700;color:var(--primary)">Your rate: ${r.your_rate}</div><span class="badge badge-${r.eligible ? 'green' : 'red'}">${r.eligible ? 'Eligible' : 'Not Eligible'}</span></div>
+        </div>
+      </div>`).join('')}</div>`;
+
+  if (tab === 'tax') return `
+    <div class="grid-3" style="margin-bottom:1.5rem">
+      ${statCard('Annual Income', formatINR(d.annual_income))}
+      ${statCard('Old Regime Tax', formatINR(d.estimated_tax_old), 'var(--danger)')}
+      ${statCard('New Regime Tax', formatINR(d.estimated_tax_new), 'var(--warning)')}
+    </div>
+
+    <!-- Regime Comparison Banner -->
+    <div style="background:linear-gradient(135deg,rgba(16,185,129,0.1),rgba(16,185,129,0.05));border:1px solid rgba(16,185,129,0.3);border-radius:14px;padding:1.25rem;margin-bottom:1.25rem;display:flex;align-items:center;gap:1rem">
+      <span style="font-size:2rem">${d.better_regime === 'new' ? '??' : '??'}</span>
+      <div style="flex:1">
+        <div style="font-weight:700;font-size:1rem">Choose <span style="color:var(--success)">${d.better_regime === 'new' ? 'New' : 'Old'} Regime</span> � saves ${formatINR(d.tax_saving)}</div>
+        <div style="font-size:0.82rem;color:var(--muted);margin-top:0.2rem">
+          Old: ${formatINR(d.estimated_tax_old)} (${d.effective_rate_old}% effective) &nbsp;�&nbsp; New: ${formatINR(d.estimated_tax_new)} (${d.effective_rate_new}% effective)
+        </div>
+      </div>
+      <span class="badge badge-green">Recommended</span>
+    </div>
+
+    ${aiBox('AI Tax Summary', d.ai_summary)}
+
+    <!-- Side-by-side regime breakdown -->
+    <div class="grid-2" style="margin-bottom:1.25rem">
+      <div class="card">
+        <div style="font-weight:700;margin-bottom:1rem;color:var(--muted)">?? Old Regime</div>
+        ${[
+          ['Gross Income', formatINR(d.annual_income)],
+          ['Standard Deduction', '-?50,000'],
+          ['80C (Investments)', '-' + formatINR(d.deductions?.section_80C)],
+          ['80D (Insurance)', '-' + formatINR(d.deductions?.section_80D)],
+          ['HRA Exemption', '-' + formatINR(d.deductions?.hra_exemption)],
+          ['Taxable Income', formatINR(d.taxable_income_old)],
+          ['Base Tax', formatINR(d.old_regime?.base_tax)],
+          ['Surcharge', formatINR(d.old_regime?.surcharge)],
+          ['4% Cess', formatINR(d.old_regime?.cess_4_percent)],
+        ].map(([k,v]) => `<div style="display:flex;justify-content:space-between;padding:0.4rem 0;border-bottom:1px solid var(--border);font-size:0.83rem"><span style="color:var(--muted)">${k}</span><span style="font-weight:600">${v}</span></div>`).join('')}
+        <div style="display:flex;justify-content:space-between;padding:0.5rem 0;font-size:0.9rem;font-weight:700;color:var(--danger)"><span>Total Tax</span><span>${formatINR(d.estimated_tax_old)}</span></div>
+      </div>
+      <div class="card">
+        <div style="font-weight:700;margin-bottom:1rem;color:var(--muted)">?? New Regime (FY25)</div>
+        ${[
+          ['Gross Income', formatINR(d.annual_income)],
+          ['Standard Deduction', '-?75,000'],
+          ['No other deductions', '�'],
+          ['', ''],
+          ['', ''],
+          ['Taxable Income', formatINR(d.taxable_income_new)],
+          ['Base Tax', formatINR(d.new_regime?.base_tax)],
+          ['Surcharge', formatINR(d.new_regime?.surcharge)],
+          ['4% Cess', formatINR(d.new_regime?.cess_4_percent)],
+        ].map(([k,v]) => k ? `<div style="display:flex;justify-content:space-between;padding:0.4rem 0;border-bottom:1px solid var(--border);font-size:0.83rem"><span style="color:var(--muted)">${k}</span><span style="font-weight:600">${v}</span></div>` : '<div style="padding:0.4rem 0;border-bottom:1px solid var(--border)">&nbsp;</div>').join('')}
+        <div style="display:flex;justify-content:space-between;padding:0.5rem 0;font-size:0.9rem;font-weight:700;color:var(--warning)"><span>Total Tax</span><span>${formatINR(d.estimated_tax_new)}</span></div>
+      </div>
+    </div>
+
+    <!-- ITR Export -->
+    <div class="card" style="background:rgba(99,102,241,0.04);border:1px solid rgba(99,102,241,0.2)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+        <div style="font-weight:700">?? ITR-1 Ready Export</div>
+        <button class="btn btn-outline btn-sm" onclick="copyITR()">?? Copy JSON</button>
+      </div>
+      <pre id="itr-json" style="background:rgba(0,0,0,0.2);border-radius:8px;padding:1rem;font-size:0.75rem;overflow-x:auto;color:var(--muted);max-height:260px;overflow-y:auto">${JSON.stringify(d.itr_export, null, 2)}</pre>
+    </div>`;
+
+  return '<p style="color:var(--muted)">Loading...</p>';
+};
+
+const copyITR = () => {
+  const text = document.getElementById('itr-json')?.textContent;
+  if (!text) return;
+  navigator.clipboard.writeText(text).then(() => showToast('ITR JSON copied!')).catch(() => showToast('Copy failed', 'error'));
+};
+
+checkAccess();
+</script>
+<script src="/js/ai-suggestions.js"></script>
+</body>
+</html>

@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Artha Sarvyan — India's Financial Intelligence Platform</title>
+  
+  <!-- Fonts & Libraries -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --navy: #020617;
+      --navy-soft: #0a0f2a;
+      --gold: #D4AF37;
+      --gold-light: #F9E7B3;
+      --gold-dark: #AA8222;
+      --teal: #14B8A6;
+      --teal-glow: #2dd4bf;
+      --white: #FFFFFF;
+      --glass-bg: rgba(15, 25, 45, 0.45);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --glass-border-light: rgba(255, 255, 255, 0.2);
+      --shadow-xl: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      --transition-butter: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    body {
+      background: radial-gradient(circle at 15% 30%, #020617, #000000);
+      font-family: 'DM Sans', sans-serif;
+      color: var(--white);
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    /* grain & cinematic overlay */
+    .grain-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      z-index: 9999;
+      opacity: 0.5;
+    }
+
+    ::selection {
+      background: var(--gold);
+      color: #020617;
+    }
+
+    /* custom scroll */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f1429;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--gold);
+      border-radius: 12px;
+    }
+
+    /* glassmorphic container */
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 32px;
+      position: relative;
+      z-index: 5;
+    }
+
+    /* text gradients */
+    .text-gold {
+      color: var(--gold);
+    }
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #F3E5AB, #D4AF37, #AA8222);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      display: inline-block;
+    }
+
+    /* reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(60px);
+      transition: all 1s var(--transition-butter);
+    }
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* navbar animation & underline drawing */
+    nav {
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 1000;
+      backdrop-filter: blur(16px);
+      background: rgba(2, 6, 23, 0.65);
+      border-bottom: 1px solid var(--glass-border);
+      transition: all 0.4s ease;
+    }
+    .nav-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 40px;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+    .logo {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      transition: 0.3s;
+    }
+    .logo:hover {
+      text-shadow: 0 0 12px var(--gold);
+    }
+    .nav-links a {
+      margin-left: 48px;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      position: relative;
+      color: rgba(255,255,255,0.75);
+      transition: 0.3s;
+    }
+    /* DRAWING UNDERLINE HOVER (magic ink effect) */
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 0;
+      width: 0%;
+      height: 2px;
+      background: linear-gradient(90deg, var(--gold), var(--teal));
+      transition: width 0.45s cubic-bezier(0.22, 0.97, 0.36, 1.02);
+    }
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+    .nav-links a:hover {
+      color: white;
+      text-shadow: 0 0 6px rgba(212,175,55,0.5);
+    }
+
+    /* BUTTON hover animations */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 32px;
+      font-weight: 800;
+      border-radius: 40px;
+      transition: all 0.4s var(--transition-butter);
+      border: none;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      text-decoration: none;
+    }
+    .btn-gold {
+      background: linear-gradient(105deg, #D4AF37, #F3E5AB);
+      color: #020617;
+      box-shadow: 0 8px 20px rgba(212,175,55,0.3);
+    }
+    .btn-gold:hover {
+      transform: translateY(-5px) scale(1.02);
+      box-shadow: 0 20px 35px -8px rgba(212,175,55,0.7);
+    }
+    .btn-glass {
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border-light);
+      color: white;
+    }
+    .btn-glass:hover {
+      background: rgba(255,255,255,0.15);
+      transform: translateY(-3px);
+      border-color: var(--gold);
+    }
+
+    /* HERO SECTION with orbiting particles */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-bg-glow {
+      position: absolute;
+      width: 80%;
+      height: 80%;
+      background: radial-gradient(ellipse at 30% 40%, rgba(212,175,55,0.2), transparent 70%);
+      filter: blur(90px);
+      pointer-events: none;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+    .typewriter-cursor {
+      display: inline-block;
+      width: 4px;
+      height: 1.2em;
+      background: var(--gold);
+      animation: blink 1s step-start infinite;
+      vertical-align: middle;
+      margin-left: 6px;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+    .floating-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border-radius: 48px;
+      border: 1px solid var(--glass-border);
+      padding: 40px;
+      transition: all 0.5s;
+      animation: floatSoft 6s ease-in-out infinite;
+    }
+    @keyframes floatSoft {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-12px); }
+      100% { transform: translateY(0px); }
+    }
+
+    /* feature cards with 3d tilt hover */
+    .feature-card {
+      background: rgba(20, 30, 55, 0.5);
+      backdrop-filter: blur(18px);
+      border-radius: 32px;
+      padding: 32px;
+      border: 1px solid var(--glass-border);
+      transition: all 0.4s var(--transition-butter);
+      transform-style: preserve-3d;
+    }
+    .feature-card:hover {
+      transform: translateY(-12px) rotateX(3deg) rotateY(2deg);
+      border-color: var(--gold);
+      box-shadow: 0 30px 45px -20px rgba(0,0,0,0.8), 0 0 0 1px rgba(212,175,55,0.2) inset;
+      background: rgba(30, 45, 75, 0.7);
+    }
+    .card-icon {
+      font-size: 48px;
+      margin-bottom: 24px;
+      transition: 0.3s;
+    }
+    .feature-card:hover .card-icon {
+      transform: scale(1.1) rotate(5deg);
+      color: var(--gold);
+    }
+
+    /* Premium Grid pricing hover magic */
+    .plan-card {
+      background: rgba(12, 20, 38, 0.55);
+      backdrop-filter: blur(18px);
+      border-radius: 36px;
+      padding: 36px 28px;
+      transition: all 0.5s;
+      border: 1px solid rgba(255,255,255,0.08);
+      text-decoration: none;
+      display: block;
+    }
+    .plan-card:hover {
+      transform: translateY(-15px);
+      border-color: var(--gold);
+      box-shadow: 0 40px 60px -25px black;
+    }
+    .featured-plan {
+      background: linear-gradient(145deg, rgba(212,175,55,0.12), rgba(20,184,166,0.08));
+      border-top: 2px solid var(--gold);
+      transform: scale(1.02);
+    }
+    .featured-plan:hover {
+      transform: scale(1.02) translateY(-15px);
+    }
+    .plan-inner-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      padding: 14px 0;
+      border-radius: 40px;
+      margin-top: 24px;
+      font-weight: 800;
+      transition: 0.3s;
+      text-decoration: none;
+    }
+
+    /* drawer pulse animation for CTA */
+    .pulse-glow {
+      animation: pulseRing 2s infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(212,175,55,0.6); }
+      70% { box-shadow: 0 0 0 20px rgba(212,175,55,0); }
+      100% { box-shadow: 0 0 0 0 rgba(212,175,55,0); }
+    }
+
+    /* TICKER marquee extra smooth */
+    .ticker {
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--glass-border);
+      border-bottom: 1px solid var(--glass-border);
+      overflow: hidden;
+      padding: 18px 0;
+    }
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      animation: scrollTicker 40s linear infinite;
+    }
+    .ticker-track span {
+      margin-right: 56px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      font-size: 14px;
+    }
+    @keyframes scrollTicker {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* SVG line drawing */
+    .animated-line {
+      stroke-dasharray: 300;
+      stroke-dashoffset: 300;
+      animation: drawLine 2.5s cubic-bezier(0.2, 0.9, 0.4, 1.1) forwards;
+    }
+    @keyframes drawLine {
+      to { stroke-dashoffset: 0; }
+    }
+
+    /* MOBILE */
+    @media (max-width: 960px) {
+      .hero-grid { grid-template-columns: 1fr; text-align: center; gap: 40px; }
+      .nav-links { display: none; }
+      .container { padding: 0 24px; }
+    }
+    .fa-bounce-hover {
+      transition: 0.2s;
+    }
+    .footer-link a {
+      color: #aaa;
+      text-decoration: none;
+      transition: 0.3s;
+      position: relative;
+    }
+    .footer-link a:hover {
+      color: var(--gold);
+    }
+    .footer-link a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0%;
+      height: 1px;
+      background: var(--gold);
+      transition: 0.3s;
+    }
+    .footer-link a:hover::after {
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+<div class="grain-overlay"></div>
+
+<nav id="navbar">
+  <div class="nav-inner">
+    <div class="logo font-playfair">Artha<span class="text-gold"> Sarvyan</span></div>
+    <div class="nav-links">
+      <a href="#features">Platform</a>
+      <a href="#legacy">Legacy Vault</a>
+      <a href="#pricing">Pricing</a>
+      <a href="pages/login.html" class="btn-glass" style="padding: 8px 24px; text-decoration: none;">Sign In</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO SECTION -->
+<section class="hero">
+  <div class="hero-bg-glow"></div>
+  <div class="container hero-grid">
+    <div class="reveal">
+      <div class="hero-badge" style="display: inline-flex; background: rgba(255,215,0,0.1); border-radius: 60px; padding: 6px 18px; font-size: 13px; margin-bottom: 20px; border-left: 3px solid gold;">
+        <i class="fas fa-shield-alt" style="margin-right: 8px; color: var(--gold);"></i> Elite Financial Intelligence
+      </div>
+      <h1 style="font-size: clamp(48px, 7vw, 82px); line-height: 1.1; font-weight: 800;">Master Your<br><span class="gold-gradient-text" id="typewriter-word"></span><span class="typewriter-cursor"></span></h1>
+      <p class="hero-desc" style="font-size: 18px; margin: 28px 0 36px; opacity: 0.85;">Decode UPI, predict tax, automate wealth — India's most advanced AI financial cockpit with Dead‑Man Switch & Legacy Vault.</p>
+      <div style="display: flex; gap: 18px; flex-wrap: wrap;">
+        <a href="pages/register.html" class="btn btn-gold pulse-glow"><i class="fas fa-charging-station"></i> Begin Free Trial</a>
+        <a href="#" class="btn btn-glass"><i class="fas fa-play-circle"></i> See Demo</a>
+      </div>
+      <div style="margin-top: 40px; display: flex; gap: 28px;">
+        <span><i class="fas fa-lock" style="color: var(--teal);"></i> AES-256</span>
+        <span><i class="fas fa-database" style="color: var(--gold);"></i> Zero Data Selling</span>
+      </div>
+    </div>
+    <div class="reveal delay-200">
+      <div class="floating-card">
+        <div style="display: flex; justify-content: space-between;"><span style="font-weight: 800;">LIVE WEALTH INDEX</span><span><i class="fas fa-chart-line" style="color: var(--teal);"></i> +18.4%</span></div>
+        <canvas id="heroChart" width="400" height="180" style="margin-top: 24px; width: 100%;"></canvas>
+        <div style="margin-top: 30px;"><i class="fas fa-microchip"></i> AI Engine: Autonomous Advisory | Risk Score: 12/100</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track">
+    <span><i class="fas fa-chart-line"></i> Algorithmic Decoding</span>
+    <span><i class="fas fa-brain"></i> Predictive Tax Engine</span>
+    <span><i class="fas fa-robot"></i> Autonomous Advisory</span>
+    <span><i class="fas fa-credit-card"></i> Subscription Auditing</span>
+    <span><i class="fas fa-coins"></i> Consolidated Rewards</span>
+    <span><i class="fas fa-skull"></i> Dead-Man Switch</span>
+    <span><i class="fas fa-shield-virus"></i> Threat Neutralization</span>
+    <span><i class="fas fa-chart-line"></i> Algorithmic Decoding</span>
+  </div>
+</div>
+
+<!-- FEATURES SECTION (Extreme Decorative Cards) -->
+<section id="features" style="padding: 140px 0;">
+  <div class="container">
+    <div class="reveal text-center">
+      <span class="label-accent" style="background: rgba(212,175,55,0.2); padding: 8px 24px; border-radius: 60px;">✦ The Ecosystem ✦</span>
+      <h2 class="font-playfair" style="font-size: 56px; margin-top: 24px;">Complete Financial <span class="gold-gradient-text">Supremacy</span>.</h2>
+    </div>
+    <div class="bento-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 32px; margin-top: 80px;">
+      <div class="feature-card reveal"><div class="card-icon"><i class="fas fa-chart-pie"></i></div><h3 style="font-size: 26px;">Data Intelligence</h3><p style="color: #ccc;">Decodes cryptic UPI statements instantly: "PYTM/8823" → "Swiggy" with logo.</p></div>
+      <div class="feature-card reveal delay-100"><div class="card-icon"><i class="fas fa-chart-line"></i></div><h3>Market Analysis</h3><p>Professional signals distilled into high-confidence actions. AI identifies patterns.</p></div>
+      <div class="feature-card reveal delay-200"><div class="card-icon"><i class="fas fa-robot"></i></div><h3>Autonomous Advisor</h3><p>Context-aware AI that knows your exact goals, delivers hyper-personalized strategies.</p></div>
+      <div class="feature-card reveal"><div class="card-icon"><i class="fas fa-shield-alt"></i></div><h3>Threat Neutralization</h3><p>Live risk score before mandate approval. Four-layer fraud shield.</p></div>
+      <div class="feature-card reveal delay-100"><div class="card-icon"><i class="fas fa-calendar-check"></i></div><h3>Subscription Audits</h3><p>Ghost subscriptions detected & cancel templates generated in one click.</p></div>
+      <div class="feature-card reveal delay-200"><div class="card-icon"><i class="fas fa-gift"></i></div><h3>Unified Yields</h3><p>Cashbacks & reward points integrated into a single beautiful dashboard.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- LEGACY VAULT SECTION WITH DYNAMIC CARD -->
+<section id="legacy" style="padding: 100px 0; background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0.6), #010511);">
+  <div class="container">
+    <div class="vault-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 70px; align-items: center;">
+      <div class="reveal">
+        <div class="vault-tag" style="border-left: 4px solid var(--teal); padding-left: 20px;"><i class="fas fa-vault"></i> Impervious Security</div>
+        <h2 class="font-playfair" style="font-size: 54px;">The Legacy Vault.</h2>
+        <p style="font-size: 18px; margin: 28px 0;">Cryptographically secure capsule that orchestrates automatic transition of assets to heirs without bureaucracy. Includes <strong class="text-gold">Dead‑Man Switch™</strong> — if inactive, wealth transfers autonomously.</p>
+        <div style="display: flex; flex-direction: column; gap: 16px;">
+          <div><i class="fas fa-check-circle" style="color: var(--teal);"></i> Zero-knowledge encryption for deeds</div>
+          <div><i class="fas fa-check-circle" style="color: var(--teal);"></i> Algorithmic Dead Man Switch</div>
+          <div><i class="fas fa-check-circle" style="color: var(--teal);"></i> Automated Claim Readiness Protocol</div>
+        </div>
+      </div>
+      <div class="reveal delay-200">
+        <div class="floating-card" style="text-align: center; background: rgba(0,0,0,0.5);">
+          <i class="fas fa-shield-haltered" style="font-size: 72px; color: var(--gold);"></i>
+          <h3 style="margin: 24px 0;">Encrypted Capsule Active</h3>
+          <p>Your assets, insurance, and last-will instructions sealed & continuously monitored.</p>
+          <div style="margin-top: 30px;"><span class="btn-glass" style="padding: 12px 28px;"><i class="fas fa-fingerprint"></i> Protection Active</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING (ULTRA DECORATIVE) with correct redirects -->
+<section id="pricing" style="padding: 140px 0;">
+  <div class="container">
+    <div class="reveal text-center">
+      <span class="label-accent">Invest in Intelligence</span>
+      <h2 class="font-playfair" style="font-size: 52px;">Choose your <span class="gold-gradient-text">financial edge</span>.</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 40px; margin-top: 80px;">
+      <!-- Free Plan -->
+      <div class="plan-card reveal"><i class="fas fa-leaf" style="font-size: 42px; color: #2dd4bf;"></i><h3 style="font-size: 28px; margin: 16px 0;">Free</h3><div style="font-size: 42px; font-weight: 800;">₹0</div><div style="margin: 20px 0;">Manual entry + basic tax calculator + UPI fraud validation</div><a href="pages/register.html" class="plan-inner-btn btn-glass" style="display: block; text-align: center;">Start Free →</a></div>
+      <!-- Starter -->
+      <div class="plan-card reveal delay-100"><i class="fas fa-rocket" style="font-size: 42px;"></i><h3>Starter</h3><div style="font-size: 42px;">₹99<span style="font-size: 18px;">/mo</span></div><div>AI anomaly detection, EMI planner, reward alerts, CA-ready tax export</div><a href="pages/register.html" class="plan-inner-btn btn-glass" style="display: block; text-align: center;">Get Starter →</a></div>
+      <!-- Plus (featured) -->
+      <div class="plan-card featured-plan reveal"><i class="fas fa-crown" style="font-size: 44px; color: var(--gold);"></i><h3>Plus <span style="background: gold; color: black; padding: 2px 12px; border-radius: 40px; font-size: 12px;">Most Popular</span></h3><div style="font-size: 48px;">₹199</div><div>Behavioral AI, predictive insights, real-time fraud scoring, 20 AI calls/day</div><a href="pages/register.html" class="plan-inner-btn btn-gold" style="display: block; text-align: center; margin-top: 24px;">Upgrade to Plus →</a></div>
+      <!-- Pro -->
+      <div class="plan-card reveal delay-200"><i class="fas fa-microchip" style="font-size: 42px;"></i><h3>Pro</h3><div style="font-size: 42px;">₹499</div><div>Full AI automation, auto budget correction, mood-based payment lock, auto-cancel engine</div><a href="pages/register.html" class="plan-inner-btn btn-glass" style="display: block; text-align: center;">Go Pro →</a></div>
+    </div>
+    <p class="text-center" style="margin-top: 60px; opacity: 0.6;"><i class="fas fa-shield-alt"></i> All plans include 16 modules · Cancel anytime · Razorpay secure</p>
+  </div>
+</section>
+
+<!-- AMAZING CTA with interactive particles -->
+<section style="padding: 120px 0; text-align: center; background: linear-gradient(120deg, #020617, #051a2b); border-top: 1px solid var(--glass-border);">
+  <div class="container reveal">
+    <h2 class="font-playfair" style="font-size: 74px;">Command your <span class="gold-gradient-text">capital</span>.</h2>
+    <p style="font-size: 22px; margin: 32px auto; max-width: 700px;">Join the elite class of modern Indian investors managing wealth with unparalleled precision.</p>
+    <a href="pages/register.html" class="btn btn-gold" style="padding: 20px 56px; font-size: 20px; text-decoration: none;"><i class="fas fa-key"></i> Initialize Account</a>
+  </div>
+</section>
+
+<!-- Footer with proper redirection links -->
+<footer style="padding: 80px 0 40px; border-top: 1px solid var(--glass-border);">
+  <div class="container">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between;">
+      <div><h3 class="font-playfair" style="font-size: 28px;">Artha Sarvyan</h3><p style="margin-top: 16px;">India's paramount unified financial intelligence</p></div>
+      <div><h4>Platform</h4><ul style="list-style: none;"><li class="footer-link"><a href="#">Modules</a></li><li class="footer-link"><a href="#">Security</a></li></ul></div>
+      <div><h4>Company</h4><ul><li class="footer-link"><a href="#">About</a></li><li class="footer-link"><a href="#">Careers</a></li></ul></div>
+    </div>
+    <div style="text-align: center; margin-top: 60px; opacity: 0.5;">© 2026 Artha Sarvyan — IdeaJam 2026 | AI Wealth OS</div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+  // typewriter rotation
+  const phrases = ["Capital.", "Portfolio.", "Legacy.", "Wealth."];
+  let idx = 0, charIdx = 0, del = false;
+  const el = document.getElementById("typewriter-word");
+  function typeEffect() {
+    const full = phrases[idx];
+    if(!del) {
+      el.innerText = full.substring(0, charIdx+1);
+      charIdx++;
+      if(charIdx === full.length) { del = true; setTimeout(typeEffect, 2000); return; }
+    } else {
+      el.innerText = full.substring(0, charIdx-1);
+      charIdx--;
+      if(charIdx === 0) { del = false; idx = (idx+1)%phrases.length; setTimeout(typeEffect, 400); return; }
+    }
+    setTimeout(typeEffect, del ? 50 : 100);
+  }
+  typeEffect();
+
+  // hero chart animation
+  const ctx = document.getElementById('heroChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'line',
+    data: { labels: ['Jan','Feb','Mar','Apr','May','Jun'], datasets: [{ label: 'Wealth Index', data: [12, 19, 24, 30, 42, 58], borderColor: '#D4AF37', backgroundColor: 'rgba(212, 175, 55, 0.1)', fill: true, tension: 0.4, pointBackgroundColor: '#F3E5AB', pointRadius: 5, pointHoverRadius: 8 }] },
+    options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { labels: { color: 'white' } } }, scales: { y: { grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: '#ccc' } }, x: { ticks: { color: '#ccc' } } } }
+  });
+
+  // Scroll reveal + navbar background
+  const revealObs = new IntersectionObserver((e) => { e.forEach(entry => { if(entry.isIntersecting) entry.target.classList.add('active'); }); }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+  window.addEventListener('scroll', () => { 
+    const nav = document.getElementById('navbar');
+    if(window.scrollY > 30) nav.style.background = 'rgba(2, 6, 23, 0.9)';
+    else nav.style.background = 'rgba(2, 6, 23, 0.65)';
+  });
+
+  // additional floating icon animation on each feature card
+  document.querySelectorAll('.feature-card').forEach(card => {
+    card.addEventListener('mouseenter', (e) => {
+      const icon = card.querySelector('.card-icon i');
+      if(icon) icon.classList.add('fa-bounce-hover');
+    });
+    card.addEventListener('mouseleave', (e) => {
+      const icon = card.querySelector('.card-icon i');
+      if(icon) icon.classList.remove('fa-bounce-hover');
+    });
+  });
+  // drawing underline style
+  const styleDynamic = document.createElement('style');
+  styleDynamic.innerHTML = `.footer-link a { position: relative; text-decoration: none; } .footer-link a::after { content:''; position:absolute; bottom:-4px; left:0; width:0%; height:1px; background: linear-gradient(90deg, #D4AF37, #14B8A6); transition: width 0.3s ease; } .footer-link a:hover::after { width:100%; } .plan-inner-btn { text-decoration: none; }`;
+  document.head.appendChild(styleDynamic);
+</script>
+</body>
+</html>

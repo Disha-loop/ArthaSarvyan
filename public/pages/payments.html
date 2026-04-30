@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Payments — Artha Sarvyan</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/glass.css" />
+  <link rel="stylesheet" href="/css/enhancements.css" />
+  <script src="../js/sidebar-toggle.js"></script>
+  <script src="../js/theme-toggle.js"></script>
+  <script src="../js/settings-toggle.js"></script>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <style>
+    .tab-nav{display:flex;gap:0.5rem;margin-bottom:1.5rem;flex-wrap:wrap}
+    .tab-nav button{padding:0.5rem 1rem;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-size:0.85rem;font-weight:500;transition:all 0.2s;font-family:inherit}
+    .tab-nav button.active{background:var(--primary);color:white;border-color:var(--primary)}
+    .tab-panel{display:none}.tab-panel.active{display:block}
+  </style>
+  <script src="/js/premium-ui.js"></script>
+</head>
+<body data-page="payments">
+    <!-- Floating Particle Background -->
+    <div class="floating-particles" aria-hidden="true">
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+<div id="toast-container"></div>
+<div id="navbar-placeholder"></div>
+
+<div class="page-layout"><div id="sidebar-placeholder"></div><div class="main-content"><div class="page-container">
+  <div class="page-header">
+    <div>
+      <div class="page-title">💳 Smart Payment Controller</div>
+      <div style="color:var(--muted);font-size:0.85rem">Pause, resume, and control your autopays intelligently</div>
+    </div>
+  </div>
+
+  <div class="tab-nav">
+    <button class="active" onclick="switchTab('mandates')">🔄 Autopay Manager</button>
+    <button onclick="switchTab('pay')">💸 Make Payment</button>
+    <button onclick="switchTab('upi')">📱 UPI Validator</button>
+    <button onclick="switchTab('qr')">📷 QR Code</button>
+    <button onclick="switchTab('split')">🧾 Split Bill</button>
+    <button onclick="switchTab('history')">📋 History</button>
+  </div>
+
+  <!-- AUTOPAY MANAGER -->
+  <div id="tab-mandates" class="tab-panel active">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+      <div>
+        <div style="font-weight:700">Your Autopay Subscriptions</div>
+        <div style="font-size:0.82rem;color:var(--muted)">Pause for any duration � auto-resumes on the date you set</div>
+      </div>
+      <button class="btn btn-primary" onclick="openModal('add-mandate-modal')">+ Setup Autopay</button>
+    </div>
+    <div class="alert alert-info" style="margin-bottom:1.5rem">
+      💡 <strong>The Artha Sarvyan Difference:</strong> Unlike GPay or PhonePe, you can pause any autopay for 1 week, 2 weeks, or any duration — it auto-resumes automatically.
+    </div>
+    <div id="mandates-list"><div class="spinner"></div></div>
+  </div>
+
+  <!-- MAKE PAYMENT -->
+  <div id="tab-pay" class="tab-panel">
+    <div class="card" style="max-width:500px">
+      <div class="card-title" style="margin-bottom:1.5rem">Make a Payment</div>
+      <div class="form-group"><label>Amount (?)</label><input type="number" id="pay-amount" class="form-control" placeholder="500" /></div>
+      <div class="form-group"><label>Description</label><input type="text" id="pay-desc" class="form-control" placeholder="What is this payment for?" /></div>
+      <button class="btn btn-primary" style="width:100%" onclick="makePayment()">Pay Now via Razorpay</button>
+      <p style="font-size:0.78rem;color:var(--muted);margin-top:0.75rem;text-align:center">Supports GPay, PhonePe, Paytm, UPI, Cards, Net Banking</p>
+    </div>
+  </div>
+
+  <!-- UPI VALIDATOR -->
+  <div id="tab-upi" class="tab-panel">
+    <div class="card" style="max-width:500px">
+      <div class="card-title" style="margin-bottom:0.5rem">UPI ID Validator</div>
+      <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1.5rem">Verify any UPI ID before sending money.</p>
+      <div class="form-group"><label>Enter UPI ID</label><input type="text" id="upi-input" class="form-control" placeholder="9876543210@okaxis" /></div>
+      <button class="btn btn-primary" onclick="validateUPI()">Validate UPI ID</button>
+      <div id="upi-result" style="margin-top:1rem"></div>
+    </div>
+  </div>
+
+  <!-- QR SCANNER -->
+  <div id="tab-qr" class="tab-panel">
+    <div class="card" style="max-width:520px">
+      <div class="card-title" style="margin-bottom:0.5rem">📷 Scan & Pay</div>
+      <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1.5rem">Scan the recipient's UPI QR code using your camera.</p>
+      <div id="qr-scanner-area" style="text-align:center">
+        <video id="qr-video" style="width:100%;max-width:320px;border-radius:12px;border:2px solid var(--border);display:none"></video>
+        <canvas id="qr-canvas" style="display:none"></canvas>
+        <div id="qr-scan-status" style="margin:0.75rem 0;font-size:0.85rem;color:var(--muted)"></div>
+        <button class="btn btn-primary" id="start-scan-btn" onclick="startQRScan()">Open Camera to Scan QR</button>
+        <button class="btn btn-outline" id="stop-scan-btn" style="display:none;margin-left:0.5rem" onclick="stopQRScan()">Stop Camera</button>
+      </div>
+      <div id="qr-pay-form" style="display:none;margin-top:1.5rem;border-top:1px solid var(--border);padding-top:1.5rem">
+        <div class="alert alert-success" style="margin-bottom:1rem">? QR scanned successfully</div>
+        <div class="form-group"><label>Recipient UPI ID</label><input type="text" id="qr-upi-id" class="form-control" readonly /></div>
+        <div class="form-group"><label>Recipient Name</label><input type="text" id="qr-upi-name" class="form-control" readonly /></div>
+        <div class="form-group"><label>Amount (?)</label><input type="number" id="qr-pay-amount" class="form-control" placeholder="Enter amount" /></div>
+        <div class="form-group"><label>Note (optional)</label><input type="text" id="qr-pay-note" class="form-control" placeholder="What's this for?" /></div>
+        <div style="display:flex;gap:0.75rem">
+          <button class="btn btn-primary" style="flex:1" onclick="proceedQRPayment()">Pay via Razorpay</button>
+          <button class="btn btn-outline" onclick="resetQRScanner()">Scan Again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SPLIT BILL -->
+  <div id="tab-split" class="tab-panel">
+    <div class="card" style="max-width:560px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+        <div class="card-title" style="margin:0">🧾 Smart Split Bill</div>
+        <span class="badge badge-blue">Starter Feature</span>
+      </div>
+      <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1.5rem">Split any bill and generate UPI payment links + QR codes for each person.</p>
+      <div class="form-group"><label>Total Amount (?)</label><input type="number" id="split-amount" class="form-control" placeholder="1000" /></div>
+      <div class="form-group"><label>Description</label><input type="text" id="split-desc" class="form-control" placeholder="Dinner at restaurant" /></div>
+      <div class="form-group">
+        <label>Participants (one name per line)</label>
+        <textarea id="split-participants" class="form-control" rows="4" placeholder="Alice&#10;Bob&#10;Charlie"></textarea>
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="createSplitLink()">Generate Split Links</button>
+      <div id="split-result" style="margin-top:1.5rem"></div>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div id="tab-history" class="tab-panel">
+    <div id="payment-history"><div class="spinner"></div></div>
+  </div>
+</div>
+
+<!-- Add Mandate Modal -->
+<div id="add-mandate-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Setup Autopay</span>
+      <button class="modal-close" onclick="closeModal('add-mandate-modal')">?</button>
+    </div>
+    <div class="form-group"><label>Service Name</label><input type="text" id="m-service" class="form-control" placeholder="Netflix, Gym, etc." /></div>
+    <div class="grid-2">
+      <div class="form-group"><label>Amount (?)</label><input type="number" id="m-amount" class="form-control" /></div>
+      <div class="form-group"><label>Frequency</label>
+        <select id="m-freq" class="form-control">
+          <option>monthly</option><option>weekly</option><option>quarterly</option><option>yearly</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group"><label>Notes (optional)</label><input type="text" id="m-notes" class="form-control" /></div>
+    <button class="btn btn-primary" style="width:100%" onclick="createMandate()">Setup Autopay</button>
+  </div>
+</div>
+
+<!-- Pause Modal -->
+<div id="pause-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Pause Autopay</span>
+      <button class="modal-close" onclick="closeModal('pause-modal')">?</button>
+    </div>
+    <p style="color:var(--muted);font-size:0.85rem;margin-bottom:1.5rem">Select how long to pause. It will auto-resume on the date you choose.</p>
+    <div style="display:flex;flex-direction:column;gap:0.75rem;margin-bottom:1.5rem">
+      <button class="btn btn-outline" onclick="pauseMandate(window._pauseId, 7)">Pause for 1 week</button>
+      <button class="btn btn-outline" onclick="pauseMandate(window._pauseId, 14)">Pause for 2 weeks</button>
+      <button class="btn btn-outline" onclick="pauseMandate(window._pauseId, 30)">Pause for 1 month</button>
+    </div>
+    <div style="display:flex;gap:0.75rem;align-items:flex-end">
+      <div class="form-group" style="margin:0;flex:1">
+        <label>Custom days</label>
+        <input type="number" id="custom-pause-days" class="form-control" placeholder="e.g. 21" />
+      </div>
+      <button class="btn btn-primary" onclick="pauseCustom()">Pause</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const switchTab = (tab) => {
+  const tabs = ['mandates', 'pay', 'upi', 'qr', 'split', 'history'];
+  document.querySelectorAll('.tab-nav button').forEach((b, i) => {
+    b.classList.toggle('active', tabs[i] === tab);
+  });
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  if (tab === 'history') loadHistory();
+};
+
+// -- AUTOPAY MANAGER --
+const loadMandates = async () => {
+  const container = document.getElementById('mandates-list');
+  try {
+    const rows = await api('GET', '/payments/mandates');
+    if (!rows.length) {
+      container.innerHTML = '<div class="card" style="text-align:center;padding:2rem">' +
+        '<div style="font-size:2rem;margin-bottom:1rem">💳</div>' +
+        '<div style="font-weight:600;margin-bottom:0.5rem">No autopays set up yet</div>' +
+        '<div style="color:var(--muted);font-size:0.85rem;margin-bottom:1.5rem">Set up recurring payments that you can pause anytime</div>' +
+        '<button class="btn btn-primary" onclick="openModal(\'add-mandate-modal\')">+ Setup First Autopay</button>' +
+        '</div>';
+      return;
+    }
+    const statusColors = { active: 'var(--success)', paused: 'var(--warning)', cancelled: 'var(--danger)', pending: 'var(--muted)' };
+    const statusBadge  = { active: 'badge-green', paused: 'badge-yellow', cancelled: 'badge-red', pending: 'badge-gray' };
+    container.innerHTML = rows.map(function(m) {
+      var pausedAlert = m.status === 'paused'
+        ? '<div class="alert alert-warning" style="font-size:0.82rem;margin-bottom:1rem">Paused until ' + formatDate(m.pause_until) + ' � auto-resumes automatically</div>'
+        : '';
+      var pauseBtn   = m.status === 'active'   ? '<button class="btn btn-outline btn-sm" onclick="openPauseModal(' + m.id + ')">Pause</button>' : '';
+      var resumeBtn  = m.status === 'paused'   ? '<button class="btn btn-success btn-sm" onclick="resumeMandate(' + m.id + ')">Resume Now</button>' : '';
+      var cancelBtn  = m.status !== 'cancelled' ? '<button class="btn btn-danger btn-sm" onclick="cancelMandate(' + m.id + ')">Cancel</button>' : '';
+      return '<div class="card" style="margin-bottom:1rem;border-left:4px solid ' + (statusColors[m.status] || 'var(--border)') + '">' +
+        '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem">' +
+        '<div><strong>' + m.service_name + '</strong>' +
+        '<div style="font-size:0.82rem;color:var(--muted)">?' + parseFloat(m.amount).toLocaleString('en-IN') + ' / ' + m.frequency + '</div></div>' +
+        '<span class="badge ' + (statusBadge[m.status] || 'badge-gray') + '">' + m.status.toUpperCase() + '</span></div>' +
+        pausedAlert +
+        '<div style="display:flex;gap:0.5rem;flex-wrap:wrap">' + pauseBtn + resumeBtn + cancelBtn + '</div>' +
+        '</div>';
+    }).join('');
+  } catch (e) {
+    container.innerHTML = '<p style="color:var(--muted);text-align:center;padding:2rem">No autopays found. <button class="btn btn-primary btn-sm" onclick="openModal(\'add-mandate-modal\')">+ Setup Autopay</button></p>';
+  }
+};
+
+const createMandate = async () => {
+  try {
+    const data = await api('POST', '/payments/mandate', {
+      service_name: document.getElementById('m-service').value,
+      amount:       document.getElementById('m-amount').value,
+      frequency:    document.getElementById('m-freq').value,
+      notes:        document.getElementById('m-notes').value
+    });
+    closeModal('add-mandate-modal');
+    showToast('Autopay created!');
+    loadMandates();
+  } catch (e) { showToast(e.message, 'error'); }
+};
+
+const openPauseModal = (id) => { window._pauseId = id; openModal('pause-modal'); };
+const pauseCustom = () => pauseMandate(window._pauseId, document.getElementById('custom-pause-days').value);
+
+const pauseMandate = async (id, days) => {
+  if (!days || days < 1) return showToast('Enter valid days.', 'error');
+  try {
+    const data = await api('POST', '/payments/mandates/' + id + '/pause', { pause_days: days });
+    closeModal('pause-modal');
+    showToast(data.message);
+    loadMandates();
+  } catch (e) { showToast(e.message, 'error'); }
+};
+
+const resumeMandate = async (id) => {
+  try { await api('POST', '/payments/mandates/' + id + '/resume'); showToast('Autopay resumed!'); loadMandates(); }
+  catch (e) { showToast(e.message, 'error'); }
+};
+
+const cancelMandate = async (id) => {
+  if (!confirm('Cancel this autopay permanently?')) return;
+  try { await api('POST', '/payments/mandates/' + id + '/cancel'); showToast('Autopay cancelled.'); loadMandates(); }
+  catch (e) { showToast(e.message, 'error'); }
+};
+
+// -- MAKE PAYMENT --
+const makePayment = async () => {
+  const amount = document.getElementById('pay-amount').value;
+  const desc   = document.getElementById('pay-desc').value;
+  if (!amount) return showToast('Enter amount.', 'error');
+  try {
+    const order = await api('POST', '/payments/order', { amount, description: desc });
+    const user  = getUser();
+    const rzp   = new Razorpay({
+      key: order.key, amount: order.amount, currency: order.currency,
+      name: 'Artha Sarvyan', description: desc || 'Payment', order_id: order.order_id,
+      handler: async (response) => {
+        try {
+          await api('POST', '/payments/verify', response);
+          showToast('Payment successful!');
+          // Redirect to status page
+          window.location.href = '/pages/payment-status.html?order_id=' + order.order_id;
+        } catch(e) { showToast('Verification failed.', 'error'); }
+      },
+      prefill: { name: user.full_name, email: user.email },
+      theme: { color: '#6366f1' }
+    });
+    rzp.open();
+  } catch (e) { showToast(e.message, 'error'); }
+};
+
+// -- UPI VALIDATOR --
+const validateUPI = async () => {
+  const upi = document.getElementById('upi-input').value.trim();
+  if (!upi) return showToast('Enter a UPI ID.', 'error');
+  try {
+    const data = await api('POST', '/payments/upi/validate', { upi_id: upi });
+    document.getElementById('upi-result').innerHTML =
+      '<div class="alert ' + (data.is_known_bank ? 'alert-success' : 'alert-warning') + '">' +
+      '<div style="font-weight:700;margin-bottom:0.3rem">' + (data.is_valid ? '? Valid UPI ID' : '? Invalid') + '</div>' +
+      '<div style="font-size:0.85rem">' + data.message + '</div>' +
+      '<div style="font-size:0.82rem;margin-top:0.3rem;color:var(--muted)">Bank handle: @' + data.bank_handle + '</div></div>';
+  } catch (e) {
+    document.getElementById('upi-result').innerHTML = '<div class="alert alert-danger">' + e.message + '</div>';
+  }
+};
+
+// -- QR SCANNER --
+var _qrStream = null, _qrScanInterval = null;
+
+const startQRScan = async () => {
+  const video = document.getElementById('qr-video');
+  try {
+    _qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    video.srcObject = _qrStream;
+    video.style.display = 'block';
+    await video.play();
+    document.getElementById('start-scan-btn').style.display = 'none';
+    document.getElementById('stop-scan-btn').style.display = 'inline-flex';
+    document.getElementById('qr-scan-status').textContent = 'Point camera at the UPI QR code...';
+    _qrScanInterval = setInterval(() => scanFrame(video), 400);
+  } catch (e) {
+    document.getElementById('qr-scan-status').textContent = 'Camera access denied.';
+  }
+};
+
+const scanFrame = (video) => {
+  if (video.readyState !== video.HAVE_ENOUGH_DATA) return;
+  const canvas = document.getElementById('qr-canvas');
+  canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+  if ('BarcodeDetector' in window) {
+    new BarcodeDetector({ formats: ['qr_code'] }).detect(canvas).then(codes => {
+      if (codes.length > 0) { stopQRScan(); parseUPIQR(codes[0].rawValue); }
+    }).catch(() => {});
+  }
+};
+
+const stopQRScan = () => {
+  clearInterval(_qrScanInterval);
+  if (_qrStream) { _qrStream.getTracks().forEach(t => t.stop()); _qrStream = null; }
+  document.getElementById('qr-video').style.display = 'none';
+  document.getElementById('start-scan-btn').style.display = 'inline-flex';
+  document.getElementById('stop-scan-btn').style.display = 'none';
+  document.getElementById('qr-scan-status').textContent = '';
+};
+
+const parseUPIQR = (raw) => {
+  try {
+    const url = new URL(raw);
+    const pa = url.searchParams.get('pa') || '';
+    if (!pa) { showToast('Not a valid UPI QR code.', 'error'); return; }
+    document.getElementById('qr-upi-id').value   = pa;
+    document.getElementById('qr-upi-name').value = url.searchParams.get('pn') || 'Unknown';
+    const am = url.searchParams.get('am');
+    if (am) document.getElementById('qr-pay-amount').value = am;
+    document.getElementById('qr-pay-form').style.display = 'block';
+  } catch (e) { showToast('Could not read QR data.', 'error'); }
+};
+
+const proceedQRPayment = async () => {
+  const amount = document.getElementById('qr-pay-amount').value;
+  const upiId  = document.getElementById('qr-upi-id').value;
+  const note   = document.getElementById('qr-pay-note').value || 'UPI QR Payment';
+  if (!amount || parseFloat(amount) <= 0) return showToast('Enter a valid amount.', 'error');
+  try {
+    const order = await api('POST', '/payments/order', { amount, description: 'Pay to ' + upiId });
+    const user  = getUser();
+    const rzp   = new Razorpay({
+      key: order.key, amount: order.amount, currency: order.currency,
+      name: 'Artha Sarvyan', description: note, order_id: order.order_id,
+      handler: async (response) => {
+        try { await api('POST', '/payments/verify', response); showToast('Payment successful!'); resetQRScanner(); }
+        catch (e) { showToast('Verification failed.', 'error'); }
+      },
+      prefill: { name: user.full_name, email: user.email, vpa: upiId },
+      theme: { color: '#6366f1' }
+    });
+    rzp.open();
+  } catch (e) { showToast(e.message, 'error'); }
+};
+
+const resetQRScanner = () => {
+  document.getElementById('qr-pay-form').style.display = 'none';
+  ['qr-upi-id','qr-upi-name','qr-pay-amount','qr-pay-note'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+};
+
+// -- SPLIT BILL --
+const createSplitLink = async () => {
+  const amount = document.getElementById('split-amount').value;
+  const desc   = document.getElementById('split-desc').value;
+  const names  = document.getElementById('split-participants').value.trim().split('\n').filter(n => n.trim());
+  if (!amount || !names.length) return showToast('Enter amount and at least one participant.', 'error');
+  try {
+    const data = await api('POST', '/starter/split-link', {
+      total_amount:  amount,
+      description:   desc,
+      participants:  names.map(n => ({ name: n.trim() }))
+    });
+    var html = '<div class="alert alert-success" style="margin-bottom:1rem">Split created! ?' + data.per_person + ' per person</div>';
+    data.participants.forEach(function(p) {
+      html += '<div class="card" style="padding:1rem;margin-bottom:0.75rem">' +
+        '<div style="font-weight:600;margin-bottom:0.5rem">' + p.name + '</div>' +
+        '<div style="font-size:0.85rem;color:var(--muted);margin-bottom:0.75rem">Amount: ?' + p.amount + '</div>' +
+        '<img src="' + p.qr_url + '" alt="QR" style="width:120px;height:120px;border-radius:8px;border:1px solid var(--border);display:block;margin-bottom:0.5rem" />' +
+        '<div style="font-size:0.75rem;word-break:break-all;color:var(--muted)">' + p.payment_link + '</div>' +
+        '</div>';
+    });
+    document.getElementById('split-result').innerHTML = html;
+  } catch (e) { showToast(e.message, 'error'); }
+};
+
+// -- HISTORY --
+const loadHistory = async () => {
+  const container = document.getElementById('payment-history');
+  try {
+    const rows = await api('GET', '/payments/history');
+    if (!rows.length) { container.innerHTML = '<p style="color:var(--muted)">No payment history yet.</p>'; return; }
+    const statusColors = { captured: 'badge-green', created: 'badge-gray', failed: 'badge-red', refunded: 'badge-yellow', pending: 'badge-yellow' };
+    var html = '<div class="table-wrap"><table><thead><tr><th>Date</th><th>Description</th><th>Amount</th><th>Status</th><th>Payment ID</th><th>Action</th></tr></thead><tbody>';
+    rows.forEach(function(r) {
+      html += '<tr>' +
+        '<td style="color:var(--muted)">' + formatDate(r.created_at) + '</td>' +
+        '<td>' + (r.description || r.service_name || '�') + '</td>' +
+        '<td style="font-weight:600">?' + parseFloat(r.amount).toLocaleString('en-IN') + '</td>' +
+        '<td><span class="badge ' + (statusColors[r.status] || 'badge-gray') + '">' + r.status + '</span></td>' +
+        '<td style="color:var(--muted);font-size:0.8rem">' + (r.razorpay_payment_id || '�') + '</td>' +
+        '<td>' + (r.razorpay_order_id ? `<a href="/pages/payment-status.html?order_id=${r.razorpay_order_id}" class="btn btn-outline btn-sm" style="font-size:0.75rem">View Status</a>` : '�') + '</td>' +
+        '</tr>';
+    });
+    html += '</tbody></table></div>';
+    container.innerHTML = html;
+  } catch (e) {
+    container.innerHTML = '<p style="color:var(--muted)">No payment history yet.</p>';
+  }
+};
+
+// Init
+loadMandates();
+</script>
+</div><!-- /.page-container -->
+</div><!-- /.main-content -->
+</div><!-- /.page-layout -->
+
+<script src="/js/utils.js"></script>
+<script>
+if (!requireAuth()) throw new Error();
+document.getElementById('navbar-placeholder').innerHTML = buildNavbar('Payments');
+document.getElementById('sidebar-placeholder').innerHTML = buildSidebar('Payments');
+loadNotifCount();
+</script>
+
+</body>
+</html>
+
+

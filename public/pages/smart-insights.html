@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Insights � Artha Sarvyan</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/glass.css" />
+  <link rel="stylesheet" href="/css/enhancements.css" />
+  <script src="../js/sidebar-toggle.js"></script>
+  <script src="../js/theme-toggle.js"></script>
+  <script src="../js/settings-toggle.js"></script>
+  <script src="/js/premium-ui.js"></script>
+</head>
+<body data-page="smart-insights" data-page="smart-insights">
+    <!-- Floating Particle Background -->
+    <div class="floating-particles" aria-hidden="true">
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+<div id="toast-container"></div>
+<div id="navbar-placeholder"></div>
+
+<div class="page-layout">
+<div id="sidebar-placeholder"></div>
+<div class="main-content">
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <div class="page-title">💡 Smart Insights</div>
+      <div style="color:var(--muted);font-size:0.85rem">Your plan, alerts, and AI-powered financial intelligence</div>
+    </div>
+    <button class="btn btn-outline btn-sm" onclick="loadAll()">? Refresh</button>
+  </div>
+
+  <!-- Plan Card -->
+  <div id="plan-card" style="margin-bottom:2rem"><div class="spinner"></div></div>
+
+  <!-- Alerts Grid -->
+  <div style="font-weight:700;font-size:1rem;margin-bottom:1rem">🚨 Active Alerts</div>
+  <div id="alerts-grid" class="grid-2" style="margin-bottom:2rem"></div>
+
+  <!-- Monthly AI Report -->
+  <div id="monthly-report" style="margin-bottom:2rem"></div>
+
+  <!-- Communications Log -->
+  <div class="card">
+    <div style="font-weight:700;margin-bottom:1.25rem">📞 Communications Sent</div>
+    <div id="comms-log"><div class="spinner"></div></div>
+  </div>
+</div>
+</div><!-- /.main-content -->
+</div><!-- /.page-layout -->
+
+<script src="/js/utils.js"></script>
+<script>
+if (!requireAuth()) throw new Error();
+document.getElementById('navbar-placeholder').innerHTML = buildNavbar('SmartInsights');
+document.getElementById('sidebar-placeholder').innerHTML = buildSidebar('SmartInsights');
+loadNotifCount();
+
+const planFeatureLabels = {
+  'transactions.anomaly_detection':   '?? Spending Anomaly Detection',
+  'transactions.anomaly_explanation': '?? AI Anomaly Explanation',
+  'payments.smart_split_links':       '?? Smart Split Links',
+  'subscriptions.renewal_reminders':  '?? Renewal Reminders',
+  'rewards.expiry_alerts':            '? Reward Expiry Alerts',
+  'fraud.suspicious_alert':           '?? Suspicious Transaction Alerts',
+  'insights.monthly_report':          '?? Monthly AI Report',
+  'loans.emi_planner':                '?? EMI Planner',
+  'gifts.gift_history':               '?? Gift History',
+  'tax.ca_export':                    '?? CA Tax Export',
+};
+
+const loadPlanCard = async () => {
+  const el = document.getElementById('plan-card');
+  try {
+    const plan = await api('GET', '/plan/current');
+    const planColors = { free: '#94a3b8', starter: '#f59e0b', plus: '#6366f1', pro: '#10b981' };
+    const color = planColors[plan.plan] || '#94a3b8';
+
+    const featureItems = plan.features
+      .filter(f => planFeatureLabels[f])
+      .map(f => `<div style="display:flex;align-items:center;gap:0.5rem;padding:0.4rem 0;font-size:0.85rem"><span style="color:var(--success)">?</span> ${planFeatureLabels[f]}</div>`)
+      .join('');
+
+    const aiUsage = plan.ai_usage_today || [];
+    const aiItems = aiUsage.length
+      ? aiUsage.map(u => `<div style="display:flex;justify-content:space-between;font-size:0.82rem;padding:0.3rem 0"><span style="color:var(--muted)">${u.feature_key}</span><span style="font-weight:600">${u.count} calls today</span></div>`).join('')
+      : '<div style="color:var(--muted);font-size:0.85rem">No AI calls made today.</div>';
+
+    el.innerHTML = `<div class="card" style="border:2px solid ${color};background:linear-gradient(135deg,rgba(99,102,241,0.05),var(--card))">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.5rem">
+        <div>
+          <div style="font-size:0.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em">Current Plan</div>
+          <div style="font-size:2rem;font-weight:800;color:${color}">${plan.label}</div>
+          <div style="color:var(--muted);font-size:0.85rem">${plan.plan === 'free' ? 'Free forever' : '?' + plan.price + '/month'}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:0.8rem;color:var(--muted)">AI Calls / Day</div>
+          <div style="font-size:1.5rem;font-weight:700;color:${color}">${plan.ai_calls_per_day}</div>
+          <div style="font-size:0.75rem;color:var(--muted)">${plan.features_count} features unlocked</div>
+        </div>
+      </div>
+      <div class="grid-2" style="gap:1.5rem">
+        <div>
+          <div style="font-size:0.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.75rem">Unlocked Features</div>
+          ${featureItems || '<div style="color:var(--muted);font-size:0.85rem">Basic features only.</div>'}
+        </div>
+        <div>
+          <div style="font-size:0.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.75rem">Today\'s AI Usage</div>
+          ${aiItems}
+        </div>
+      </div>
+      ${plan.plan === 'free' ? '<div class="alert alert-info" style="margin-top:1.5rem;margin-bottom:0">? Upgrade to Starter (?99/month) to unlock AI-powered insights, anomaly detection, and more.</div>' : ''}
+    </div>`;
+  } catch (e) { el.innerHTML = ''; }
+};
+
+const loadAlerts = async () => {
+  const grid = document.getElementById('alerts-grid');
+  const cards = [];
+
+  try {
+    const anomalies = await api('GET', '/starter/anomalies');
+    if (anomalies?.anomalies?.length) {
+      cards.push(`<div class="card" style="border-left:4px solid var(--warning)">
+        <div style="font-weight:700;margin-bottom:0.75rem">?? Spending Anomalies</div>
+        ${anomalies.anomalies.map(a => `<div style="display:flex;justify-content:space-between;padding:0.4rem 0;border-bottom:1px solid var(--border);font-size:0.85rem">
+          <span><strong>${a.category}</strong></span>
+          <span style="color:var(--warning)">+${a.excess_pct}% above avg</span>
+        </div>`).join('')}
+        ${anomalies.explanation ? `<p style="margin-top:0.75rem;font-size:0.82rem;color:var(--muted);line-height:1.6">${anomalies.explanation}</p>` : ''}
+      </div>`);
+    }
+  } catch(e) {}
+
+  try {
+    const suspicious = await api('GET', '/starter/suspicious-transactions');
+    if (suspicious?.count) {
+      cards.push(`<div class="card" style="border-left:4px solid var(--danger)">
+        <div style="font-weight:700;margin-bottom:0.75rem">?? Suspicious Transactions</div>
+        ${suspicious.transactions.slice(0,3).map(t => `<div style="padding:0.5rem 0;border-bottom:1px solid var(--border);font-size:0.85rem">
+          <div style="display:flex;justify-content:space-between"><strong>${t.decoded_description || t.raw_description}</strong><span style="color:var(--danger)">?${parseFloat(t.amount).toLocaleString('en-IN')}</span></div>
+          <div style="color:var(--muted);font-size:0.78rem;margin-top:0.2rem">${t.reason}</div>
+        </div>`).join('')}
+      </div>`);
+    }
+  } catch(e) {}
+
+  try {
+    const renewals = await api('GET', '/starter/renewal-reminders');
+    if (renewals?.count) {
+      cards.push(`<div class="card" style="border-left:4px solid var(--primary)">
+        <div style="font-weight:700;margin-bottom:0.75rem">?? Upcoming Renewals</div>
+        ${renewals.reminders.map(r => `<div style="display:flex;justify-content:space-between;padding:0.4rem 0;border-bottom:1px solid var(--border);font-size:0.85rem">
+          <span><strong>${r.service_name}</strong></span>
+          <span style="color:var(--primary)">?${parseFloat(r.amount).toLocaleString('en-IN')} � ${r.days_until_debit === 0 ? 'Today' : 'In ' + r.days_until_debit + ' days'}</span>
+        </div>`).join('')}
+        <div style="margin-top:0.75rem;font-size:0.82rem;color:var(--muted)">Total due: ?${parseFloat(renewals.total_due).toLocaleString('en-IN')}</div>
+      </div>`);
+    }
+  } catch(e) {}
+
+  try {
+    const rewards = await api('GET', '/starter/reward-expiry');
+    if (rewards?.count) {
+      cards.push(`<div class="card" style="border-left:4px solid var(--danger)">
+        <div style="font-weight:700;margin-bottom:0.75rem">? Rewards Expiring</div>
+        <p style="font-size:0.85rem;color:var(--muted);margin-bottom:0.75rem">${rewards.message}</p>
+        ${rewards.rewards.map(r => `<div style="display:flex;justify-content:space-between;padding:0.4rem 0;border-bottom:1px solid var(--border);font-size:0.85rem">
+          <span><strong>${r.platform}</strong></span>
+          <span style="color:var(--danger)">?${parseFloat(r.amount).toLocaleString('en-IN')} � ${r.days_left === 0 ? 'Today!' : r.days_left + ' days left'}</span>
+        </div>`).join('')}
+      </div>`);
+    }
+  } catch(e) {}
+
+  if (!cards.length) {
+    grid.innerHTML = '<div class="card" style="grid-column:span 2;text-align:center;padding:2rem"><div style="font-size:2rem;margin-bottom:0.75rem">?</div><div style="font-weight:600">No active alerts</div><div style="color:var(--muted);font-size:0.85rem;margin-top:0.5rem">Your finances look healthy! Keep it up.</div></div>';
+  } else {
+    grid.innerHTML = cards.join('');
+  }
+};
+
+const loadMonthlyReport = async () => {
+  const el = document.getElementById('monthly-report');
+  try {
+    const data = await api('GET', '/starter/monthly-report');
+    if (!data.ai_summary) { el.innerHTML = ''; return; }
+    el.innerHTML = `<div class="card" style="background:rgba(99,102,241,0.05);border:1px solid rgba(99,102,241,0.2)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+        <div style="font-weight:700">?? AI Monthly Summary � ${data.month}</div>
+        <span class="badge badge-blue">AI Generated</span>
+      </div>
+      <p style="color:var(--text);font-size:0.92rem;line-height:1.8;margin:0">${data.ai_summary}</p>
+      <div style="display:flex;gap:2rem;margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--border)">
+        <div><div style="font-size:0.75rem;color:var(--muted)">SPENT</div><div style="font-weight:700;color:var(--danger)">?${data.total_spent?.toLocaleString('en-IN')}</div></div>
+        <div><div style="font-size:0.75rem;color:var(--muted)">SAVINGS</div><div style="font-weight:700;color:var(--success)">?${data.savings?.toLocaleString('en-IN')}</div></div>
+        <div><div style="font-size:0.75rem;color:var(--muted)">SAVINGS RATE</div><div style="font-weight:700;color:var(--primary)">${data.savings_rate}%</div></div>
+        ${data.top_category ? `<div><div style="font-size:0.75rem;color:var(--muted)">TOP CATEGORY</div><div style="font-weight:700">${data.top_category.category}</div></div>` : ''}
+      </div>
+    </div>`;
+  } catch (e) { el.innerHTML = ''; }
+};
+
+const loadCommsLog = async () => {
+  const el = document.getElementById('comms-log');
+  try {
+    const [loginHistory] = await Promise.all([
+      api('GET', '/auth/login-history')
+    ]);
+
+    if (!loginHistory.length) {
+      el.innerHTML = '<p style="color:var(--muted)">No communications logged yet.</p>';
+      return;
+    }
+
+    el.innerHTML = `<div class="table-wrap"><table>
+      <thead><tr><th>Timestamp</th><th>Event</th><th>Details</th></tr></thead>
+      <tbody>
+        ${loginHistory.slice(0,10).map(l => `<tr>
+          <td style="color:var(--muted);white-space:nowrap;font-size:0.82rem">${new Date(l.logged_in_at).toLocaleString('en-IN')}</td>
+          <td><span class="badge badge-green">Login</span></td>
+          <td style="font-size:0.82rem;color:var(--muted)">${l.ip_address || '�'} ${l.latitude ? '� ?? ' + parseFloat(l.latitude).toFixed(3) + ', ' + parseFloat(l.longitude).toFixed(3) : ''}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table></div>`;
+  } catch (e) {
+    el.innerHTML = '<p style="color:var(--muted)">Could not load communications log.</p>';
+  }
+};
+
+const loadAll = () => {
+  loadPlanCard();
+  loadAlerts();
+  loadMonthlyReport();
+  loadCommsLog();
+};
+
+loadAll();
+</script>
+<script src="/js/ai-suggestions.js"></script>
+</body>
+</html>
+
+

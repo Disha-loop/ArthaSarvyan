@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Tax Calculator — Artha Sarvyan</title>
+<link rel="stylesheet" href="/css/style.css" />
+<link rel="stylesheet" href="/css/glass.css" />
+  <link rel="stylesheet" href="/css/enhancements.css" />
+<script src="../js/sidebar-toggle.js"></script>
+<script src="../js/theme-toggle.js"></script>
+<script src="../js/settings-toggle.js"></script>
+<script src="/js/utils.js"></script>
+<script src="/js/chart.min.js"></script>
+<style>
+/* Tax Calculator specific styles using app's design system */
+
+/* ── PAGE HEADER ── */
+.page-header {
+  text-align: center;
+  margin-bottom: 2rem;
+  padding: 2rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+.page-header h1 {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--navy);
+  margin-bottom: 0.5rem;
+}
+.page-header p {
+  color: var(--muted);
+  font-size: 1rem;
+  margin-bottom: 1rem;
+}
+.badge-fy {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  background: var(--gold-light);
+  border: 1px solid var(--gold);
+  border-radius: 50px;
+  color: var(--navy);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* ── MAIN GRID ── */
+.main-grid {
+  display: grid;
+  grid-template-columns: 420px 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+/* ── INPUT CARD ── */
+.input-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  box-shadow: var(--shadow-md);
+}
+.card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+.card-title-row h2 {
+  color: var(--text);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.card-title-row .icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius);
+  background: var(--navy);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  color: white;
+}
+
+/* ── FIELDS ── */
+.field-wrap {
+  position: relative;
+  margin-bottom: 1rem;
+}
+.field-wrap label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+.field-wrap input {
+  width: 100%;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem 0.75rem 2.5rem;
+  color: var(--text);
+  font-size: 0.9rem;
+  transition: all 0.2s;
+  outline: none;
+}
+.field-wrap input::placeholder {
+  color: var(--muted);
+}
+.field-wrap input:focus {
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px rgba(11, 31, 58, 0.1);
+}
+.field-wrap .prefix {
+  position: absolute;
+  left: 1rem;
+  bottom: 0.75rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.field-wrap .maxbadge {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  background: var(--teal-light);
+  color: var(--teal);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.25rem 0.5rem;
+  border-radius: 50px;
+}
+.field-wrap small {
+  color: var(--muted);
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+  display: block;
+}
+
+/* ── MINI PROGRESS BAR ── */
+.mini-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.mini-bar {
+  flex: 1;
+  height: 4px;
+  background: var(--gray-200);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.mini-bar-fill {
+  height: 100%;
+  border-radius: 10px;
+  background: var(--teal);
+  transition: width 0.3s ease;
+}
+.mini-pct {
+  color: var(--muted);
+  font-size: 0.7rem;
+  min-width: 30px;
+  text-align: right;
+}
+
+/* ── TWO COL ── */
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+/* ── DIVIDER ── */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+.divider span {
+  color: var(--navy);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ── BUTTONS ── */
+.btn-group {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+.btn-calc {
+  flex: 1;
+  padding: 0.75rem 1.5rem;
+  background: var(--navy);
+  color: white;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-calc:hover {
+  background: var(--navy-2);
+  transform: translateY(-1px);
+}
+.btn-clear {
+  padding: 0.75rem 1.5rem;
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-clear:hover {
+  background: var(--gray-100);
+  color: var(--text);
+}
+
+/* ── TIP ── */
+.tip {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: var(--teal-light);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius);
+  color: var(--navy);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+/* ── RESULTS PANEL ── */
+#results-panel {
+  display: none;
+  animation: fadeSlideUp 0.5s ease;
+}
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── REGIME CARDS ── */
+.regime-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.regime-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  transition: transform 0.2s, box-shadow 0.2s;
+  position: relative;
+}
+.regime-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+.regime-card.recommended {
+  border-color: var(--teal);
+  background: var(--teal-light);
+}
+.rec-badge {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: var(--teal);
+  color: white;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.25rem 0.75rem;
+  border-radius: 50px;
+}
+.regime-card h3 {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.75rem;
+}
+.regime-value {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--navy);
+  margin-bottom: 0.5rem;
+  line-height: 1;
+}
+.regime-card.recommended .regime-value {
+  color: var(--teal);
+}
+.regime-detail {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin: 0.25rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.regime-detail span {
+  color: var(--text);
+}
+
+/* ── STAT BOXES ── */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.stat-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  text-align: center;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.stat-box:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+.stat-icon {
+  font-size: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+.stat-value {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--navy);
+  margin-bottom: 0.25rem;
+  line-height: 1.1;
+}
+.stat-label {
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ── CHARTS ── */
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+.chart-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-sm);
+}
+.chart-title {
+  font-weight: 600;
+  margin-bottom: 1rem;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+.chart-box canvas {
+  max-height: 200px;
+  width: 100% !important;
+  height: auto !important;
+}
+
+/* ── MONTHLY TABLE ── */
+.table-section {
+  margin-bottom: 2rem;
+}
+.section-heading {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.section-heading::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+.table-wrap {
+  overflow-x: auto;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--card);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+thead tr {
+  background: var(--gray-100);
+}
+thead th {
+  padding: 1rem;
+  text-align: left;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+tbody tr {
+  border-top: 1px solid var(--border);
+  transition: background 0.2s;
+}
+tbody tr:hover {
+  background: var(--gray-50);
+}
+tbody td {
+  padding: 1rem;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+tbody td:first-child {
+  font-weight: 600;
+}
+.td-green {
+  color: var(--teal) !important;
+  font-weight: 600;
+}
+.td-red {
+  color: var(--danger) !important;
+  font-weight: 600;
+}
+.td-yellow {
+  color: var(--warning) !important;
+  font-weight: 600;
+}
+
+/* ── SUGGESTIONS ── */
+.suggestions-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+.suggestions-header .section-heading {
+  margin-bottom: 0;
+}
+.saving-badge {
+  background: var(--teal);
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 50px;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+.suggestion-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+  transition: transform 0.2s, box-shadow 0.2s;
+  cursor: pointer;
+}
+.suggestion-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+.suggestion-card.high {
+  border-left: 4px solid var(--danger);
+  background: rgba(220, 53, 69, 0.05);
+}
+.suggestion-card.medium {
+  border-left: 4px solid var(--warning);
+  background: rgba(245, 158, 11, 0.05);
+}
+.suggestion-card.low {
+  border-left: 4px solid var(--teal);
+  background: var(--teal-light);
+}
+.s-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.s-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  flex-shrink: 0;
+  background: var(--gray-100);
+}
+.s-body {
+  flex: 1;
+}
+.s-title {
+  font-weight: 700;
+  color: var(--text);
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+}
+.s-meta {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.s-tag {
+  font-size: 0.7rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 50px;
+  font-weight: 600;
+  background: var(--gray-100);
+  color: var(--text);
+}
+.s-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+.s-option {
+  background: var(--gray-50);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  transition: transform 0.2s, background 0.2s;
+}
+.s-option:hover {
+  transform: translateY(-1px);
+  background: var(--white);
+}
+.s-option-name {
+  font-weight: 600;
+  color: var(--text);
+  font-size: 0.9rem;
+  margin-bottom: 0.25rem;
+}
+.s-option-detail {
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.s-option-amount {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--navy);
+  margin-top: 0.5rem;
+}
+
+/* ── PLACEHOLDER / EMPTY ── */
+.results-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  text-align: center;
+  background: var(--card);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-lg);
+}
+.results-placeholder .ph-icon {
+  font-size: 3.5rem;
+  margin-bottom: 1rem;
+  opacity: 0.4;
+}
+.results-placeholder p {
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+/* ── ERROR ── */
+.error-msg {
+  background: rgba(220, 53, 69, 0.1);
+  color: var(--danger);
+  padding: 1rem;
+  border-radius: var(--radius);
+  margin-bottom: 1rem;
+  display: none;
+  border: 1px solid rgba(220, 53, 69, 0.2);
+  font-size: 0.9rem;
+}
+
+/* ── LOADING SPINNER ── */
+.spinner-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem;
+  gap: 1rem;
+  color: var(--muted);
+}
+.spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--border);
+  border-top-color: var(--navy);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── IPL LINE CHART SECTION ── */
+.line-chart-section {
+  margin-bottom: 2rem;
+}
+.line-chart-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-sm);
+}
+.line-chart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+.line-chart-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.line-chart-legend {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.line-chart-box canvas {
+  max-height: 280px;
+  width: 100% !important;
+  height: auto !important;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 1200px) {
+  .main-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 900px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+  .regime-cards {
+    grid-template-columns: 1fr;
+  }
+  .two-col {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+  .page-header h1 {
+    font-size: 2rem;
+  }
+}
+</style>
+  <script src="/js/premium-ui.js"></script>
+</head>
+<body data-page="tax-calculator">
+    <!-- Floating Particle Background -->
+    <div class="floating-particles" aria-hidden="true">
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+<div id="navbar-placeholder"></div>
+<div id="toast-container"></div>
+<div class="page-layout">
+  <div id="sidebar-placeholder"></div>
+  <main class="main-content">
+    <div class="page-container">
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <h1>🧮 Smart Tax Calculator</h1>
+    <p>Compare Old vs New Regime · AI-powered deduction insights · FY 2024-25</p>
+    <div class="badge-fy">📅 FY 2024-25 · AY 2025-26</div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+
+    <!-- ── LEFT: INPUT CARD ── -->
+    <div class="input-card">
+      <div class="card-title-row">
+        <div class="icon">💼</div>
+        <h2>Your Income Details</h2>
+      </div>
+
+      <div class="error-msg" id="error-msg"></div>
+
+      <!-- Income -->
+      <div class="two-col">
+        <div class="field-wrap">
+          <label>💰 Monthly Salary</label>
+          <span class="prefix">₹</span>
+          <input type="number" id="monthlyIncome" placeholder="50,000" min="0">
+          <small>Gross monthly CTC / salary</small>
+        </div>
+        <div class="field-wrap">
+          <label>📦 Other Income</label>
+          <span class="prefix">₹</span>
+          <input type="number" id="otherIncome" placeholder="0" min="0">
+          <small>Bonus, rent, freelance etc.</small>
+        </div>
+      </div>
+
+      <div class="divider"><span>🛡️ Tax Deductions</span></div>
+
+      <!-- 80C & 80D -->
+      <div class="two-col">
+        <div class="field-wrap">
+          <label>📘 Section 80C</label>
+          <span class="prefix">₹</span>
+          <input type="number" id="section80C" placeholder="0" min="0" max="150000"
+            oninput="updateBar(this,150000,'bar80C','pct80C')">
+          <span class="maxbadge">Max 1.5L</span>
+          <div class="mini-bar-wrap">
+            <div class="mini-bar"><div class="mini-bar-fill" id="bar80C" style="width:0%"></div></div>
+            <span class="mini-pct" id="pct80C">0%</span>
+          </div>
+          <small>ELSS, PPF, LIC, NSC, EPF</small>
+        </div>
+        <div class="field-wrap">
+          <label>🏥 Section 80D</label>
+          <span class="prefix">₹</span>
+          <input type="number" id="section80D" placeholder="0" min="0" max="25000"
+            oninput="updateBar(this,25000,'bar80D','pct80D')">
+          <span class="maxbadge">Max 25K</span>
+          <div class="mini-bar-wrap">
+            <div class="mini-bar"><div class="mini-bar-fill" id="bar80D" style="width:0%"></div></div>
+            <span class="mini-pct" id="pct80D">0%</span>
+          </div>
+          <small>Health Insurance Premium</small>
+        </div>
+      </div>
+
+      <!-- 80CCD & 80E -->
+      <div class="two-col">
+        <div class="field-wrap">
+          <label>🏦 80CCD / NPS</label>
+          <span class="prefix">₹</span>
+          <input type="number" id="section80CCD" placeholder="0" min="0" max="50000"
+            oninput="updateBar(this,50000,'barNPS','pctNPS')">
+          <span class="maxbadge">Max 50K</span>
+          <div class="mini-bar-wrap">
+            <div class="mini-bar"><div class="mini-bar-fill" id="barNPS" style="width:0%"></div></div>
+            <span class="mini-pct" id="pctNPS">0%</span>
+          </div>
+          <small>NPS Additional Contribution</small>
+        </div>
+        <div class="field-wrap">
+          <label>🎓 Section 80E</label>
+          <span class="prefix">₹</span>
+          <input type="number" id="section80E" placeholder="0" min="0">
+          <small>Education Loan Interest</small>
+        </div>
+      </div>
+
+      <!-- HRA -->
+      <div class="field-wrap">
+        <label>🏠 HRA Exemption</label>
+        <span class="prefix">₹</span>
+        <input type="number" id="hraExemption" placeholder="0" min="0">
+        <small>House Rent Allowance (annual)</small>
+      </div>
+
+      <!-- Buttons -->
+      <div class="btn-group">
+        <button class="btn-calc" onclick="calculateTax()">⚡ Calculate Tax</button>
+        <button class="btn-clear" onclick="clearForm()">↺ Clear</button>
+      </div>
+
+      <div class="tip">
+        💡 Tip: Enter your deductions to compare Old vs New regime. The calculator auto-recommends the better option and shows AI-powered saving suggestions.
+      </div>
+    </div>
+
+    <!-- ── RIGHT: RESULTS ── -->
+    <div id="results-wrapper">
+      <!-- Placeholder shown before calculation -->
+      <div class="results-placeholder" id="results-placeholder">
+        <div class="ph-icon">📊</div>
+        <p>Fill in your income details and click<br><strong style="color:#a78bfa">Calculate Tax</strong> to see your analysis</p>
+      </div>
+
+      <!-- Loading state -->
+      <div class="spinner-wrap" id="results-loading" style="display:none">
+        <div class="spinner"></div>
+        <span>Calculating your tax...</span>
+      </div>
+
+      <!-- Results panel -->
+      <div id="results-panel">
+
+        <!-- Regime Comparison -->
+        <div class="regime-cards" id="regime-cards"></div>
+
+        <!-- Stat Boxes -->
+        <div class="stats-grid" id="stats-grid"></div>
+
+        <!-- Charts -->
+        <div class="charts-grid">
+          <div class="chart-box">
+            <div class="chart-title">📊 Income Breakdown</div>
+            <canvas id="chartDonut"></canvas>
+          </div>
+          <div class="chart-box">
+            <div class="chart-title">📈 Old vs New Regime</div>
+            <canvas id="chartBar"></canvas>
+          </div>
+          <div class="chart-box">
+            <div class="chart-title">🛡️ Deduction Utilization</div>
+            <canvas id="chartDeductions"></canvas>
+          </div>
+        </div>
+
+        <!-- IPL-Style Tax Journey Line Chart -->
+        <div class="line-chart-section">
+          <div class="line-chart-box">
+            <div class="line-chart-header">
+              <div class="line-chart-title">📈 Tax Journey — FY 2024-25 (IPL Style)</div>
+              <div class="line-chart-legend">
+                <div class="legend-item"><div class="legend-dot" style="background:#a78bfa"></div>Cumulative TDS</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#2dd4bf"></div>Projected Savings</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#f87171;border:2px dashed #f87171;background:transparent"></div>Max Tax (No Deductions)</div>
+              </div>
+            </div>
+            <canvas id="chartTaxJourney" style="max-height:280px"></canvas>
+          </div>
+        </div>
+
+        <!-- Monthly Breakdown Table -->
+        <div class="table-section">
+          <div class="section-heading">📅 Monthly Breakdown</div>
+          <div class="table-wrap">
+            <table id="monthly-table">
+              <thead>
+                <tr>
+                  <th>Month</th>
+                  <th>Gross Income</th>
+                  <th>Deductions</th>
+                  <th>Taxable Income</th>
+                  <th>Monthly TDS</th>
+                  <th>Net Take-Home</th>
+                </tr>
+              </thead>
+              <tbody id="monthly-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tax Saving Suggestions -->
+        <div class="suggestions-header">
+          <div class="section-heading">💡 Tax Saving Suggestions</div>
+          <div class="saving-badge" id="total-saving-badge"></div>
+        </div>
+        <div id="suggestions-list"></div>
+
+      </div><!-- /results-panel -->
+    </div><!-- /results-wrapper -->
+
+  </div><!-- /main-grid -->
+    </div>
+  </main>
+</div>
+<!-- /page-layout -->
+
+<script>
+// ── Chart instances (kept for destroy on re-render) ──
+let chartDonut = null, chartBar = null, chartDeductions = null, chartTaxJourney = null;
+
+// ── Helpers ──
+const fmt = v => '₹' + Number(v || 0).toLocaleString('en-IN');
+const fmtShort = v => {
+  v = Number(v || 0);
+  if (v >= 1e7) return '₹' + (v/1e7).toFixed(2) + 'Cr';
+  if (v >= 1e5) return '₹' + (v/1e5).toFixed(2) + 'L';
+  if (v >= 1e3) return '₹' + (v/1e3).toFixed(1) + 'K';
+  return '₹' + v.toLocaleString('en-IN');
+};
+
+// ── 1. updateBar ──
+function updateBar(input, max, barId, pctId) {
+  const val = Math.min(Math.max(parseFloat(input.value) || 0, 0), max);
+  const pct = Math.round((val / max) * 100);
+  const bar = document.getElementById(barId);
+  const pctEl = document.getElementById(pctId);
+  if (bar) bar.style.width = pct + '%';
+  if (pctEl) pctEl.textContent = pct + '%';
+  // Color shift: teal when full, using design system colors
+  if (bar) {
+    if (pct >= 100) bar.style.background = '#1D9E75'; // var(--teal)
+    else if (pct >= 60) bar.style.background = '#1D9E75'; // var(--teal)
+    else bar.style.background = '#1D9E75'; // var(--teal)
+  }
+}
+
+// ── 2. calculateTax ──
+async function calculateTax() {
+  const errEl = document.getElementById('error-msg');
+  errEl.style.display = 'none';
+
+  const monthlyIncome = parseFloat(document.getElementById('monthlyIncome').value) || 0;
+  if (monthlyIncome <= 0) {
+    errEl.textContent = '⚠️ Please enter a valid Monthly Salary to calculate tax.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  const s80C   = parseFloat(document.getElementById('section80C').value)   || 0;
+  const s80D   = parseFloat(document.getElementById('section80D').value)   || 0;
+  const s80CCD = parseFloat(document.getElementById('section80CCD').value) || 0;
+  const s80E   = parseFloat(document.getElementById('section80E').value)   || 0;
+  const hra    = parseFloat(document.getElementById('hraExemption').value) || 0;
+  const otherIncome = parseFloat(document.getElementById('otherIncome').value) || 0;
+
+  // Shape expected by the API controller
+  const payload = {
+    monthly_income: monthlyIncome,
+    other_income:   otherIncome,
+    deductions: {
+      section_80C:   s80C,
+      section_80D:   s80D,
+      section_80CCD: s80CCD,
+      section_80E:   s80E,
+      hra_exemption: hra,
+    }
+  };
+
+  // Keep a flat copy for local chart rendering
+  const localPayload = { monthlyIncome, otherIncome, section80C: s80C, section80D: s80D, section80CCD: s80CCD, section80E: s80E, hraExemption: hra };
+
+  // Show loading
+  document.getElementById('results-placeholder').style.display = 'none';
+  document.getElementById('results-loading').style.display = 'flex';
+  document.getElementById('results-panel').style.display = 'none';
+
+  try {
+    const res = await fetch('/api/tax/calculate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || data.error || 'Calculation failed');
+    document.getElementById('results-loading').style.display = 'none';
+    renderResults(data, localPayload);
+  } catch (err) {
+    document.getElementById('results-loading').style.display = 'none';
+    document.getElementById('results-placeholder').style.display = 'flex';
+    errEl.textContent = '❌ ' + err.message;
+    errEl.style.display = 'block';
+  }
+}
+
+// ── 3. clearForm ──
+function clearForm() {
+  ['monthlyIncome','otherIncome','section80C','section80D','section80CCD','section80E','hraExemption']
+    .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  [['bar80C','pct80C'],['bar80D','pct80D'],['barNPS','pctNPS']].forEach(([b,p]) => {
+    const bar = document.getElementById(b); const pct = document.getElementById(p);
+    if (bar) { bar.style.width = '0%'; bar.style.background = 'linear-gradient(90deg,#667eea,#a78bfa)'; }
+    if (pct) pct.textContent = '0%';
+  });
+  document.getElementById('error-msg').style.display = 'none';
+  document.getElementById('results-panel').style.display = 'none';
+  document.getElementById('results-loading').style.display = 'none';
+  document.getElementById('results-placeholder').style.display = 'flex';
+  if (chartDonut) { chartDonut.destroy(); chartDonut = null; }
+  if (chartBar)   { chartBar.destroy();   chartBar = null; }
+  if (chartDeductions) { chartDeductions.destroy(); chartDeductions = null; }
+  if (chartTaxJourney) { chartTaxJourney.destroy(); chartTaxJourney = null; }
+}
+
+// ── 4. renderResults ──
+function renderResults(data, payload) {
+  // Destroy old charts
+  if (chartDonut) { chartDonut.destroy(); chartDonut = null; }
+  if (chartBar)   { chartBar.destroy();   chartBar = null; }
+  if (chartDeductions) { chartDeductions.destroy(); chartDeductions = null; }
+  if (chartTaxJourney) { chartTaxJourney.destroy(); chartTaxJourney = null; }
+
+  const annualIncome = (payload.monthlyIncome * 12) + payload.otherIncome;
+  const totalDeductions = payload.section80C + payload.section80D + payload.section80CCD + payload.section80E + payload.hraExemption;
+
+  // Normalise API response — support various shapes
+  const oldTax  = data.old_regime?.totalTax  ?? data.old_regime?.total_tax  ?? data.oldRegime?.tax  ?? data.oldTax  ?? 0;
+  const newTax  = data.new_regime?.totalTax  ?? data.new_regime?.total_tax  ?? data.newRegime?.tax  ?? data.newTax  ?? 0;
+  const recommended = data.recommendation?.better_regime ?? data.recommended ?? data.recommendedRegime ?? (oldTax <= newTax ? 'old' : 'new');
+  const bestTax = Math.min(oldTax, newTax);
+  const effectiveRate = annualIncome > 0 ? ((bestTax / annualIncome) * 100).toFixed(2) : '0.00';
+  const monthlyTDS = Math.round(bestTax / 12);
+  const taxableIncome = data.old_regime?.taxable_income ?? data.old_regime?.taxableIncome ?? data.taxableIncome ?? data.taxable_income ?? Math.max(0, annualIncome - totalDeductions - 50000);
+
+  // ── Regime Cards ──
+  const recIsOld = String(recommended).toLowerCase().includes('old');
+  document.getElementById('regime-cards').innerHTML = `
+    <div class="regime-card ${recIsOld ? 'recommended' : ''}">
+      ${recIsOld ? '<div class="rec-badge">✅ Recommended</div>' : ''}
+      <h3>🏛️ Old Regime</h3>
+      <div class="regime-value">${fmt(oldTax)}</div>
+      <div class="regime-detail">Annual Tax <span>${fmt(oldTax)}</span></div>
+      <div class="regime-detail">Monthly TDS <span>${fmt(Math.round(oldTax/12))}</span></div>
+      <div class="regime-detail">Effective Rate <span>${data.old_regime?.effective_rate ?? (annualIncome>0?((oldTax/annualIncome)*100).toFixed(2):0)}%</span></div>
+    </div>
+    <div class="regime-card ${!recIsOld ? 'recommended' : ''}">
+      ${!recIsOld ? '<div class="rec-badge">✅ Recommended</div>' : ''}
+      <h3>🆕 New Regime</h3>
+      <div class="regime-value">${fmt(newTax)}</div>
+      <div class="regime-detail">Annual Tax <span>${fmt(newTax)}</span></div>
+      <div class="regime-detail">Monthly TDS <span>${fmt(Math.round(newTax/12))}</span></div>
+      <div class="regime-detail">Effective Rate <span>${data.new_regime?.effective_rate ?? (annualIncome>0?((newTax/annualIncome)*100).toFixed(2):0)}%</span></div>
+    </div>`;
+
+  // ── Stat Boxes with animated counters ──
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-box">
+      <div class="stat-icon">💼</div>
+      <div class="stat-value" id="sv-income">${fmtShort(annualIncome)}</div>
+      <div class="stat-label">Annual Income</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-icon">🧾</div>
+      <div class="stat-value" id="sv-tax">${fmtShort(bestTax)}</div>
+      <div class="stat-label">Tax Payable</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-icon">📉</div>
+      <div class="stat-value" id="sv-rate">${effectiveRate}%</div>
+      <div class="stat-label">Effective Rate</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-icon">📆</div>
+      <div class="stat-value" id="sv-tds">${fmtShort(monthlyTDS)}</div>
+      <div class="stat-label">Monthly TDS</div>
+    </div>`;
+  // Animate stat values
+  ['sv-income','sv-tax','sv-rate','sv-tds'].forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (el) { el.style.opacity = '0'; setTimeout(() => { el.style.transition = 'opacity 0.5s'; el.style.opacity = '1'; }, i * 120); }
+  });
+
+  // ── Charts ──
+  const chartDefaults = {
+    plugins: { legend: { labels: { color: 'var(--text)', font: { size: 11 } } } }
+  };
+
+  // Donut — Income Breakdown
+  const taxableAmt = Math.max(0, taxableIncome);
+  const deductAmt  = Math.min(totalDeductions, annualIncome);
+  const netAmt     = Math.max(0, annualIncome - taxableAmt - deductAmt);
+  chartDonut = new Chart(document.getElementById('chartDonut'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Taxable Income', 'Deductions', 'Tax Paid'],
+      datasets: [{
+        data: [taxableAmt, deductAmt, bestTax],
+        backgroundColor: ['#0B1F3A','#1D9E75','#DC3545'],
+        borderColor: ['#0B1F3A','#1D9E75','#DC3545'],
+        borderWidth: 2, hoverOffset: 8
+      }]
+    },
+    options: {
+      cutout: '65%', responsive: true, maintainAspectRatio: true,
+      plugins: { ...chartDefaults.plugins, tooltip: { callbacks: { label: ctx => ' ' + fmt(ctx.raw) } } }
+    }
+  });
+
+  // Bar — Old vs New
+  chartBar = new Chart(document.getElementById('chartBar'), {
+    type: 'bar',
+    data: {
+      labels: ['Old Regime', 'New Regime'],
+      datasets: [
+        { label: 'Tax Payable', data: [oldTax, newTax],
+          backgroundColor: ['#0B1F3A','#1D9E75'],
+          borderColor: ['#0B1F3A','#1D9E75'], borderWidth: 2, borderRadius: 8 },
+        { label: 'Net Income', data: [annualIncome - oldTax, annualIncome - newTax],
+          backgroundColor: ['rgba(11,31,58,0.4)','rgba(29,158,117,0.4)'],
+          borderColor: ['#0B1F3A','#1D9E75'], borderWidth: 2, borderRadius: 8 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      scales: {
+        x: { ticks: { color: 'var(--muted)' }, grid: { color: 'var(--border)' } },
+        y: { ticks: { color: 'var(--muted)', callback: v => fmtShort(v) }, grid: { color: 'var(--border)' } }
+      },
+      plugins: { ...chartDefaults.plugins, tooltip: { callbacks: { label: ctx => ' ' + fmt(ctx.raw) } } }
+    }
+  });
+
+  // Doughnut — Deduction Utilization
+  const d80C  = Math.min(payload.section80C, 150000);
+  const d80D  = Math.min(payload.section80D, 25000);
+  const dNPS  = Math.min(payload.section80CCD, 50000);
+  const dHRA  = payload.hraExemption;
+  const d80E  = payload.section80E;
+  chartDeductions = new Chart(document.getElementById('chartDeductions'), {
+    type: 'doughnut',
+    data: {
+      labels: ['80C', '80D', 'NPS', 'HRA', '80E'],
+      datasets: [{
+        data: [d80C, d80D, dNPS, dHRA, d80E].map(v => v || 0),
+        backgroundColor: [
+          '#0B1F3A','#1D9E75','#C9922E','#F59E0B','#DC3545'
+        ],
+        borderColor: ['#0B1F3A','#1D9E75','#C9922E','#F59E0B','#DC3545'],
+        borderWidth: 2, hoverOffset: 8
+      }]
+    },
+    options: {
+      cutout: '60%', responsive: true, maintainAspectRatio: true,
+      plugins: { ...chartDefaults.plugins, tooltip: { callbacks: { label: ctx => ' ' + fmt(ctx.raw) } } }
+    }
+  });
+
+  // ── Monthly Breakdown Table ──
+  const months = ['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'];
+  const monthlyGross = payload.monthlyIncome + (payload.otherIncome / 12);
+  const monthlyDeductions = totalDeductions / 12;
+  const monthlyTaxable = Math.max(0, monthlyGross - monthlyDeductions - (50000/12));
+  const tbody = document.getElementById('monthly-tbody');
+  tbody.innerHTML = months.map((m, i) => {
+    const tds = monthlyTDS;
+    const net = monthlyGross - tds;
+    return `<tr>
+      <td>${m} ${i < 9 ? '2024' : '2025'}</td>
+      <td>${fmt(Math.round(monthlyGross))}</td>
+      <td class="td-green">${fmt(Math.round(monthlyDeductions))}</td>
+      <td>${fmt(Math.round(monthlyTaxable))}</td>
+      <td class="td-red">${fmt(tds)}</td>
+      <td class="td-yellow">${fmt(Math.round(net))}</td>
+    </tr>`;
+  }).join('');
+
+  // ── Suggestions ──
+  const suggestions = buildSuggestions(payload, annualIncome, bestTax, recIsOld);
+  const totalSaving = suggestions.reduce((s, sg) => s + (sg.saving || 0), 0);
+  document.getElementById('total-saving-badge').textContent = totalSaving > 0
+    ? `💰 Save up to ${fmt(totalSaving)}` : '✅ Well optimized!';
+
+  document.getElementById('suggestions-list').innerHTML = suggestions.length
+    ? suggestions.map(sg => renderSuggestion(sg)).join('')
+    : `<div style="text-align:center;padding:30px;color:var(--muted)">🎉 Your deductions are well optimized!</div>`;
+
+  // ── IPL-Style Tax Journey Line Chart ──
+  chartTaxJourney = buildTaxJourneyChart(annualIncome, bestTax, oldTax, newTax, totalDeductions);
+
+  // Show panel
+  document.getElementById('results-panel').style.display = 'block';
+}
+
+// ── Build suggestions ──
+function buildSuggestions(p, annualIncome, bestTax, recIsOld) {
+  const suggestions = [];
+  const remaining80C = Math.max(0, 150000 - p.section80C);
+  const remaining80D = Math.max(0, 25000 - p.section80D);
+  const remainingNPS = Math.max(0, 50000 - p.section80CCD);
+
+  if (remaining80C > 0) {
+    suggestions.push({
+      priority: 'high', icon: '📘', title: 'Maximize Section 80C Deductions',
+      tags: ['High Priority', 'Up to ₹1.5L', 'Old Regime'],
+      saving: Math.round(remaining80C * 0.3),
+      options: [
+        { name: 'ELSS Mutual Funds', detail: 'Tax-saving MF with 3yr lock-in. Market-linked returns.', amount: fmt(Math.min(remaining80C, 150000)) },
+        { name: 'PPF Account', detail: 'Safe 7.1% p.a. returns. 15-year lock-in.', amount: fmt(Math.min(remaining80C, 150000)) },
+        { name: 'NSC / Tax Saver FD', detail: '5-year lock-in. Fixed returns ~6-7%.', amount: fmt(Math.min(remaining80C, 150000)) },
+      ]
+    });
+  }
+  if (remaining80D > 0) {
+    suggestions.push({
+      priority: 'high', icon: '🏥', title: 'Get Health Insurance (Section 80D)',
+      tags: ['High Priority', 'Up to ₹25K', 'Health Cover'],
+      saving: Math.round(remaining80D * 0.3),
+      options: [
+        { name: 'Individual Health Plan', detail: 'Cover yourself & family. Premiums qualify for 80D.', amount: fmt(remaining80D) },
+        { name: 'Top-up Plan', detail: 'Affordable super top-up for higher coverage.', amount: fmt(Math.min(remaining80D, 15000)) },
+      ]
+    });
+  }
+  if (remainingNPS > 0) {
+    suggestions.push({
+      priority: 'medium', icon: '🏦', title: 'Invest in NPS for Extra ₹50K Deduction',
+      tags: ['Medium Priority', 'Up to ₹50K', 'Section 80CCD(1B)'],
+      saving: Math.round(remainingNPS * 0.3),
+      options: [
+        { name: 'NPS Tier-I Account', detail: 'Additional ₹50K deduction over 80C limit.', amount: fmt(remainingNPS) },
+        { name: 'Corporate NPS', detail: 'Employer contribution also tax-free under 80CCD(2).', amount: fmt(remainingNPS) },
+      ]
+    });
+  }
+  if (p.hraExemption === 0 && annualIncome > 600000) {
+    suggestions.push({
+      priority: 'medium', icon: '🏠', title: 'Claim HRA Exemption if Renting',
+      tags: ['Medium Priority', 'HRA', 'Old Regime Only'],
+      saving: 0,
+      options: [
+        { name: 'Submit Rent Receipts', detail: 'Provide landlord PAN if rent > ₹1L/year.', amount: 'Varies' },
+        { name: 'Calculate HRA', detail: 'Min of: actual HRA, 50% salary (metro), rent paid - 10% salary.', amount: 'Varies' },
+      ]
+    });
+  }
+  if (!recIsOld && annualIncome < 1500000) {
+    suggestions.push({
+      priority: 'low', icon: '🆕', title: 'New Regime is Better for You',
+      tags: ['Low Priority', 'New Regime', 'Simpler Filing'],
+      saving: 0,
+      options: [
+        { name: 'Switch to New Regime', detail: 'No deductions needed. Lower slab rates for income < ₹15L.', amount: 'Recommended' },
+        { name: 'Standard Deduction', detail: '₹75,000 standard deduction available in new regime too.', amount: fmt(75000) },
+      ]
+    });
+  }
+  if (p.section80E === 0) {
+    suggestions.push({
+      priority: 'low', icon: '🎓', title: 'Education Loan Interest (Section 80E)',
+      tags: ['Low Priority', 'No Limit', 'Section 80E'],
+      saving: 0,
+      options: [
+        { name: 'Claim 80E Deduction', detail: 'Full interest on education loan is deductible for 8 years.', amount: 'No limit' },
+      ]
+    });
+  }
+  return suggestions;
+}
+
+function renderSuggestion(sg) {
+  const opts = sg.options.map(o => `
+    <div class="s-option">
+      <div class="s-option-name">${o.name}</div>
+      <div class="s-option-detail">${o.detail}</div>
+      <div class="s-option-amount">${typeof o.amount === 'string' ? o.amount : fmt(o.amount)}</div>
+    </div>`).join('');
+  const tags = sg.tags.map(t => `<span class="s-tag">${t}</span>`).join('');
+  return `
+    <div class="suggestion-card ${sg.priority}">
+      <div class="s-top">
+        <div class="s-icon">${sg.icon}</div>
+        <div class="s-body">
+          <div class="s-title">${sg.title}</div>
+          <div class="s-meta">${tags}</div>
+        </div>
+      </div>
+      <div class="s-options">${opts}</div>
+    </div>`;
+}
+
+// ── IPL-Style Tax Journey Line Chart ──
+// Shows cumulative TDS month-by-month (Apr→Mar) like an IPL run-rate chart
+function buildTaxJourneyChart(annualIncome, bestTax, oldTax, newTax, totalDeductions) {
+  const months = ['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'];
+  const monthlyTDS   = bestTax / 12;
+  const monthlyOld   = oldTax  / 12;
+  const monthlyNew   = newTax  / 12;
+  // "Max tax" = what you'd pay with zero deductions (old regime, no 80C/D/etc)
+  const grossIncome  = annualIncome;
+  let maxTax = 0;
+  if (grossIncome > 1500000)      maxTax = 187500 + (grossIncome - 1500000) * 0.30;
+  else if (grossIncome > 1000000) maxTax = 112500 + (grossIncome - 1000000) * 0.20;
+  else if (grossIncome > 500000)  maxTax = 12500  + (grossIncome - 500000)  * 0.20;
+  else if (grossIncome > 250000)  maxTax = (grossIncome - 250000) * 0.05;
+  if (grossIncome <= 500000) maxTax = 0;
+  maxTax = maxTax * 1.04; // add cess
+  const monthlyMax = maxTax / 12;
+
+  // Build cumulative arrays
+  const cumTDS      = months.map((_, i) => Math.round(monthlyTDS   * (i + 1)));
+  const cumOld      = months.map((_, i) => Math.round(monthlyOld   * (i + 1)));
+  const cumNew      = months.map((_, i) => Math.round(monthlyNew   * (i + 1)));
+  const cumMax      = months.map((_, i) => Math.round(monthlyMax   * (i + 1)));
+  // Savings vs max (how much you're saving by having deductions)
+  const cumSavings  = months.map((_, i) => Math.round((monthlyMax - monthlyTDS) * (i + 1)));
+
+  const ctx = document.getElementById('chartTaxJourney').getContext('2d');
+
+  // Gradient fills
+  const gradTDS = ctx.createLinearGradient(0, 0, 0, 280);
+  gradTDS.addColorStop(0, 'rgba(11,31,58,0.3)');
+  gradTDS.addColorStop(1, 'rgba(11,31,58,0.02)');
+
+  const gradSavings = ctx.createLinearGradient(0, 0, 0, 280);
+  gradSavings.addColorStop(0, 'rgba(29,158,117,0.3)');
+  gradSavings.addColorStop(1, 'rgba(29,158,117,0.02)');
+
+  return new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: months,
+      datasets: [
+        {
+          label: 'Cumulative TDS (Recommended)',
+          data: cumTDS,
+          borderColor: '#0B1F3A',
+          backgroundColor: gradTDS,
+          borderWidth: 3,
+          pointBackgroundColor: '#0B1F3A',
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2,
+          pointRadius: 5,
+          pointHoverRadius: 8,
+          pointHoverBackgroundColor: '#fff',
+          pointHoverBorderColor: '#0B1F3A',
+          pointHoverBorderWidth: 3,
+          fill: true,
+          tension: 0.42,
+        },
+        {
+          label: 'Projected Savings vs No-Deduction',
+          data: cumSavings,
+          borderColor: '#1D9E75',
+          backgroundColor: gradSavings,
+          borderWidth: 3,
+          pointBackgroundColor: '#1D9E75',
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2,
+          pointRadius: 5,
+          pointHoverRadius: 8,
+          pointHoverBackgroundColor: '#fff',
+          pointHoverBorderColor: '#1D9E75',
+          pointHoverBorderWidth: 3,
+          fill: true,
+          tension: 0.42,
+        },
+        {
+          label: 'Max Tax (Zero Deductions)',
+          data: cumMax,
+          borderColor: '#DC3545',
+          backgroundColor: 'transparent',
+          borderWidth: 2,
+          borderDash: [6, 4],
+          pointRadius: 3,
+          pointBackgroundColor: '#DC3545',
+          pointBorderColor: 'transparent',
+          fill: false,
+          tension: 0.42,
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      interaction: { mode: 'index', intersect: false },
+      animation: {
+        duration: 1400,
+        easing: 'easeInOutQuart',
+        // Animate drawing left-to-right like IPL score chart
+        x: { type: 'number', easing: 'linear', duration: 1400, from: NaN, delay(ctx) { return ctx.dataIndex * 80; } }
+      },
+      plugins: {
+        legend: {
+          display: false // we use custom legend in HTML
+        },
+        tooltip: {
+          backgroundColor: 'var(--card)',
+          borderColor: 'var(--border)',
+          borderWidth: 1,
+          titleColor: 'var(--text)',
+          bodyColor: 'var(--muted)',
+          padding: 14,
+          callbacks: {
+            title: items => `📅 ${items[0].label} — Month ${items[0].dataIndex + 1}`,
+            label: ctx => {
+              const icons = ['💼','💚','❤️'];
+              return ` ${icons[ctx.datasetIndex] || ''} ${ctx.dataset.label}: ${fmt(ctx.raw)}`;
+            },
+            afterBody: items => {
+              const i = items[0].dataIndex;
+              const saved = cumSavings[i];
+              return [``, `💰 Total saved so far: ${fmt(saved)}`];
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          ticks: { color: 'var(--muted)', font: { size: 11 } },
+          grid: { color: 'var(--border)' },
+          border: { color: 'var(--border)' }
+        },
+        y: {
+          ticks: {
+            color: 'var(--muted)',
+            font: { size: 11 },
+            callback: v => fmtShort(v)
+          },
+          grid: { color: 'var(--border)' },
+          border: { color: 'var(--border)' }
+        }
+      }
+    }
+  });
+}
+
+// ── Inject shared navbar + sidebar ────────────────────────────
+document.getElementById('navbar-placeholder').innerHTML = buildNavbar('TaxCalculator');
+document.getElementById('sidebar-placeholder').innerHTML = buildSidebar('TaxCalculator');
+</script>
+</body>
+</html>

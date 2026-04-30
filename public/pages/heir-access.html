@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Heir Access Portal � Artha Sarvyan</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/glass.css" />
+  <link rel="stylesheet" href="/css/enhancements.css" />
+  <script src="../js/sidebar-toggle.js"></script>
+  <script src="../js/theme-toggle.js"></script>
+  <script src="../js/settings-toggle.js"></script>
+  <style>
+    .portal-wrap  { max-width:640px; margin:3rem auto; padding:0 1rem; }
+    .hero         { text-align:center; margin-bottom:2rem; }
+    .nav-tabs     { display:flex; border-bottom:1px solid var(--border); margin-bottom:2rem; }
+    .nav-tab      { flex:1; text-align:center; padding:0.9rem; cursor:pointer; color:var(--muted); font-size:0.88rem; font-weight:500; border-bottom:2px solid transparent; transition:all 0.2s; }
+    .nav-tab.active { border-bottom-color:var(--primary); color:var(--primary); font-weight:700; }
+    .tab-pane     { display:none; }
+    .tab-pane.active { display:block; }
+    .upload-zone  { border:2px dashed var(--border); border-radius:10px; padding:1.5rem; text-align:center; cursor:pointer; transition:all 0.2s; margin-bottom:0.25rem; }
+    .upload-zone:hover { border-color:var(--primary); background:rgba(99,102,241,0.04); }
+    .upload-zone.done  { border-color:var(--success); background:rgba(16,185,129,0.05); }
+    .info-box  { background:rgba(99,102,241,0.06); border:1px solid rgba(99,102,241,0.2); border-radius:8px; padding:1rem; font-size:0.85rem; color:var(--muted); margin-bottom:1.5rem; }
+    .warn-box  { background:rgba(245,158,11,0.06); border:1px solid rgba(245,158,11,0.25); border-radius:8px; padding:1rem; font-size:0.85rem; color:#92400e; margin-bottom:1.5rem; }
+    .error-box { background:rgba(239,68,68,0.06); border:1px solid rgba(239,68,68,0.3); border-radius:8px; padding:1rem; font-size:0.85rem; color:var(--danger); margin-top:1rem; }
+    .success-box { background:rgba(16,185,129,0.08); border:1px solid var(--success); border-radius:10px; padding:1.25rem; text-align:center; margin-top:1rem; }
+    .otp-input { font-size:1.8rem; letter-spacing:0.6rem; text-align:center; font-weight:700; }
+    .step-num  { display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:50%; background:var(--primary); color:white; font-size:0.75rem; font-weight:700; margin-right:0.5rem; flex-shrink:0; }
+    .step-row  { display:flex; align-items:center; margin-bottom:1.25rem; font-weight:600; font-size:0.9rem; }
+    .otp-timer { font-size:0.82rem; color:var(--muted); text-align:center; margin-top:0.5rem; }
+    .otp-timer.urgent { color:var(--danger); font-weight:600; }
+    .attempt-bar { display:flex; gap:0.4rem; justify-content:center; margin:0.75rem 0; }
+    .attempt-dot { width:10px; height:10px; border-radius:50%; background:var(--border); }
+    .attempt-dot.used { background:var(--danger); }
+    .asset-card { padding:1rem; border:1px solid var(--border); border-radius:10px; }
+    .asset-instruction { padding:0.6rem; background:rgba(239,68,68,0.05); color:var(--danger); border-radius:6px; font-size:0.82rem; margin-top:0.5rem; }
+    .emergency-note { padding:1rem; background:rgba(99,102,241,0.05); border-radius:8px; border:1px solid rgba(99,102,241,0.2); font-style:italic; margin-bottom:2rem; white-space:pre-wrap; font-size:0.9rem; line-height:1.6; }
+    /* Module 3 */
+    .doc-asset-section{margin-bottom:1.5rem}
+    .doc-asset-title{font-weight:700;font-size:0.92rem;margin-bottom:0.75rem;display:flex;align-items:center;gap:6px}
+    .doc-item{display:flex;justify-content:space-between;align-items:center;padding:0.75rem;border:1px solid var(--border);border-radius:10px;margin-bottom:0.5rem;background:rgba(255,255,255,0.02);transition:all 0.2s}
+    .doc-item:hover{border-color:rgba(99,102,241,0.35);background:rgba(99,102,241,0.04)}
+    .doc-item-info .doc-title{font-weight:600;font-size:0.85rem}
+    .doc-item-info .doc-desc{font-size:0.75rem;color:var(--muted);margin-top:2px}
+    .doc-item-info .doc-stamp{font-size:0.7rem;color:#f59e0b;margin-top:2px}
+    .btn-download{display:inline-flex;align-items:center;gap:5px;padding:6px 14px;background:linear-gradient(135deg,#667eea,#764ba2);color:white;border:none;border-radius:8px;font-size:0.78rem;font-weight:700;cursor:pointer;text-decoration:none;transition:all 0.2s}
+    .btn-download:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(102,126,234,0.4)}
+    /* Claim Tracker */
+    .tracker-asset{border-radius:12px;padding:1rem;margin-bottom:1rem;border:1px solid var(--border);background:rgba(255,255,255,0.02)}
+    .tracker-asset.settled{border-color:rgba(16,185,129,0.3);background:rgba(16,185,129,0.04)}
+    .tracker-asset.overdue{border-color:rgba(239,68,68,0.35)}
+    .progress-bar-track{height:6px;border-radius:6px;background:rgba(255,255,255,0.08);overflow:hidden;margin:8px 0}
+    .progress-bar-fill{height:100%;border-radius:6px;transition:width 0.6s ease}
+    .milestone-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.04);font-size:0.83rem}
+    .milestone-row:last-child{border-bottom:none}
+    .milestone-check{width:18px;height:18px;border-radius:4px;border:2px solid var(--border);flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+    .milestone-check.done{background:var(--success);border-color:var(--success);color:white}
+    .milestone-text{flex:1;color:var(--text)}
+    .milestone-text.done{text-decoration:line-through;color:var(--muted)}
+    .ref-input{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:3px 8px;color:white;font-size:0.75rem;width:140px;outline:none}
+    /* Video Will playback */
+    .vw-locked{text-align:center;padding:2rem;background:rgba(139,92,246,0.06);border:1px solid rgba(139,92,246,0.2);border-radius:12px}
+    .vw-player{border-radius:12px;overflow:hidden;background:#000;margin-bottom:1rem}
+    .vw-player video{width:100%;max-height:300px;display:block}
+    .notif-card{border-radius:12px;padding:1rem;margin-bottom:0.75rem;border:1px solid var(--border);background:rgba(255,255,255,0.02);transition:all 0.2s}
+    .notif-card.sent{border-color:rgba(16,185,129,0.3);background:rgba(16,185,129,0.04)}
+    .notif-card.overdue{border-color:rgba(239,68,68,0.4);background:rgba(239,68,68,0.05)}
+    .notif-type{display:inline-block;padding:2px 9px;border-radius:50px;font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px}
+    .type-nod{background:rgba(99,102,241,0.15);color:#a78bfa}
+    .type-sd{background:rgba(239,68,68,0.15);color:#f87171}
+    .type-con{background:rgba(16,185,129,0.15);color:#34d399}
+    .letter-modal{position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:999;display:flex;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(4px)}
+    .letter-modal.hidden{display:none}
+    .letter-box{background:#0f172a;border:1px solid var(--border);border-radius:16px;padding:1.5rem;width:100%;max-width:640px;max-height:85vh;overflow-y:auto}
+    .letter-content{font-family:monospace;font-size:0.82rem;line-height:1.8;color:var(--text);white-space:pre-wrap;background:rgba(255,255,255,0.03);border-radius:8px;padding:1rem;margin:1rem 0}
+    .btn-copy{padding:6px 14px;background:rgba(99,102,241,0.15);color:#a78bfa;border:1px solid rgba(99,102,241,0.3);border-radius:8px;font-size:0.78rem;font-weight:600;cursor:pointer;transition:all 0.2s}
+    .btn-copy:hover{background:rgba(99,102,241,0.3)}
+  </style>
+  <script src="/js/premium-ui.js"></script>
+</head>
+<body data-page="heir-access">
+    <!-- Floating Particle Background -->
+    <div class="floating-particles" aria-hidden="true">
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+<div id="toast-container"></div>
+<div class="portal-wrap">
+  <div class="hero">
+    <div style="font-size:2.5rem;margin-bottom:0.5rem">??</div>
+    <h1 style="color:var(--primary);font-size:1.75rem;margin-bottom:0.4rem">Secure Heir Access Portal</h1>
+    <p style="color:var(--muted);font-size:0.88rem">Request and securely view verified digital financial legacy data.</p>
+  </div>
+  <div class="card">
+    <div class="nav-tabs">
+      <div class="nav-tab active" onclick="switchTab('request')">?? Request Access</div>
+      <div class="nav-tab" onclick="switchTab('verify')">?? Verify Identity</div>
+      <div class="nav-tab" onclick="switchTab('view')">?? View Data</div>
+      <div class="nav-tab" onclick="switchTab('legal')">?? Legal Docs</div>
+      <div class="nav-tab" onclick="switchTab('notify')">?? Notify</div>
+      <div class="nav-tab" onclick="switchTab('tracker')">?? Claim Tracker</div>
+      <div class="nav-tab" onclick="switchTab('message')">?? Message</div>
+    </div>
+    <!-- -- TAB 1: REQUEST ACCESS -- -->
+    <div id="tab-request" class="tab-pane active">
+      <div class="info-box">
+        Submit a request with supporting documents. An admin will verify your documents and send you an OTP by email once approved.
+      </div>
+      <div class="step-row"><span class="step-num">1</span> Account Owner Details</div>
+      <div class="form-group">
+        <label>Account Owner's Artha Sarvyan Email</label>
+        <input type="email" id="req-owner" class="form-control" placeholder="owner@example.com" />
+      </div>
+      <div class="step-row"><span class="step-num">2</span> Your Details</div>
+      <div class="form-group"><label>Your Full Name</label><input type="text" id="req-name" class="form-control" placeholder="Rahul Sharma" /></div>
+      <div class="form-group"><label>Your Email</label><input type="email" id="req-email" class="form-control" placeholder="rahul@gmail.com" /></div>
+      <div class="form-group"><label>Relationship to Owner</label><input type="text" id="req-rel" class="form-control" placeholder="Brother / Spouse / Child / Lawyer" /></div>
+      <div class="step-row"><span class="step-num">3</span> Upload Documents</div>
+      <div class="warn-box">?? Both documents are required. Accepted: PDF, JPG, PNG (max 5MB each).</div>
+      <div class="form-group">
+        <label>Death Certificate</label>
+        <div class="upload-zone" id="dc-zone" onclick="document.getElementById('dc-file').click()">
+          <div style="font-size:1.8rem">??</div>
+          <div id="dc-label" style="color:var(--muted);font-size:0.88rem;margin-top:0.3rem">Click to upload Death Certificate</div>
+        </div>
+        <input type="file" id="dc-file" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="onFileSelect(this,'dc-zone','dc-label')" />
+      </div>
+      <div class="form-group">
+        <label>Your ID Proof (Aadhaar / PAN / Passport)</label>
+        <div class="upload-zone" id="id-zone" onclick="document.getElementById('id-file').click()">
+          <div style="font-size:1.8rem">??</div>
+          <div id="id-label" style="color:var(--muted);font-size:0.88rem;margin-top:0.3rem">Click to upload ID Proof</div>
+        </div>
+        <input type="file" id="id-file" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="onFileSelect(this,'id-zone','id-label')" />
+      </div>
+      <button class="btn btn-primary" style="width:100%;margin-top:0.5rem" id="submit-btn" onclick="submitRequest()">
+        Submit Request with Documents
+      </button>
+      <div id="submit-result"></div>
+    </div>
+    <!-- -- TAB 2: VERIFY OTP -- -->
+    <div id="tab-verify" class="tab-pane">
+      <div class="info-box">
+        Once your request is approved, you will receive a 6-digit OTP at your email. It is valid for <strong>10 minutes</strong>. Enter it below to verify your identity.
+      </div>
+      <div class="form-group">
+        <label>Your Approved Request ID</label>
+        <input type="number" id="otp-req-id" class="form-control" placeholder="e.g. 3" />
+      </div>
+      <div class="form-group">
+        <label>One-Time Password (OTP)</label>
+        <input type="text" id="otp-code" class="form-control otp-input" placeholder="� � � � � �" maxlength="6"
+               oninput="this.value=this.value.replace(/[^0-9]/g,'')" />
+      </div>
+      <!-- Attempt indicator (max 3) -->
+      <div class="attempt-bar" id="attempt-bar">
+        <div class="attempt-dot" id="dot-1"></div>
+        <div class="attempt-dot" id="dot-2"></div>
+        <div class="attempt-dot" id="dot-3"></div>
+      </div>
+      <div style="text-align:center;font-size:0.78rem;color:var(--muted);margin-bottom:1rem" id="attempt-label">3 attempts remaining</div>
+      <button class="btn btn-primary" style="width:100%" id="verify-btn" onclick="verifyOtp()">?? Verify Identity</button>
+      <div id="otp-result" style="margin-top:1rem"></div>
+      <div style="text-align:center;margin-top:1.5rem;font-size:0.85rem;color:var(--muted)">
+        OTP expired or not received?
+        <button class="btn btn-outline btn-sm" style="margin-left:0.5rem" onclick="showResendHelp()">Resend OTP</button>
+      </div>
+      <div id="resend-help" style="display:none;margin-top:1rem;padding:0.75rem;background:rgba(99,102,241,0.06);border-radius:8px;font-size:0.82rem;color:var(--muted)">
+        The account owner must resend the OTP from their Legacy Vault page. Ask them to go to <strong>legacy.html ? Heir Access Requests ? Resend OTP</strong>.
+      </div>
+    </div>
+    <!-- -- TAB 3: VIEW DATA -- -->
+    <div id="tab-view" class="tab-pane">
+      <div class="info-box">
+        Enter your approved Request ID. OTP verification must be completed first. Only masked data is shown � no raw credentials are ever exposed.
+      </div>
+      <div class="form-group">
+        <label>Approved Request ID</label>
+        <input type="number" id="view-id" class="form-control" placeholder="e.g. 3" />
+      </div>
+      <button class="btn btn-primary" style="width:100%" id="unlock-btn" onclick="viewData()">?? Unlock Data</button>
+      <div id="data-container" style="display:none;margin-top:2rem">
+        <hr style="border-color:var(--border);margin-bottom:1.5rem">
+        <div style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.3);border-radius:8px;padding:0.75rem;font-size:0.8rem;color:#92400e;margin-bottom:1.5rem">
+          ?? <strong>Security Notice:</strong> All account references are masked. Contact each institution directly with the original death certificate to claim assets.
+        </div>
+        <h3 style="color:var(--primary);margin-bottom:1rem">?? Emergency Instructions</h3>
+        <div id="heir-note" class="emergency-note"></div>
+        <h3 style="color:var(--primary);margin-bottom:1rem">?? Asset Inventory</h3>
+        <div id="heir-assets" style="display:flex;flex-direction:column;gap:1rem"></div>
+      </div>
+    </div>
+    <!-- -- TAB 4: LEGAL DOCUMENTS -- -->
+    <div id="tab-legal" class="tab-pane">
+      <div class="info-box">
+        Download pre-filled legal document templates for each of your assets. Each document is auto-filled with the deceased's details and your information. Print, sign, and submit to the respective institution.
+      </div>
+      <div class="form-group">
+        <label>Approved Request ID</label>
+        <input type="number" id="legal-req-id" class="form-control" placeholder="e.g. 3"/>
+      </div>
+      <button class="btn btn-primary" style="width:100%;margin-bottom:1rem" onclick="loadLegalDocs()">
+        ?? Load My Legal Documents
+      </button>
+      <div id="legal-docs-list"></div>
+    </div>
+
+    <!-- -- TAB 5: NOTIFY INSTITUTIONS -- -->
+    <div id="tab-notify" class="tab-pane">
+      <div class="info-box">
+        Generate ready-to-send notification letters for every institution. Each letter is pre-filled with the deceased's details and your information. Mark each one as sent to track your progress.
+      </div>
+      <div class="form-group">
+        <label>Approved Request ID</label>
+        <input type="number" id="notif-req-id" class="form-control" placeholder="e.g. 3"/>
+      </div>
+      <button class="btn btn-primary" style="width:100%;margin-bottom:1rem" onclick="generateNotifications()">
+        ? Generate All Notification Letters
+      </button>
+      <div id="notif-result"></div>
+      <div id="notif-list" style="margin-top:1rem"></div>
+    </div>
+  </div>
+</div>
+
+    <!-- -- TAB 6: CLAIM TRACKER -- -->
+    <div id="tab-tracker" class="tab-pane">
+      <div class="info-box">Track the progress of each asset claim from document submission to final settlement. Tick milestones as you complete them.</div>
+      <div class="form-group">
+        <label>Approved Request ID</label>
+        <input type="number" id="tracker-req-id" class="form-control" placeholder="e.g. 3"/>
+      </div>
+      <button class="btn btn-primary" style="width:100%;margin-bottom:1rem" onclick="loadClaimTracker()">?? Load Claim Tracker</button>
+      <div id="tracker-list"></div>
+    </div>
+
+    <!-- -- TAB 7: VIDEO WILL -- -->
+    <div id="tab-message" class="tab-pane">
+      <div class="info-box">If the account owner recorded a personal video or audio message, it will appear here after identity verification.</div>
+      <div class="form-group">
+        <label>Approved Request ID</label>
+        <input type="number" id="vw-req-id" class="form-control" placeholder="e.g. 3"/>
+      </div>
+      <button class="btn btn-primary" style="width:100%;margin-bottom:1rem" onclick="loadVideoWill()">?? Load Personal Message</button>
+      <div id="vw-heir-container"></div>
+    </div>
+
+<!-- Letter Preview Modal -->
+<div class="letter-modal hidden" id="letter-modal">
+  <div class="letter-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem">
+      <strong id="letter-modal-title" style="color:var(--primary)">Letter Preview</strong>
+      <div style="display:flex;gap:8px">
+        <button class="btn-copy" onclick="copyLetter()">?? Copy</button>
+        <button class="btn-copy" onclick="document.getElementById('letter-modal').classList.add('hidden')" style="background:rgba(239,68,68,0.15);color:#f87171;border-color:rgba(239,68,68,0.3)">? Close</button>
+      </div>
+    </div>
+    <div class="letter-content" id="letter-content"></div>
+  </div>
+</div>
+<script src="/js/utils.js"></script>
+<script>
+// -- Helper: fill all request ID inputs across every tab ----------------------
+const fillAllTabs = (requestId) => {
+  ['otp-req-id','view-id','legal-req-id','notif-req-id','tracker-req-id','vw-req-id'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = requestId;
+  });
+};
+
+// -- Tab switching -------------------------------------------------------------
+const switchTab = (tab) => {
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  const navBtn = document.querySelector(`.nav-tab[onclick="switchTab('${tab}')"]`);
+  if (navBtn) navBtn.classList.add('active');
+  const pane = document.getElementById('tab-' + tab);
+  if (pane) pane.classList.add('active');
+};
+
+// -- Auto-fill owner email from URL query param --------------------------------
+window.addEventListener('DOMContentLoaded', () => {
+  const params     = new URLSearchParams(window.location.search);
+  const ownerEmail = params.get('email');
+  if (!ownerEmail) return;
+  document.getElementById('req-owner').value = ownerEmail;
+
+    // Prominent alert banner
+    const banner = document.createElement('div');
+    banner.id = 'email-prefill-banner';
+    banner.style.cssText = [
+      'background:linear-gradient(135deg,rgba(99,102,241,0.12),rgba(79,70,229,0.08))',
+      'border:1.5px solid rgba(99,102,241,0.4)',
+      'border-radius:10px',
+      'padding:1rem 1.25rem',
+      'font-size:0.88rem',
+      'color:var(--text)',
+      'margin-bottom:1.25rem',
+      'display:flex',
+      'align-items:flex-start',
+      'gap:0.75rem'
+    ].join(';');
+    banner.innerHTML = `
+      <div style="font-size:1.5rem;line-height:1;flex-shrink:0">??</div>
+      <div>
+        <strong style="color:var(--primary);display:block;margin-bottom:0.25rem">You were directed here from a Legacy Vault alert</strong>
+        The account owner has been inactive. The owner's email has been pre-filled below.
+        Fill in your details, upload the required documents, and submit your request.
+      </div>`;
+
+    const firstStep = document.querySelector('#tab-request .step-row');
+    if (firstStep) firstStep.parentNode.insertBefore(banner, firstStep);
+
+    // Scroll the form into view smoothly
+    setTimeout(() => banner.scrollIntoView({ behavior: 'smooth', block: 'start' }), 200);
+});
+
+// -- Auto-fill request_id from URL and switch to Verify tab -------------------
+window.addEventListener('DOMContentLoaded', () => {
+  const params    = new URLSearchParams(window.location.search);
+  const requestId = params.get('request_id');
+  const tab       = params.get('tab');
+
+  if (requestId) {
+    fillAllTabs(requestId);
+  }
+
+  if (tab && requestId) {
+    switchTab(tab);
+
+    // Show approval banner on verify tab
+    if (tab === 'verify') {
+      const verifyPane = document.getElementById('tab-verify');
+      if (verifyPane) {
+        const banner = document.createElement('div');
+        banner.style.cssText = 'background:linear-gradient(135deg,rgba(16,185,129,0.1),rgba(5,150,105,0.06));border:1.5px solid rgba(16,185,129,0.35);border-radius:10px;padding:1rem 1.25rem;font-size:0.88rem;color:var(--text);margin-bottom:1.25rem;display:flex;align-items:flex-start;gap:0.75rem';
+        banner.innerHTML = `
+          <div style="font-size:1.5rem;line-height:1;flex-shrink:0">?</div>
+          <div>
+            <strong style="color:var(--success);display:block;margin-bottom:0.25rem">Your request has been approved!</strong>
+            Your Request ID <strong style="color:var(--primary)">#${requestId}</strong> has been pre-filled.
+            Enter the OTP sent to your email to verify your identity and access the asset data.
+          </div>`;
+        verifyPane.insertBefore(banner, verifyPane.firstChild);
+      }
+    }
+  }
+});
+// -- File select ---------------------------------------------------------------
+const onFileSelect = (input, zoneId, labelId) => {
+  const file = input.files[0];
+  if (!file) return;
+  document.getElementById(zoneId).classList.add('done');
+  document.getElementById(labelId).textContent = '? ' + file.name + ' (' + (file.size / 1024).toFixed(0) + ' KB)';
+};
+// -- Submit Request ------------------------------------------------------------
+const submitRequest = async () => {
+  const ownerEmail = document.getElementById('req-owner').value.trim();
+  const name       = document.getElementById('req-name').value.trim();
+  const email      = document.getElementById('req-email').value.trim();
+  const rel        = document.getElementById('req-rel').value.trim();
+  const dcFile     = document.getElementById('dc-file').files[0];
+  const idFile     = document.getElementById('id-file').files[0];
+  if (!ownerEmail || !name || !email) return showToast('Please fill all required fields.', 'error');
+  if (!dcFile) return showToast('Please upload the Death Certificate.', 'error');
+  if (!idFile) return showToast('Please upload your ID Proof.', 'error');
+  const btn = document.getElementById('submit-btn');
+  btn.textContent = 'Submitting...'; btn.disabled = true;
+  const fd = new FormData();
+  fd.append('owner_email',       ownerEmail);
+  fd.append('requester_name',    name);
+  fd.append('requester_email',   email);
+  fd.append('relationship',      rel);
+  fd.append('death_certificate', dcFile);
+  fd.append('id_proof',          idFile);
+  try {
+    const res  = await fetch('/api/legacy/request-access', { method: 'POST', body: fd });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    document.getElementById('submit-result').innerHTML = `
+      <div class="success-box">
+        <div style="font-size:1.5rem;margin-bottom:0.5rem">?</div>
+        <strong style="color:var(--success)">Request Submitted Successfully!</strong><br>
+        <span style="color:var(--muted);font-size:0.85rem">Your Request ID is</span>
+        <strong style="color:var(--primary);font-size:1.4rem"> #${data.request_id}</strong><br>
+        <span style="color:var(--muted);font-size:0.82rem;display:block;margin-top:0.5rem">
+          ?? Save this number. An admin will verify your documents.<br>
+          You will receive an OTP by email once approved.
+        </span>
+      </div>`;
+    showToast('Request submitted!');
+  } catch (e) {
+    showToast(e.message, 'error');
+    btn.textContent = 'Submit Request with Documents'; btn.disabled = false;
+  }
+};
+// -- OTP Verification ----------------------------------------------------------
+let otpAttempts = 0;
+const MAX_ATTEMPTS = 3;
+const updateAttemptUI = () => {
+  const remaining = MAX_ATTEMPTS - otpAttempts;
+  for (let i = 1; i <= MAX_ATTEMPTS; i++) {
+    const dot = document.getElementById('dot-' + i);
+    if (dot) dot.className = 'attempt-dot' + (i <= otpAttempts ? ' used' : '');
+  }
+  const label = document.getElementById('attempt-label');
+  if (label) {
+    label.textContent = remaining > 0
+      ? remaining + ' attempt' + (remaining === 1 ? '' : 's') + ' remaining'
+      : 'No attempts remaining � please resend OTP';
+    label.style.color = remaining <= 1 ? 'var(--danger)' : 'var(--muted)';
+  }
+};
+const verifyOtp = async () => {
+  const reqId = document.getElementById('otp-req-id').value.trim();
+  const otp   = document.getElementById('otp-code').value.trim();
+  const btn   = document.getElementById('verify-btn');
+  const resultDiv = document.getElementById('otp-result');
+  if (!reqId) return showToast('Please enter your Request ID.', 'error');
+  if (!otp || otp.length !== 6) return showToast('Please enter the 6-digit OTP.', 'error');
+  if (otpAttempts >= MAX_ATTEMPTS) {
+    resultDiv.innerHTML = '<div class="error-box">? Maximum attempts reached. Ask the account owner to resend your OTP.</div>';
+    return;
+  }
+  btn.textContent = 'Verifying...'; btn.disabled = true;
+  try {
+    const res  = await fetch('/api/legacy/verify-otp', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ request_id: reqId, otp })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      otpAttempts++;
+      updateAttemptUI();
+      if (data.expired) {
+        resultDiv.innerHTML = `
+          <div class="error-box">
+            ? <strong>OTP has expired.</strong><br>
+            <span style="font-size:0.82rem">Ask the account owner to resend your OTP from their Legacy Vault page.</span>
+          </div>`;
+      } else {
+        resultDiv.innerHTML = `
+          <div class="error-box">
+            ? <strong>${data.error}</strong><br>
+            <span style="font-size:0.82rem">${MAX_ATTEMPTS - otpAttempts} attempt(s) remaining.</span>
+          </div>`;
+      }
+      if (otpAttempts >= MAX_ATTEMPTS) {
+        btn.textContent = 'Locked'; btn.disabled = true;
+      } else {
+        btn.textContent = '?? Verify Identity'; btn.disabled = false;
+      }
+      return;
+    }
+    // Success
+    otpAttempts = 0;
+    updateAttemptUI();
+    resultDiv.innerHTML = `
+      <div class="success-box">
+        <div style="font-size:1.5rem;margin-bottom:0.5rem">?</div>
+        <strong style="color:var(--success)">Identity Verified!</strong><br>
+        <span style="color:var(--muted);font-size:0.85rem">
+          Loading your asset data now...
+        </span>
+      </div>`;
+    showToast('? Identity verified!');
+    // Auto-fill ALL tab inputs
+    fillAllTabs(reqId);
+    btn.textContent = '? Verified'; btn.disabled = true;
+    // Auto-navigate to View Data tab and unlock
+    setTimeout(() => {
+      switchTab('view');
+      viewData();
+    }, 800);
+  } catch (e) {
+    showToast('Network error. Please try again.', 'error');
+    btn.textContent = '?? Verify Identity'; btn.disabled = false;
+  }
+};
+const showResendHelp = () => {
+  const el = document.getElementById('resend-help');
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+};
+// -- View Data -----------------------------------------------------------------
+const viewData = async () => {
+  const reqId = document.getElementById('view-id').value.trim();
+  const btn   = document.getElementById('unlock-btn');
+  if (!reqId) return showToast('Please enter a Request ID.', 'error');
+  btn.textContent = 'Unlocking...'; btn.disabled = true;
+  try {
+    const res  = await fetch('/api/legacy/heir-assets/' + reqId);
+    const data = await res.json();
+    if (!res.ok) {
+      if (data.needs_otp) {
+        showToast('Identity not verified. Please complete OTP verification first.', 'error');
+        switchTab('verify');
+        document.getElementById('otp-req-id').value = reqId;
+      } else {
+        showToast(data.error, 'error');
+      }
+      btn.textContent = '?? Unlock Data'; btn.disabled = false;
+      return;
+    }
+    document.getElementById('data-container').style.display = 'block';
+    document.getElementById('heir-note').textContent = data.emergency_note || 'No emergency note provided.';
+    const icons = {
+      bank_account: '??', investment: '??', insurance: '???',
+      property: '??', vehicle: '??', locker: '??', other: '??'
+    };
+    document.getElementById('heir-assets').innerHTML = data.assets.length
+      ? data.assets.map(a => `
+          <div class="asset-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem">
+              <strong>${icons[a.asset_type] || '??'} ${a.asset_name}</strong>
+              <span class="badge badge-gray">${a.asset_type.replace('_', ' ')}</span>
+            </div>
+            <div style="color:var(--muted);font-size:0.85rem;margin-bottom:0.25rem">
+              Institution: <strong style="color:var(--text)">${a.institution_name || 'N/A'}</strong>
+            </div>
+            <div style="color:var(--muted);font-size:0.85rem;margin-bottom:0.5rem">
+              Account Ref: <strong style="color:var(--text);font-family:monospace">${a.reference || 'Hidden'}</strong>
+              <span style="font-size:0.75rem;color:var(--muted)"> (masked for security)</span>
+            </div>
+            <div class="asset-instruction">
+              ?? <strong>Next Step:</strong> ${a.instructions}
+            </div>
+          </div>`).join('')
+      : '<p style="color:var(--muted)">No assets found for this account.</p>';
+
+    // -- Module 1: Claim Kit download button --
+    const claimKitBanner = document.createElement('div');
+    claimKitBanner.style.cssText = 'background:linear-gradient(135deg,rgba(99,102,241,0.12),rgba(79,70,229,0.08));border:1.5px solid rgba(99,102,241,0.4);border-radius:12px;padding:1.25rem;margin-top:1.5rem;text-align:center';
+    claimKitBanner.innerHTML = `
+      <div style="font-size:1.5rem;margin-bottom:0.5rem">??</div>
+      <div style="font-weight:700;color:var(--primary);margin-bottom:0.4rem">Download Your Complete Claim Readiness Kit</div>
+      <div style="font-size:0.82rem;color:var(--muted);margin-bottom:1rem">
+        One PDF with pre-filled claim letters, document checklists, and next steps for every asset.
+        Walk into any bank or institution fully prepared.
+      </div>
+      <a href="/api/legacy/heir-assets/${reqId}/claim-kit"
+         download
+         style="display:inline-flex;align-items:center;gap:8px;padding:12px 28px;background:linear-gradient(135deg,#667eea,#764ba2);color:white;border-radius:10px;font-weight:700;font-size:0.95rem;text-decoration:none;box-shadow:0 6px 20px rgba(102,126,234,0.4)">
+        ?? Download Claim Kit PDF
+      </a>
+      <div style="font-size:0.75rem;color:var(--muted);margin-top:0.75rem">
+        Includes: Cover page � Asset summary � Pre-filled letters � Document checklists � Legal contacts
+      </div>`;
+    document.getElementById('data-container').appendChild(claimKitBanner);
+
+    showToast('?? Data unlocked successfully.');
+    btn.textContent = '? Data Unlocked'; btn.disabled = true;
+  } catch (e) {
+    showToast('Network error. Please try again.', 'error');
+    btn.textContent = '?? Unlock Data'; btn.disabled = false;
+  }
+};
+// -- Feature 1: Claim Progress Tracker ----------------------------------------
+const loadClaimTracker = async () => {
+  const reqId = document.getElementById('tracker-req-id').value.trim();
+  if (!reqId) return showToast('Enter your Request ID.', 'error');
+  const el = document.getElementById('tracker-list');
+  el.innerHTML = '<div style="text-align:center;padding:1rem;color:var(--muted)">Loading...</div>';
+  try {
+    await fetch(`/api/legacy/heir-assets/${reqId}/claim-progress/init`, { method:'POST' });
+    const res  = await fetch(`/api/legacy/heir-assets/${reqId}/claim-progress`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    if (!data.assets.length) { el.innerHTML = '<p style="color:var(--muted);text-align:center;padding:1rem">No assets found.</p>'; return; }
+    el.innerHTML = data.assets.map(a => {
+      const barColor = a.is_settled ? '#10b981' : a.is_overdue ? '#ef4444' : '#6366f1';
+      const milestoneRows = a.milestones.map(m => `
+        <div class="milestone-row">
+          <div class="milestone-check ${m.completed ? 'done' : ''}"
+               onclick="toggleMilestone('${reqId}',${m.id||'null'},'${a.asset_id}','${m.milestone.replace(/'/g,"\\'")}',${m.completed?1:0})"
+               title="Click to toggle">${m.completed ? '?' : ''}</div>
+          <span class="milestone-text ${m.completed ? 'done' : ''}">${m.milestone}</span>
+          ${m.reference_number ? `<span style="font-size:0.72rem;color:var(--primary);margin-left:4px">Ref: ${m.reference_number}</span>` : ''}
+          ${m.completed && m.completed_at ? `<span style="font-size:0.7rem;color:var(--muted);margin-left:auto">${new Date(m.completed_at).toLocaleDateString('en-IN')}</span>` : ''}
+        </div>`).join('');
+      return `
+        <div class="tracker-asset ${a.is_settled?'settled':''} ${a.is_overdue?'overdue':''}">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+            <div>
+              <div style="font-weight:700;font-size:0.92rem">${a.asset_name}</div>
+              <div style="font-size:0.75rem;color:var(--muted)">${a.institution_name||''} � ?${parseFloat(a.estimated_value||0).toLocaleString('en-IN')}</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:0.82rem;font-weight:700;color:${barColor}">${a.is_settled?'? Settled':a.is_overdue?'?? Overdue':`${a.progress_pct}% done`}</div>
+              <div style="font-size:0.72rem;color:var(--muted)">${a.days_elapsed} days elapsed</div>
+            </div>
+          </div>
+          <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${a.progress_pct}%;background:${barColor}"></div></div>
+          <div style="font-size:0.72rem;color:var(--muted);margin-bottom:8px">${a.completed_steps}/${a.total_steps} milestones completed</div>
+          ${milestoneRows}
+        </div>`;
+    }).join('');
+  } catch(e) { el.innerHTML = `<div class="error-box">${e.message}</div>`; }
+};
+
+const toggleMilestone = async (reqId, milestoneId, assetId, milestoneName, currentCompleted) => {
+  const newCompleted = currentCompleted ? 0 : 1;
+  try {
+    if (milestoneId && milestoneId !== 'null') {
+      await fetch(`/api/legacy/heir-assets/${reqId}/claim-progress/${milestoneId}`, {
+        method:'PUT', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ completed: newCompleted })
+      });
+    } else {
+      await fetch(`/api/legacy/heir-assets/${reqId}/claim-progress`, {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ asset_id: assetId, milestone: milestoneName, completed: newCompleted })
+      });
+    }
+    loadClaimTracker();
+  } catch(e) { showToast(e.message, 'error'); }
+};
+
+// -- Feature 2: Video Will (heir view) ----------------------------------------
+const loadVideoWill = async () => {
+  const reqId = document.getElementById('vw-req-id').value.trim();
+  if (!reqId) return showToast('Enter your Request ID.', 'error');
+  const el = document.getElementById('vw-heir-container');
+  el.innerHTML = '<div style="text-align:center;padding:1rem;color:var(--muted)">Loading...</div>';
+  try {
+    const res  = await fetch(`/api/legacy/heir-assets/${reqId}/video-will`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    if (!data.has_video_will) {
+      el.innerHTML = `<div class="vw-locked"><div style="font-size:2.5rem;margin-bottom:0.75rem">??</div><div style="font-weight:600;color:var(--muted);margin-bottom:0.4rem">No personal message recorded</div><div style="font-size:0.82rem;color:var(--muted)">The account owner did not record a video or audio message.</div></div>`;
+      return;
+    }
+    const dur = data.duration_seconds ? `${Math.floor(data.duration_seconds/60)}:${String(data.duration_seconds%60).padStart(2,'0')}` : '';
+    const savedDate = data.saved_at ? new Date(data.saved_at).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}) : '';
+    el.innerHTML = `
+      <div style="background:linear-gradient(135deg,rgba(139,92,246,0.1),rgba(99,102,241,0.06));border:1px solid rgba(139,92,246,0.25);border-radius:12px;padding:1.25rem">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:1rem">
+          <span style="font-size:1.8rem">??</span>
+          <div>
+            <div style="font-weight:700;color:var(--text)">${data.title||'Personal Message'}</div>
+            <div style="font-size:0.78rem;color:var(--muted)">${savedDate}${dur?' � '+dur:''}</div>
+          </div>
+        </div>
+        <div class="vw-player">
+          <video controls style="width:100%;max-height:320px;display:block;border-radius:10px" src="${data.video_data}" type="${data.media_type||'video/webm'}">
+            Your browser does not support video playback.
+          </video>
+        </div>
+        <div style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.25);border-radius:8px;padding:0.75rem;font-size:0.8rem;color:#92400e;margin-top:0.75rem">
+          ?? This message was encrypted and stored by the account owner. Decrypted only after verified identity confirmation.
+        </div>
+      </div>`;
+  } catch(e) { el.innerHTML = `<div class="error-box">${e.message}</div>`; }
+};
+
+const ASSET_ICONS = { bank_account:'??', mutual_fund:'??', insurance:'???', property:'??', vehicle:'??', locker:'??', demat:'??', other:'??' };
+
+const loadLegalDocs = async () => {
+  const reqId = document.getElementById('legal-req-id').value.trim();
+  if (!reqId) return showToast('Enter your Request ID.', 'error');
+  const el = document.getElementById('legal-docs-list');
+  el.innerHTML = '<div class="spinner" style="margin:1rem auto;display:block;width:24px;height:24px;border:3px solid rgba(99,102,241,0.2);border-top-color:#6366f1;border-radius:50%;animation:spin 0.8s linear infinite"></div>';
+  try {
+    const res  = await fetch(`/api/legacy/heir-assets/${reqId}/legal-docs`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+
+    if (!data.assets.length) {
+      el.innerHTML = '<p style="color:var(--muted);text-align:center;padding:1rem">No assets found for this request.</p>';
+      return;
+    }
+
+    el.innerHTML = `
+      <div style="background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.25);border-radius:8px;padding:0.75rem;margin-bottom:1rem;font-size:0.82rem;color:#92400e">
+        ?? <strong>Important:</strong> These are template documents. Review each one carefully, fill in the blanks marked with [brackets], and get them notarized where required before submission.
+      </div>
+      ${data.assets.map(a => `
+        <div class="doc-asset-section">
+          <div class="doc-asset-title">
+            ${ASSET_ICONS[a.asset_type]||'??'} ${a.asset_name}
+            <span style="font-size:0.72rem;color:var(--muted);font-weight:400">${a.institution_name||''}</span>
+            ${!a.has_nominee ? '<span style="font-size:0.7rem;background:rgba(239,68,68,0.15);color:#f87171;padding:2px 8px;border-radius:50px;margin-left:4px">No Nominee � Extra docs needed</span>' : ''}
+          </div>
+          ${a.documents.map(doc => `
+            <div class="doc-item">
+              <div class="doc-item-info">
+                <div class="doc-title">?? ${doc.title}</div>
+                <div class="doc-desc">${doc.description}</div>
+                <div class="doc-stamp">?? ${doc.stamp_paper}</div>
+              </div>
+              <a class="btn-download" href="${doc.download_url}" download>
+                ?? Download PDF
+              </a>
+            </div>`).join('')}
+        </div>`).join('')}
+      <div style="text-align:center;margin-top:1rem;font-size:0.78rem;color:var(--muted)">
+        Total: ${data.total_documents} document(s) across ${data.assets.length} asset(s)
+      </div>`;
+  } catch(e) {
+    el.innerHTML = `<div class="error-box">${e.message}</div>`;
+  }
+};
+
+// -- Module 4: Institutional Notifications ------------------------------------
+const TYPE_LABELS = {
+  notice_of_death: { label:'Notice of Death', cls:'type-nod', icon:'??' },
+  stop_debit:      { label:'Stop Debit Request', cls:'type-sd', icon:'??' },
+  consolidated:    { label:'Consolidated Notice', cls:'type-con', icon:'??' },
+};
+
+const generateNotifications = async () => {
+  const reqId = document.getElementById('notif-req-id').value.trim();
+  if (!reqId) return showToast('Enter your Request ID.', 'error');
+  const resultEl = document.getElementById('notif-result');
+  resultEl.innerHTML = '<div class="spinner" style="margin:1rem auto"></div>';
+  try {
+    const res  = await fetch(`/api/legacy/heir-assets/${reqId}/notifications/generate`, { method:'POST' });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    resultEl.innerHTML = `<div class="success-box" style="margin-bottom:1rem">? ${data.total} letters generated. Review and mark each as sent after emailing/posting.</div>`;
+    loadNotifications(reqId);
+  } catch(e) {
+    resultEl.innerHTML = `<div class="error-box">${e.message}</div>`;
+  }
+};
+
+const loadNotifications = async (reqId) => {
+  const el = document.getElementById('notif-list');
+  try {
+    const res  = await fetch(`/api/legacy/heir-assets/${reqId}/notifications`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    if (!data.notifications.length) { el.innerHTML = '<p style="color:var(--muted);text-align:center;padding:1rem">No letters generated yet.</p>'; return; }
+
+    el.innerHTML = data.notifications.map(n => {
+      const t = TYPE_LABELS[n.notification_type] || { label: n.notification_type, cls:'', icon:'??' };
+      const statusColor = n.status==='sent' ? 'var(--success)' : n.is_overdue ? 'var(--danger)' : 'var(--muted)';
+      const statusText  = n.is_overdue ? '?? Overdue � Escalate' : n.status==='sent' ? '? Sent' : '?? Draft';
+      const deadline    = n.days_until_deadline !== null
+        ? (n.days_until_deadline > 0 ? `${n.days_until_deadline} days left` : 'Deadline passed')
+        : '';
+      return `
+        <div class="notif-card ${n.status==='sent'?'sent':''} ${n.is_overdue?'overdue':''}">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+            <div>
+              <span class="notif-type ${t.cls}">${t.icon} ${t.label}</span>
+              <div style="font-weight:600;font-size:0.88rem;margin-top:5px">${n.institution_name||'N/A'}</div>
+              ${n.institution_email ? `<div style="font-size:0.75rem;color:var(--muted)">${n.institution_email}</div>` : ''}
+              ${n.institution_phone ? `<div style="font-size:0.75rem;color:var(--muted)">?? ${n.institution_phone}</div>` : ''}
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:0.78rem;font-weight:600;color:${statusColor}">${statusText}</div>
+              ${deadline ? `<div style="font-size:0.72rem;color:var(--muted)">${deadline}</div>` : ''}
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-outline btn-sm" onclick="previewLetter(${n.id},'${reqId}','${t.label} � ${n.institution_name||''}')">??? Preview Letter</button>
+            ${n.status !== 'sent' ? `<button class="btn btn-primary btn-sm" onclick="markSent(${n.id},'${reqId}')">? Mark as Sent</button>` : ''}
+            ${n.is_overdue ? `<button class="btn btn-sm" style="background:rgba(239,68,68,0.15);color:#f87171;border:1px solid rgba(239,68,68,0.3);border-radius:8px;padding:5px 12px;cursor:pointer" onclick="showEscalation()">?? Escalate</button>` : ''}
+          </div>
+        </div>`;
+    }).join('');
+  } catch(e) { el.innerHTML = `<div class="error-box">${e.message}</div>`; }
+};
+
+const previewLetter = async (notifId, reqId, title) => {
+  try {
+    const res  = await fetch(`/api/legacy/heir-assets/${reqId}/notifications/${notifId}/letter`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    document.getElementById('letter-modal-title').textContent = title;
+    document.getElementById('letter-content').textContent = data.letter;
+    document.getElementById('letter-modal').classList.remove('hidden');
+  } catch(e) { showToast(e.message, 'error'); }
+};
+
+const copyLetter = () => {
+  const text = document.getElementById('letter-content').textContent;
+  navigator.clipboard.writeText(text).then(() => showToast('Letter copied to clipboard!'));
+};
+
+const markSent = async (notifId, reqId) => {
+  try {
+    await fetch(`/api/legacy/heir-assets/${reqId}/notifications/${notifId}/mark-sent`, { method:'POST' });
+    showToast('Marked as sent!');
+    loadNotifications(reqId);
+  } catch(e) { showToast(e.message, 'error'); }
+};
+
+const showEscalation = () => {
+  showToast('Escalation letter: Contact Banking Ombudsman at https://cms.rbi.org.in or call 14448', 'error');
+};
+
+// Close letter modal on backdrop click
+document.getElementById('letter-modal').addEventListener('click', function(e) {
+  if (e.target === this) this.classList.add('hidden');
+});
+</script>
+</body>
+</html>

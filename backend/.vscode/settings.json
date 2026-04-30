@@ -1,0 +1,5 @@
+{
+    "html.autoClosingTags": false,
+    "liveServer.settings.port": 5501,
+    "kiroAgent.configureMCP": "Disabled"
+}

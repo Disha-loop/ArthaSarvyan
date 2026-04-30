@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fraud Detection — Artha Sarvyan</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/glass.css" />
+  <link rel="stylesheet" href="/css/enhancements.css" />
+  <script src="../js/sidebar-toggle.js"></script>
+  <script src="../js/theme-toggle.js"></script>
+  <script src="../js/settings-toggle.js"></script>
+  <script src="/js/utils.js"></script>
+  <script src="/js/premium-ui.js"></script>
+  <style>
+    /* ═══════════════════════════════════════════════════════════════
+       Artha Sarvyan PREMIUM UI SYSTEM - FRAUD DETECTION ADVANCED EFFECTS
+       ═══════════════════════════════════════════════════════════════ */
+
+    .check-tabs { 
+      display:flex; gap:0.5rem; margin-bottom:1.5rem; flex-wrap:wrap;
+      background: var(--card);border: 1px solid var(--border);
+      border-radius: 14px;padding: 5px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+    .check-tab { 
+      padding:0.5rem 1.2rem; border-radius:8px; border:1px solid transparent; 
+      background:transparent; color:var(--muted); cursor:pointer; 
+      font-size:0.85rem; font-weight:500; 
+      transition:all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+      font-family:inherit;position: relative;overflow: hidden;
+    }
+    .check-tab::before {
+      content: '';position: absolute;top: 0;left: -100%;width: 100%;height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s ease;
+    }
+    .check-tab:hover::before { left: 100%; }
+    .check-tab.active { 
+      background:var(--primary); color:white; border-color:var(--primary);
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.4);
+      transform: translateY(-2px);
+    }
+    .check-panel { display:none; } 
+    .check-panel.active { display:block; }
+    
+    /* Enhanced Security Cards */
+    .security-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+    }
+    .security-card::before {
+      content: '';position: absolute;top: 0;left: 0;right: 0;bottom: 0;
+      background: linear-gradient(135deg, var(--gradient-warning));
+      opacity: 0;transition: opacity 0.3s ease;border-radius: inherit;
+    }
+    .security-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 32px rgba(245, 158, 11, 0.2);
+    }
+    .security-card:hover::before { opacity: 0.05; }
+
+    /* Enhanced Alert Cards */
+    .alert-card {
+      border-left: 4px solid var(--danger);
+      background: rgba(220, 53, 69, 0.05);
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .alert-card::before {
+      content: '';position: absolute;top: 0;left: 0;right: 0;bottom: 0;
+      background: linear-gradient(135deg, rgba(220, 53, 69, 0.1), rgba(220, 53, 69, 0));
+      opacity: 0;transition: opacity 0.3s ease;border-radius: inherit;
+    }
+    .alert-card:hover {
+      transform: translateX(4px);
+      box-shadow: 0 8px 24px rgba(220, 53, 69, 0.15);
+    }
+    .alert-card:hover::before { opacity: 1; }
+
+    /* Enhanced form styling for better visibility */
+    .form-control {
+      background: var(--input-bg) !important;
+      border: 1px solid var(--border) !important;
+      color: var(--text) !important;
+      border-radius: var(--radius) !important;
+      padding: 0.75rem 1rem !important;
+      font-size: 0.9rem !important;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+      backdrop-filter: blur(10px);
+    }
+    .form-control:focus {
+      border-color: var(--primary) !important;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.15) !important;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1) !important;
+      outline: none !important;
+    }
+    .form-control::placeholder {
+      color: var(--muted) !important;
+      opacity: 0.7 !important;
+    }
+    
+    .form-group label {
+      color: var(--text) !important;
+      font-weight: 600 !important;
+      font-size: 0.85rem !important;
+      margin-bottom: 0.5rem !important;
+      display: block !important;
+    }
+    
+    /* Enhanced card titles and text */
+    .card-title {
+      color: var(--text) !important;
+    }
+    
+    /* Fix character encoding issues */
+    .check-tab:nth-child(1)::before { content: "🔗 "; }
+    .check-tab:nth-child(2)::before { content: "💬 "; }
+    .check-tab:nth-child(3)::before { content: "💳 "; }
+    .check-tab:nth-child(4)::before { content: "📞 "; }
+  </style>
+</head>
+<body data-page="fraud">
+<div id="toast-container"></div>
+<div id="navbar-placeholder"></div>
+
+<!-- Floating Particle Background System -->
+<div class="floating-particles">
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+</div>
+
+<div class="page-layout"><div id="sidebar-placeholder"></div><div class="main-content"><div class="page-container">
+  <div class="page-title" style="margin-bottom:0.25rem">Fraud Detection System</div>
+  <p style="color:var(--muted);margin-bottom:1.5rem;font-size:0.9rem">5-layer analysis: Rules + AI (LLaMA 3.1) + Google Safe Browsing + Community + Scheme Detection</p>
+
+  <!-- Input Tabs -->
+  <div class="card" style="margin-bottom:1.5rem">
+    <div class="check-tabs">
+      <button class="check-tab active" onclick="switchTab('url')">URL Check</button>
+      <button class="check-tab" onclick="switchTab('message')">SMS / Message</button>
+      <button class="check-tab" onclick="switchTab('upi')">UPI ID Check</button>
+      <button class="check-tab" onclick="switchTab('transcript')">Call Transcript</button>
+    </div>
+
+    <div id="tab-url" class="check-panel active">
+      <div class="form-group"><label>Paste suspicious URL</label><input type="text" id="fraud-url" class="form-control" placeholder="https://sbi-kyc-update.xyz/login" /></div>
+      <button class="btn btn-primary" onclick="runAnalysis('url')">Analyze URL</button>
+    </div>
+    <div id="tab-message" class="check-panel">
+      <div class="form-group"><label>Paste suspicious SMS or message</label><textarea id="fraud-msg" class="form-control" rows="4" placeholder="Dear customer, your KYC is expired. Click here to update immediately..."></textarea></div>
+      <button class="btn btn-primary" onclick="runAnalysis('message')">Analyze Message</button>
+    </div>
+    <div id="tab-upi" class="check-panel">
+      <div class="form-group"><label>Enter UPI ID to verify</label><input type="text" id="fraud-upi" class="form-control" placeholder="pmrelief-fund@ybl" /></div>
+      <p style="font-size:0.82rem;color:var(--muted);margin-bottom:1rem">Checks for impersonation of RBI, government schemes, fake helplines, lottery UPI IDs.</p>
+      <button class="btn btn-primary" onclick="runAnalysis('upi')">Check UPI ID</button>
+    </div>
+    <div id="tab-transcript" class="check-panel">
+      <div class="form-group"><label>Paste call transcript or voice message text</label><textarea id="fraud-transcript" class="form-control" rows="5" placeholder="I am calling from RBI. Your account has been flagged. You need to transfer funds to a safe account immediately..."></textarea></div>
+      <p style="font-size:0.82rem;color:var(--muted);margin-bottom:1rem">Detects social engineering scripts � fake RBI calls, arrest threats, remote access requests, "safe account" transfers.</p>
+      <button class="btn btn-primary" onclick="runAnalysis('transcript')">Analyze Transcript</button>
+    </div>
+  </div>
+
+  <div id="fraud-result" style="margin-bottom:1.5rem"></div>
+
+  <!-- Transaction Risk Scores (Real-time fraud scoring) -->
+  <div class="card" style="margin-bottom:1.5rem">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+      <div>
+        <div class="card-title" style="margin:0">🚨 High Risk Transactions</div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-top:0.2rem">Real-time fraud scores from your transaction history</div>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="loadFraudScores()">↻ Refresh</button>
+    </div>
+    <div id="fraud-scores-section"><div class="spinner"></div></div>
+  </div>
+
+  <!-- Fraud Alerts -->
+  <div class="card" style="margin-bottom:1.5rem" id="fraud-alerts-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+      <div class="card-title" style="margin:0">🚨 Fraud Alerts</div>
+      <span id="unread-alerts-badge"></span>
+    </div>
+    <div id="fraud-alerts-section"><div class="spinner"></div></div>
+  </div>
+
+  <!-- Trends + Emergency -->
+  <div class="grid-2" style="margin-bottom:1.5rem">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+        <div class="card-title" style="margin:0">📈 Scam Trends (Last 30 Days)</div>
+        <button class="btn btn-outline btn-sm" onclick="loadTrends()">Refresh</button>
+      </div>
+      <div id="trends-data"><div class="spinner"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:1rem">🆘 If You've Been Scammed</div>
+      <div class="alert alert-danger" style="margin-bottom:0.75rem">📞 National Cyber Crime Helpline: <strong>1930</strong></div>
+      <div class="alert alert-info" style="margin-bottom:0.75rem">🌐 <a href="https://cybercrime.gov.in" target="_blank" style="color:var(--primary)">cybercrime.gov.in</a> — File online complaint</div>
+      <div class="alert alert-warning">🏦 Call your bank immediately to freeze transactions if money was transferred</div>
+    </div>
+  </div>
+
+  <!-- History -->
+  <div class="card">
+    <div class="card-title" style="margin-bottom:1rem">Recent Checks</div>
+    <div id="fraud-history"><div class="spinner"></div></div>
+  </div>
+</div>
+
+<script>
+const switchTab = (tab) => {
+  document.querySelectorAll('.check-tab').forEach((b, i) => b.classList.toggle('active', ['url','message','upi','transcript'][i] === tab));
+  document.querySelectorAll('.check-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+};
+
+const renderResult = (data) => {
+  const colors = { low:'var(--success)', medium:'var(--warning)', high:'#f97316', critical:'var(--danger)' };
+  const bgColors = { low:'rgba(16,185,129,0.1)', medium:'rgba(245,158,11,0.1)', high:'rgba(249,115,22,0.1)', critical:'rgba(239,68,68,0.1)' };
+  const color = colors[data.risk_level];
+  const schemeHtml = data.scheme_detected ? `
+    <div style="background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.4);border-radius:8px;padding:1rem;margin-bottom:1rem">
+      <div style="font-weight:700;color:#fca5a5;margin-bottom:0.4rem">?? Scam Scheme: ${data.scheme_detected.scheme_name}</div>
+      <div style="font-size:0.85rem;color:#fca5a5">${data.scheme_detected.warning}</div>
+    </div>` : '';
+  const aiHtml = data.ai_analysis ? `
+    <div style="background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.3);border-radius:8px;padding:1rem;margin-bottom:1rem">
+      <div style="font-weight:700;color:#a5b4fc;margin-bottom:0.4rem">?? AI Analysis (LLaMA 3.1)</div>
+      <div style="font-size:0.85rem;color:var(--muted)">${data.ai_analysis.reason}</div>
+      ${data.ai_analysis.scam_type !== 'not_scam' ? `<div style="margin-top:0.4rem"><span class="badge badge-red">${data.ai_analysis.scam_type.replace(/_/g,' ')}</span> <span style="font-size:0.8rem;color:var(--muted)">${data.ai_analysis.confidence}% confidence</span></div>` : ''}
+    </div>` : '';
+  document.getElementById('fraud-result').innerHTML = `
+    <div style="border:2px solid ${color};background:${bgColors[data.risk_level]};border-radius:12px;padding:1.5rem">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+        <div><div style="font-size:0.8rem;color:var(--muted);text-transform:uppercase">Risk Level</div><div style="font-size:2rem;font-weight:800;color:${color}">${data.risk_level.toUpperCase()}</div></div>
+        <div style="text-align:right"><div style="font-size:0.8rem;color:var(--muted)">Risk Score</div><div style="font-size:2.5rem;font-weight:800;color:${color}">${data.risk_score}/100</div></div>
+      </div>
+      ${aiHtml}${schemeHtml}
+      <div style="margin-bottom:1rem">
+        <div style="font-size:0.85rem;font-weight:600;margin-bottom:0.5rem">Flags Detected:</div>
+        ${data.flags.length ? data.flags.map(f => `<div style="font-size:0.85rem;color:var(--muted);padding:0.2rem 0">?? ${f}</div>`).join('') : '<div style="color:var(--success);font-size:0.85rem">? No flags detected.</div>'}
+      </div>
+      <div style="background:rgba(0,0,0,0.2);border-radius:8px;padding:1rem;font-size:0.9rem">${data.recommendation}</div>
+    </div>`;
+};
+
+const runAnalysis = async (type) => {
+  const inputs = { url: document.getElementById('fraud-url')?.value.trim(), message: document.getElementById('fraud-msg')?.value.trim(), upi_id: document.getElementById('fraud-upi')?.value.trim(), transcript: document.getElementById('fraud-transcript')?.value.trim() };
+  const payload = {};
+  if (type === 'url' && inputs.url)             payload.url = inputs.url;
+  else if (type === 'message' && inputs.message) payload.message = inputs.message;
+  else if (type === 'upi' && inputs.upi_id)      payload.upi_id = inputs.upi_id;
+  else if (type === 'transcript' && inputs.transcript) payload.transcript = inputs.transcript;
+  else return showToast('Please enter something to analyze.', 'error');
+
+  document.getElementById('fraud-result').innerHTML = '<div class="card" style="text-align:center;padding:2rem"><div class="spinner"></div><div style="margin-top:0.75rem;color:var(--muted)">Analyzing with AI + 5 detection layers...</div></div>';
+  try {
+    const data = await api('POST', '/fraud/analyze', payload);
+    renderResult(data);
+    loadHistory();
+  } catch (e) { showToast(e.message, 'error'); document.getElementById('fraud-result').innerHTML = ''; }
+};
+
+const loadTrends = async () => {
+  try {
+    const data = await api('GET', '/fraud/trends');
+    const typeLabels = { phishing_link:'Phishing Links', fake_upi:'Fake UPI', investment_scam:'Investment Scam', social_engineering:'Call Fraud', other:'Other' };
+    document.getElementById('trends-data').innerHTML = `
+      <div style="display:flex;gap:2rem;margin-bottom:1rem">
+        <div><div style="font-size:1.5rem;font-weight:800;color:var(--danger)">${data.total_this_month}</div><div style="font-size:0.78rem;color:var(--muted)">Total checks</div></div>
+        <div><div style="font-size:1.5rem;font-weight:800;color:var(--danger)">${data.critical_this_month}</div><div style="font-size:0.78rem;color:var(--muted)">Critical threats</div></div>
+      </div>
+      <div style="font-size:0.82rem;font-weight:600;color:var(--muted);margin-bottom:0.5rem">BY SCAM TYPE</div>
+      ${data.by_type.map(t => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:0.4rem 0;border-bottom:1px solid var(--border)">
+          <span style="font-size:0.85rem">${typeLabels[t.fraud_type] || t.fraud_type}</span>
+          <span class="badge badge-red">${t.count}</span>
+        </div>`).join('') || '<p style="color:var(--muted);font-size:0.85rem">No data yet.</p>'}`;
+  } catch (e) { document.getElementById('trends-data').innerHTML = '<p style="color:var(--muted);font-size:0.85rem">Could not load trends.</p>'; }
+};
+
+const loadHistory = async () => {
+  const container = document.getElementById('fraud-history');
+  try {
+    const rows = await api('GET', '/fraud/history');
+    if (!rows?.length) { container.innerHTML = '<p style="color:var(--muted);text-align:center;padding:1rem">No checks yet. Analyze a URL, message, UPI ID, or call transcript above.</p>'; return; }
+    const levelColors = { low:'badge-green', medium:'badge-yellow', high:'badge-red', critical:'badge-red' };
+    const typeIcons = { phishing_link:'??', fake_upi:'??', investment_scam:'??', social_engineering:'??', other:'??' };
+    container.innerHTML = `<div class="table-wrap"><table>
+      <thead><tr><th>Date</th><th>Type</th><th>Content</th><th>Score</th><th>Risk</th><th>Action</th></tr></thead>
+      <tbody>${rows.map(r => `<tr>
+        <td style="color:var(--muted);white-space:nowrap;font-size:0.82rem">${formatDate(r.created_at)}</td>
+        <td>${typeIcons[r.fraud_type] || '??'} <span style="font-size:0.8rem;color:var(--muted)">${r.fraud_type?.replace(/_/g,' ') || 'other'}</span></td>
+        <td style="max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:0.82rem">${r.reported_url || r.reported_message?.slice(0,50) || '�'}</td>
+        <td style="font-weight:700;color:${r.risk_score>=60?'var(--danger)':r.risk_score>=40?'var(--warning)':'var(--success)'}">${r.risk_score}/100</td>
+        <td><span class="badge ${levelColors[r.risk_level]}">${r.risk_level?.toUpperCase()}</span></td>
+        <td>${!r.is_confirmed_fraud ? `<button class="btn btn-danger btn-sm" onclick="confirmFraud(${r.id})">Confirm Scam</button>` : '<span style="color:var(--danger);font-size:0.8rem">? Confirmed</span>'}</td>
+      </tr>`).join('')}</tbody>
+    </table></div>`;
+  } catch (e) { container.innerHTML = `<div class="alert alert-danger">Error: ${e.message}</div>`; }
+};
+
+const confirmFraud = async (id) => {
+  try {
+    const data = await api('POST', '/fraud/confirm', { report_id: id });
+    showToast(data.message);
+    loadHistory();
+    loadTrends();
+  } catch (e) { showToast(e.message, 'error'); }
+};
+
+const loadFraudScores = async () => {
+  const el = document.getElementById('fraud-scores-section');
+  try {
+    const rows = await api('GET', '/fraud/scores');
+    if (!rows.length) {
+      el.innerHTML = '<p style="color:var(--muted);text-align:center;padding:1rem">No high-risk transactions detected. Your transactions look safe!</p>';
+      return;
+    }
+    const riskColor = { high: 'var(--danger)', medium: 'var(--warning)' };
+    el.innerHTML = `<div class="table-wrap"><table>
+      <thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th><th>Score</th><th>Risk</th><th>Flags</th></tr></thead>
+      <tbody>${rows.map(r => {
+        const flags = (() => { try { return JSON.parse(r.flags || '[]'); } catch(e) { return []; } })();
+        const isImpossible = r.impossible_travel;
+        return `<tr style="${isImpossible ? 'background:rgba(239,68,68,0.08)' : ''}">
+          <td style="color:var(--muted);white-space:nowrap;font-size:0.82rem">${formatDate(r.transaction_date)}</td>
+          <td style="font-size:0.85rem">${r.decoded_description || r.raw_description || '�'}${isImpossible ? ' <span class="badge badge-red" style="font-size:0.65rem">?? IMPOSSIBLE TRAVEL</span>' : ''}</td>
+          <td><span class="badge badge-blue" style="font-size:0.72rem">${r.category}</span></td>
+          <td style="font-weight:600;color:var(--danger)">?${parseFloat(r.amount).toLocaleString('en-IN')}</td>
+          <td style="font-weight:800;color:${riskColor[r.risk_level] || 'var(--success)'};font-size:1rem">${r.score}</td>
+          <td><span class="badge badge-${r.risk_level === 'high' ? 'red' : 'yellow'}">${r.risk_level.toUpperCase()}</span></td>
+          <td style="font-size:0.75rem;color:var(--muted);max-width:200px">${flags.slice(0,2).join(' � ')}</td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table></div>`;
+  } catch(e) {
+    el.innerHTML = `<p style="color:var(--muted)">Could not load fraud scores.</p>`;
+  }
+};
+
+// -- Load fraud alerts --
+const loadFraudAlerts = async () => {
+  const el = document.getElementById('fraud-alerts-section');
+  try {
+    const rows = await api('GET', '/fraud/alerts');
+    const unread = rows.filter(r => !r.is_read).length;
+    const badge = document.getElementById('unread-alerts-badge');
+    if (badge && unread > 0) badge.innerHTML = `<span class="badge badge-red">${unread} unread</span>`;
+
+    if (!rows.length) {
+      el.innerHTML = '<p style="color:var(--success);text-align:center;padding:1rem">? No fraud alerts. All clear!</p>';
+      return;
+    }
+
+    el.innerHTML = rows.map(r => `
+      <div style="padding:1rem;border-radius:10px;margin-bottom:0.75rem;background:${r.is_resolved ? 'rgba(16,185,129,0.05)' : r.alert_type === 'impossible_travel' ? 'rgba(239,68,68,0.08)' : 'rgba(245,158,11,0.08)'};border:1px solid ${r.is_resolved ? 'rgba(16,185,129,0.2)' : r.alert_type === 'impossible_travel' ? 'rgba(239,68,68,0.3)' : 'rgba(245,158,11,0.3)'}">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.5rem">
+          <div>
+            <span style="font-weight:700;font-size:0.9rem">${r.alert_type === 'impossible_travel' ? '?? Impossible Travel Detected' : '?? Suspicious Transaction'}</span>
+            ${!r.is_read ? '<span class="badge badge-red" style="font-size:0.65rem;margin-left:0.5rem">NEW</span>' : ''}
+          </div>
+          <div style="font-size:0.75rem;color:var(--muted)">${formatDate(r.created_at)}</div>
+        </div>
+        <div style="font-size:0.82rem;color:var(--muted);margin-bottom:0.5rem">${r.message}</div>
+        ${r.amount ? `<div style="font-size:0.82rem;margin-bottom:0.5rem">Amount: <strong>?${parseFloat(r.amount).toLocaleString('en-IN')}</strong> � Category: <strong>${r.category}</strong></div>` : ''}
+        <div style="font-size:0.78rem;color:var(--muted);margin-bottom:0.75rem">Fraud Score: <strong style="color:var(--danger)">${r.score}/100</strong></div>
+        ${!r.is_resolved ? `<div style="display:flex;gap:0.5rem">
+          <button class="btn btn-outline btn-sm" onclick="resolveAlert(${r.id})">? This was me</button>
+          <button class="btn btn-danger btn-sm" onclick="reportAlert(${r.id})">?? Report Fraud</button>
+        </div>` : '<span style="color:var(--success);font-size:0.82rem">? Resolved</span>'}
+      </div>`).join('');
+  } catch(e) {
+    el.innerHTML = `<p style="color:var(--muted)">Could not load alerts.</p>`;
+  }
+};
+
+const resolveAlert = async (id) => {
+  try {
+    await api('PUT', `/fraud/alerts/${id}/resolve`);
+    showToast('Alert marked as resolved.');
+    loadFraudAlerts();
+  } catch(e) { showToast(e.message, 'error'); }
+};
+
+const reportAlert = async (id) => {
+  try {
+    await api('PUT', `/fraud/alerts/${id}/read`);
+    showToast('Alert noted. Please contact your bank and report at cybercrime.gov.in or call 1930.', 'error');
+    window.open('https://cybercrime.gov.in', '_blank');
+  } catch(e) {}
+};
+
+// Init � called after all functions are defined
+loadFraudScores();
+loadFraudAlerts();
+loadHistory();
+loadTrends();
+</script>
+</div><!-- /.page-container -->
+</div><!-- /.main-content -->
+</div><!-- /.page-layout -->
+
+<script>
+if (!requireAuth()) throw new Error();
+document.getElementById('navbar-placeholder').innerHTML = buildNavbar('Fraud');
+document.getElementById('sidebar-placeholder').innerHTML = buildSidebar('Fraud');
+loadNotifCount();
+</script>
+
+<script src="/js/ai-suggestions.js"></script>
+</body>
+</html>
+
+

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About Us � Artha Sarvyan</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/glass.css" />
+  <link rel="stylesheet" href="/css/enhancements.css" />
+  <style>
+    .faq-item { border-bottom: 1px solid var(--border); }
+    .faq-question {
+      width: 100%; background: none; border: none; color: var(--text);
+      font-size: 0.95rem; font-weight: 600; padding: 1.25rem 0;
+      text-align: left; cursor: pointer; display: flex;
+      justify-content: space-between; align-items: center;
+      font-family: inherit; transition: color 0.2s;
+    }
+    .faq-question:hover { color: var(--primary); }
+    .faq-chevron { font-size: 0.75rem; transition: transform 0.3s; color: var(--muted); }
+    .faq-answer {
+      max-height: 0; overflow: hidden;
+      transition: max-height 0.35s ease, padding 0.3s ease;
+      color: var(--muted); font-size: 0.9rem; line-height: 1.7;
+    }
+    .faq-item.open .faq-answer { max-height: 300px; padding-bottom: 1.25rem; }
+    .faq-item.open .faq-chevron { transform: rotate(180deg); }
+    .faq-item.open .faq-question { color: var(--primary); }
+  </style>
+  <script src="/js/premium-ui.js"></script>
+</head>
+<body data-page="about" data-page="about">
+    <!-- Floating Particle Background -->
+    <div class="floating-particles" aria-hidden="true">
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+<div id="toast-container"></div>
+<div id="navbar-placeholder"></div>
+
+<div class="page-layout">
+<div id="sidebar-placeholder"></div>
+<div class="main-content">
+<div class="page-container" style="max-width:800px">
+  <div style="text-align:center;margin-bottom:3rem">
+    <div style="font-size:3rem;margin-bottom:1rem">??</div>
+    <div class="page-title">About Artha Sarvyan</div>
+    <p style="color:var(--muted);margin-top:0.75rem;font-size:1rem;line-height:1.7">
+      Artha Sarvyan is your all-in-one personal finance companion � built to help you track, understand, and grow your money with the power of AI.
+    </p>
+  </div>
+
+  <!-- Mission -->
+  <div class="card" style="margin-bottom:2rem;text-align:center;background:linear-gradient(135deg,rgba(99,102,241,0.1),rgba(139,92,246,0.05))">
+    <div style="font-size:1.5rem;font-weight:800;color:var(--primary);margin-bottom:0.5rem">Our Mission</div>
+    <p style="color:var(--muted);line-height:1.7">
+      To make intelligent financial management accessible to every Indian � from tracking daily expenses to planning long-term wealth, all in one place.
+    </p>
+  </div>
+
+  <!-- FAQ -->
+  <div class="card">
+    <div style="font-weight:700;font-size:1.1rem;margin-bottom:1.5rem">? Frequently Asked Questions</div>
+
+    <div id="faq-list"></div>
+  </div>
+</div>
+</div><!-- /.main-content -->
+</div><!-- /.page-layout -->
+
+<script src="/js/utils.js"></script>
+<script>
+if (!requireAuth()) throw new Error();
+document.getElementById('navbar-placeholder').innerHTML = buildNavbar('About');
+document.getElementById('sidebar-placeholder').innerHTML = buildSidebar('About');
+loadNotifCount();
+
+const faqs = [
+  {
+    q: 'What is Artha Sarvyan?',
+    a: 'Artha Sarvyan is a personal finance management platform that helps you track transactions, investments, subscriptions, loans, rewards, and more � all in one place. It uses AI to give you smart insights about your spending and financial health.'
+  },
+  {
+    q: 'Is my financial data safe?',
+    a: 'Yes. Your data is stored securely in a private database. We use JWT authentication, bcrypt password hashing, and encrypted connections. We never share your data with third parties.'
+  },
+  {
+    q: 'What are the different plans?',
+    a: 'Artha Sarvyan offers 4 plans: Free (basic tracking), Starter ?99/month (AI anomaly detection, split bills, renewal reminders), Plus ?199/month (predictive insights, fraud scoring, behavior patterns), and Pro ?499/month (full AI automation, behavioral finance engine).'
+  },
+  {
+    q: 'How does the AI work?',
+    a: 'Artha Sarvyan uses Google Gemini AI to analyze your spending patterns, detect anomalies, generate monthly summaries, and provide personalized financial advice. AI features are available on Starter plan and above.'
+  },
+  {
+    q: 'Can I track multiple bank accounts?',
+    a: 'Yes! You can add multiple bank accounts under "My Banks". Artha Sarvyan will show you personalized loan schemes from your registered banks and help you manage all accounts in one place.'
+  },
+  {
+    q: 'How does the Fraud Check work?',
+    a: 'Artha Sarvyan validates UPI IDs before you send money, flags transactions that are unusually large compared to your spending history, and provides real-time fraud scoring on higher plans.'
+  },
+  {
+    q: 'What is the Smart Split Bill feature?',
+    a: 'Available on Starter plan and above, Smart Split Bill lets you split any expense among friends and generates individual UPI payment links and QR codes for each person � making group payments effortless.'
+  },
+  {
+    q: 'How do I upgrade my plan?',
+    a: 'Go to Subscriptions page and click "Buy Artha Sarvyan Plan". You can pay via Razorpay (cards, UPI, net banking) or scan a UPI QR code. Your plan activates instantly after payment.'
+  },
+  {
+    q: 'Can I export my transactions for tax filing?',
+    a: 'Yes! Starter plan and above includes a CA Export feature that downloads all your transactions as a CSV file with ITR heads mapped to each category � perfect for sharing with your CA.'
+  },
+  {
+    q: 'What is the Legacy Vault?',
+    a: 'Legacy Vault is a secure digital locker where you can store important documents, nominee details, and financial information for your family � ensuring your loved ones have access to critical information when needed.'
+  },
+  {
+    q: 'How do I reset my password?',
+    a: 'Click "Forgot Password" on the login page, enter your registered email, and you\'ll receive a 6-digit OTP. Enter the OTP and set your new password. The OTP expires in 10 minutes.'
+  },
+  {
+    q: 'Who built Artha Sarvyan?',
+    a: 'Artha Sarvyan was built by Avipsa Acharyya, Anutosh Chatterjee, Sarbojit Roy, Shantodeep Chandra, Ponu Dutta, and Sreeja Roy � a team of passionate developers who wanted to create a truly intelligent personal finance tool for India.'
+  }
+];
+
+const faqList = document.getElementById('faq-list');
+faqList.innerHTML = faqs.map((f, i) => `
+  <div class="faq-item" id="faq-${i}">
+    <button class="faq-question" onclick="toggleFaq(${i})">
+      ${f.q}
+      <span class="faq-chevron">?</span>
+    </button>
+    <div class="faq-answer">${f.a}</div>
+  </div>
+`).join('');
+
+const toggleFaq = (i) => {
+  const item = document.getElementById('faq-' + i);
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(el => el.classList.remove('open'));
+  if (!isOpen) item.classList.add('open');
+};
+</script>
+</body>
+</html>
+
+

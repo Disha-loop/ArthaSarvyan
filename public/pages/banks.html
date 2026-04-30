@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Bank Accounts — Artha Sarvyan</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/glass.css" />
+  <link rel="stylesheet" href="/css/enhancements.css" />
+  <script src="../js/sidebar-toggle.js"></script>
+  <script src="../js/theme-toggle.js"></script>
+  <script src="../js/settings-toggle.js"></script>
+  <script src="/js/utils.js"></script>
+  <script src="/js/premium-ui.js"></script>
+</head>
+<body data-page="banks">
+    <!-- Floating Particle Background -->
+    <div class="floating-particles" aria-hidden="true">
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+<div id="toast-container"></div>
+<div id="navbar-placeholder"></div>
+<div class="page-layout"><div id="sidebar-placeholder"></div><div class="main-content"><div class="page-container">
+  <div class="page-header">
+    <div>
+      <div class="page-title">My Bank Accounts</div>
+      <div style="color:var(--muted);font-size:0.85rem">Register your bank accounts to get personalized loan scheme recommendations</div>
+    </div>
+    <button class="btn btn-primary" onclick="openModal('add-bank-modal')">+ Add Bank Account</button>
+  </div>
+
+    <div class="alert alert-info" style="margin-bottom:1.5rem">
+      💡 Adding your bank accounts helps Artha Sarvyan show you loan schemes from your own banks first, with better approval chances and pre-approved offers.
+    </div>
+
+  <div id="banks-grid" class="grid-3"><div class="spinner"></div></div>
+</div>
+
+<!-- Add Bank Modal -->
+<div id="add-bank-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Add Bank Account</span>
+      <button class="modal-close" onclick="closeModal('add-bank-modal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label>Bank Name</label>
+      <select id="bank-name" class="form-control">
+        <option value="">Select your bank</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Account Type</label>
+      <select id="bank-type" class="form-control">
+        <option value="savings">Savings Account</option>
+        <option value="salary">Salary Account</option>
+        <option value="current">Current Account</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>IFSC Code (optional)</label>
+      <input type="text" id="bank-ifsc" class="form-control" placeholder="HDFC0001234" />
+    </div>
+    <div class="form-group">
+      <label>UPI ID linked to this account (optional)</label>
+      <input type="text" id="bank-upi" class="form-control" placeholder="yourname@hdfcbank" />
+    </div>
+    <div class="form-group" style="display:flex;align-items:center;gap:0.75rem">
+      <input type="checkbox" id="bank-primary" style="width:16px;height:16px" />
+      <label for="bank-primary" style="margin:0;cursor:pointer">Set as primary bank account</label>
+    </div>
+    <button class="btn btn-primary" style="width:100%" onclick="addBank()">Add Bank Account</button>
+  </div>
+</div>
+
+<script>
+// Load supported banks into dropdown
+const loadSupportedBanks = async () => {
+  try {
+    const banks = await api('GET', '/banks/supported');
+    const select = document.getElementById('bank-name');
+    banks.forEach(b => {
+      const opt = document.createElement('option');
+      opt.value = b; opt.textContent = b;
+      select.appendChild(opt);
+    });
+  } catch (e) {}
+};
+
+const loadBanks = async () => {
+  try {
+    const accounts = await api('GET', '/banks/accounts');
+    const container = document.getElementById('banks-grid');
+    if (!accounts.length) {
+      container.innerHTML = `
+        <div class="card" style="grid-column:span 3;text-align:center;padding:3rem">
+          <div style="font-size:3rem;margin-bottom:1rem">🏦</div>
+          <div style="font-size:1.1rem;font-weight:600;margin-bottom:0.5rem">No bank accounts added yet</div>
+          <div style="color:var(--muted);margin-bottom:1.5rem">Add your bank accounts to get personalized loan recommendations</div>
+          <button class="btn btn-primary" onclick="openModal('add-bank-modal')">+ Add Your First Bank</button>
+        </div>`;
+      return;
+    }
+    const typeIcons = { savings:'💰', salary:'💼', current:'🏢' };
+    container.innerHTML = accounts.map(a => `
+      <div class="card" style="border-color:${a.is_primary ? 'var(--primary)' : 'var(--border)'}">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem">
+          <div>
+            ${a.is_primary ? '<span class="badge badge-blue" style="margin-bottom:0.5rem">⭐ Primary</span><br>' : ''}
+            <strong style="font-size:1rem">${a.bank_name}</strong>
+          </div>
+          <span style="font-size:1.5rem">${typeIcons[a.account_type] || '🏦'}</span>
+        </div>
+        <div style="font-size:0.85rem;color:var(--muted);margin-bottom:1rem">
+          <div>${a.account_type.charAt(0).toUpperCase() + a.account_type.slice(1)} Account</div>
+          ${a.ifsc_code ? '<div>IFSC: ' + a.ifsc_code + '</div>' : ''}
+          ${a.upi_id ? '<div>UPI: ' + a.upi_id + '</div>' : ''}
+          <div style="margin-top:0.4rem">Added: ${formatDate(a.created_at)}</div>
+        </div>
+        <div style="display:flex;gap:0.5rem">
+          ${!a.is_primary ? `<button class="btn btn-outline btn-sm" onclick="setPrimary(${a.id})">Set Primary</button>` : ''}
+          <button class="btn btn-danger btn-sm" onclick="deleteBank(${a.id}, '${a.bank_name}')">Remove</button>
+          <a href="/pages/loans.html" class="btn btn-outline btn-sm">View Loans 💳</a>
+        </div>
+      </div>`).join('');
+  } catch (e) { showToast(e.message, 'error'); }
+};
+
+const addBank = async () => {
+  const bank_name = document.getElementById('bank-name').value;
+  if (!bank_name) return showToast('Please select a bank.', 'error');
+  try {
+    await api('POST', '/banks/accounts', {
+      bank_name,
+      account_type: document.getElementById('bank-type').value,
+      ifsc_code: document.getElementById('bank-ifsc').value,
+      upi_id: document.getElementById('bank-upi').value,
+      is_primary: document.getElementById('bank-primary').checked
+    });
+    closeModal('add-bank-modal');
+    showToast('Bank account added! Loan recommendations updated.');
+    loadBanks();
+  } catch (e) { showToast(e.message, 'error'); }
+};
+
+const setPrimary = async (id) => {
+  try { await api('PUT', `/banks/accounts/${id}/primary`); showToast('Primary bank updated.'); loadBanks(); }
+  catch (e) { showToast(e.message, 'error'); }
+};
+
+const deleteBank = async (id, name) => {
+  if (!confirm(`Remove ${name} from your accounts?`)) return;
+  try { await api('DELETE', `/banks/accounts/${id}`); showToast('Bank account removed.'); loadBanks(); }
+  catch (e) { showToast(e.message, 'error'); }
+};
+
+loadSupportedBanks();
+loadBanks();
+</script>
+</div><!-- /.page-container -->
+</div><!-- /.main-content -->
+</div><!-- /.page-layout -->
+
+<script>
+if (!requireAuth()) throw new Error();
+document.getElementById('navbar-placeholder').innerHTML = buildNavbar('Banks');
+document.getElementById('sidebar-placeholder').innerHTML = buildSidebar('Banks');
+loadNotifCount();
+</script>
+
+</body>
+</html>
+
+

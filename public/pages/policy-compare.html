@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compare Policies — Artha Sarvyan</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/glass.css" />
+  <link rel="stylesheet" href="/css/enhancements.css" />
+  <script src="../js/sidebar-toggle.js"></script>
+  <script src="../js/theme-toggle.js"></script>
+  <script src="../js/settings-toggle.js"></script>
+  <style>
+    .upload-zone { border: 2px dashed var(--primary); border-radius: 12px; padding: 2rem 1rem; text-align: center; cursor: pointer; transition: all 0.3s ease; background: rgba(99,102,241,0.05); height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center;}
+    .upload-zone:hover, .upload-zone.dragover { background: rgba(99,102,241,0.1); border-color: var(--success); }
+    .upload-icon { font-size: 2.5rem; margin-bottom: 0.5rem; color: var(--primary); }
+    .result-section { margin-top: 2rem; display: none; }
+    .pro-item { margin-bottom: 0.5rem; color: var(--success); font-size: 0.9rem; }
+    .con-item { margin-bottom: 0.5rem; color: var(--danger); font-size: 0.9rem; }
+    .score-circle { width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 800; color: white; margin: 0 auto 1rem; }
+    .winner-badge { background: var(--success); color: white; padding: 0.5rem 1rem; border-radius: 20px; font-weight: bold; font-size: 0.9rem; display: inline-block; margin-bottom: 1rem; }
+  </style>
+  <script src="/js/premium-ui.js"></script>
+</head>
+<body data-page="PolicyCompare">
+    <!-- Floating Particle Background -->
+    <div class="floating-particles" aria-hidden="true">
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+<div id="toast-container"></div>
+<div id="navbar-placeholder"></div>
+<div class="page-layout">
+<div id="sidebar-placeholder"></div>
+<div class="main-content">
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Compare Policies</div>
+      <div style="color:var(--muted);font-size:0.85rem">Upload two competing insurance policies to see a side-by-side battle of which one is safer.</div>
+    </div>
+  </div>
+
+  <div id="compare-form">
+    <div class="grid-2" style="margin-bottom:1.5rem; align-items: stretch;">
+      <div class="card">
+        <h3 style="margin-bottom:1rem; text-align:center;">Policy 1</h3>
+        <div id="upload-zone-1" class="upload-zone" onclick="document.getElementById('file-input-1').click()">
+          <div class="upload-icon">📄</div>
+          <p style="color:var(--muted);font-size:0.85rem;margin-bottom:1rem">Click or drag PDF</p>
+          <input type="file" id="file-input-1" accept="application/pdf" style="display:none" />
+          <div id="file-name-1" style="font-weight:bold;color:var(--success);"></div>
+        </div>
+        <div style="text-align:center;margin:1rem 0;color:var(--muted)">— OR —</div>
+        <textarea id="pasted-text-1" class="form-control" rows="4" placeholder="Paste Policy 1 text..."></textarea>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:1rem; text-align:center;">Policy 2</h3>
+        <div id="upload-zone-2" class="upload-zone" onclick="document.getElementById('file-input-2').click()">
+          <div class="upload-icon">📄</div>
+          <p style="color:var(--muted);font-size:0.85rem;margin-bottom:1rem">Click or drag PDF</p>
+          <input type="file" id="file-input-2" accept="application/pdf" style="display:none" />
+          <div id="file-name-2" style="font-weight:bold;color:var(--success);"></div>
+        </div>
+        <div style="text-align:center;margin:1rem 0;color:var(--muted)">— OR —</div>
+        <textarea id="pasted-text-2" class="form-control" rows="4" placeholder="Paste Policy 2 text..."></textarea>
+      </div>
+    </div>
+
+    <button id="analyze-btn" class="btn btn-primary" style="width:100%;padding:1rem;font-size:1.1rem" onclick="compareDocuments()">Analyze & Compare</button>
+  </div>
+
+  <div id="result-section" class="result-section">
+    <div class="card" style="text-align:center;margin-bottom:2rem;border-color:var(--primary)">
+      <h2>🏆 The Winner: Policy <span id="res-winner"></span></h2>
+      <p id="res-summary" style="margin-top:1rem;line-height:1.6"></p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card" id="card-policy-1">
+        <h3 style="text-align:center;margin-bottom:1rem">Policy 1</h3>
+        <div id="score-1" class="score-circle"></div>
+        <div style="margin-bottom:1rem">
+          <h4>✅ Pros</h4>
+          <div id="pros-1" style="margin-top:0.5rem"></div>
+        </div>
+        <div>
+          <h4>❌ Cons</h4>
+          <div id="cons-1" style="margin-top:0.5rem"></div>
+        </div>
+      </div>
+
+      <div class="card" id="card-policy-2">
+        <h3 style="text-align:center;margin-bottom:1rem">Policy 2</h3>
+        <div id="score-2" class="score-circle"></div>
+        <div style="margin-bottom:1rem">
+          <h4>✅ Pros</h4>
+          <div id="pros-2" style="margin-top:0.5rem"></div>
+        </div>
+        <div>
+          <h4>❌ Cons</h4>
+          <div id="cons-2" style="margin-top:0.5rem"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div><!-- /.main-content -->
+</div><!-- /.page-layout -->
+
+<script src="/js/utils.js"></script>
+<script>
+if (!requireAuth()) throw new Error();
+document.getElementById('navbar-placeholder').innerHTML = buildNavbar('PolicyCompare');
+document.getElementById('sidebar-placeholder').innerHTML = buildSidebar('PolicyCompare');
+loadNotifCount();
+
+let file1 = null, file2 = null;
+
+function setupUploadZone(zoneId, inputId, displayId, fileVarSetter) {
+  const zone = document.getElementById(zoneId);
+  const input = document.getElementById(inputId);
+  const display = document.getElementById(displayId);
+
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault(); zone.classList.remove('dragover');
+    if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0], display, fileVarSetter);
+  });
+  input.addEventListener('change', e => {
+    if (e.target.files.length) handleFile(e.target.files[0], display, fileVarSetter);
+  });
+}
+
+function handleFile(file, display, fileVarSetter) {
+  if (file.type !== 'application/pdf') return showToast('Please upload a PDF file.', 'error');
+  fileVarSetter(file);
+  display.textContent = `Selected: ${file.name}`;
+}
+
+setupUploadZone('upload-zone-1', 'file-input-1', 'file-name-1', f => file1 = f);
+setupUploadZone('upload-zone-2', 'file-input-2', 'file-name-2', f => file2 = f);
+
+async function compareDocuments() {
+  const text1 = document.getElementById('pasted-text-1').value.trim();
+  const text2 = document.getElementById('pasted-text-2').value.trim();
+
+  if ((!file1 && !text1) || (!file2 && !text2)) {
+    return showToast('Please provide two policies to compare.', 'error');
+  }
+
+  const btn = document.getElementById('analyze-btn');
+  btn.textContent = 'Comparing...'; btn.disabled = true;
+
+  try {
+    const formData = new FormData();
+    if (file1) formData.append('document1', file1);
+    if (text1) formData.append('pastedText1', text1);
+    if (file2) formData.append('document2', file2);
+    if (text2) formData.append('pastedText2', text2);
+
+    const res = await fetch('/api/insurance/compare-documents', {
+      method: 'POST',
+      headers: { ...(getToken() ? { Authorization: `Bearer ${getToken()}` } : {}) },
+      body: formData
+    });
+
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to compare');
+
+    displayResults(data);
+  } catch(e) {
+    showToast(e.message, 'error');
+  } finally {
+    btn.textContent = 'Analyze & Compare'; btn.disabled = false;
+  }
+}
+
+function displayResults(data) {
+  document.getElementById('compare-form').style.display = 'none';
+  document.getElementById('result-section').style.display = 'block';
+
+  document.getElementById('res-winner').textContent = data.winner;
+  document.getElementById('res-summary').textContent = data.summary;
+
+  document.getElementById('card-policy-1').style.border = data.winner === 1 ? '4px solid var(--success)' : '1px solid var(--border)';
+  document.getElementById('card-policy-2').style.border = data.winner === 2 ? '4px solid var(--success)' : '1px solid var(--border)';
+
+  const setPolicyData = (num, policyData) => {
+    if(!policyData) return;
+    const s = document.getElementById('score-'+num);
+    s.textContent = policyData.score;
+    s.style.backgroundColor = policyData.score >= 80 ? 'var(--success)' : policyData.score >= 50 ? 'var(--warning)' : 'var(--danger)';
+
+    document.getElementById('pros-'+num).innerHTML = (policyData.pros||[]).map(p => `<div class="pro-item">✓ ${p}</div>`).join('');
+    document.getElementById('cons-'+num).innerHTML = (policyData.cons||[]).map(c => `<div class="con-item">✗ ${c}</div>`).join('');
+  };
+
+  setPolicyData(1, data.policy1);
+  setPolicyData(2, data.policy2);
+}
+</script>
+</body>
+</html>

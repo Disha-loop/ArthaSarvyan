@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stocks � Artha Sarvyan</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/glass.css" />
+  <link rel="stylesheet" href="/css/enhancements.css" />
+  <script src="../js/sidebar-toggle.js"></script>
+  <script src="../js/theme-toggle.js"></script>
+  <script src="../js/settings-toggle.js"></script>
+  <script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
+  <script src="/js/premium-ui.js"></script>
+</head>
+<body data-page="stocks">
+    <!-- Floating Particle Background -->
+    <div class="floating-particles" aria-hidden="true">
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+<div id="toast-container"></div>
+<div id="navbar-placeholder"></div>
+<div class="page-layout"><div id="sidebar-placeholder"></div><div class="main-content"><div class="page-container">
+
+  <!-- Market Overview -->
+  <div class="grid-2" style="margin-bottom:2rem">
+    <div class="card" id="nifty-card"><div class="spinner"></div></div>
+    <div class="card" id="sensex-card"><div class="spinner"></div></div>
+  </div>
+
+  <!-- Stock Search -->
+  <div class="card" style="margin-bottom:2rem">
+    <div class="page-title" style="margin-bottom:1rem">Stock Analysis</div>
+    <div style="display:flex;gap:1rem">
+      <input type="text" id="stock-symbol" class="form-control" placeholder="Enter symbol e.g. RELIANCE, TCS, INFY" style="flex:1" onkeydown="if(event.key==='Enter')searchStock()" />
+      <button class="btn btn-primary" onclick="searchStock()">Analyze</button>
+    </div>
+  </div>
+
+  <div id="stock-result" style="margin-bottom:2rem"></div>
+
+  <!-- IPO Tracker -->
+  <div style="margin-bottom:2rem">
+    <div class="page-header"><div class="page-title">IPO Tracker</div></div>
+    <div id="ipo-grid" class="grid-3"><div class="spinner"></div></div>
+  </div>
+
+  <!-- Watchlist -->
+  <div class="card">
+    <div class="page-header" style="margin-bottom:1rem"><div class="page-title" style="font-size:1.1rem">My Watchlist</div></div>
+    <div id="watchlist-table"><div class="spinner"></div></div>
+  </div>
+</div>
+
+<script src="/js/utils.js"></script>
+<script src="/js/stocks.js"></script>
+</div><!-- /.page-container -->
+</div><!-- /.main-content -->
+</div><!-- /.page-layout -->
+</body>
+</html>
+
+

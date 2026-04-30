@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Legacy Admin � Artha Sarvyan</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/glass.css" />
+  <link rel="stylesheet" href="/css/enhancements.css" />
+  <script src="../js/sidebar-toggle.js"></script>
+  <script src="../js/theme-toggle.js"></script>
+  <script src="../js/settings-toggle.js"></script>
+  <style>
+    .req-card { border:1px solid var(--border); border-radius:12px; padding:1.25rem; margin-bottom:1rem; transition:border-color 0.3s,background 0.3s; }
+    .req-card.verified  { border-color:rgba(16,185,129,0.5); background:rgba(16,185,129,0.04); }
+    .req-card.rejected  { border-color:rgba(239,68,68,0.4);  background:rgba(239,68,68,0.03); }
+    .doc-btn { display:inline-flex; align-items:center; gap:0.3rem; padding:0.3rem 0.75rem; background:rgba(99,102,241,0.1); border:1px solid rgba(99,102,241,0.25); border-radius:6px; font-size:0.8rem; color:var(--primary); text-decoration:none; margin-right:0.4rem; }
+    .doc-btn:hover { background:rgba(99,102,241,0.2); }
+    .stat-row { display:flex; gap:2rem; flex-wrap:wrap; margin-bottom:1.5rem; }
+    .stat-box { text-align:center; }
+    .stat-num { font-size:2rem; font-weight:800; }
+    .stat-lbl { font-size:0.78rem; color:var(--muted); }
+    .badge-green { background:rgba(16,185,129,0.15); color:#10b981; border:1px solid rgba(16,185,129,0.3); border-radius:4px; padding:0.15rem 0.5rem; font-size:0.75rem; font-weight:600; }
+    .admin-bar { background:rgba(239,68,68,0.08); border-bottom:1px solid rgba(239,68,68,0.2); padding:0.6rem 1.5rem; display:flex; justify-content:space-between; align-items:center; font-size:0.82rem; }
+    .filter-row { display:flex; gap:0.5rem; margin-bottom:1.5rem; flex-wrap:wrap; }
+    .filter-btn { padding:0.4rem 1rem; border-radius:20px; border:1px solid var(--border); background:transparent; color:var(--muted); font-size:0.82rem; cursor:pointer; transition:all 0.2s; font-family:inherit; }
+    .filter-btn.active { background:var(--primary); color:white; border-color:var(--primary); }
+  </style>
+  <script src="/js/premium-ui.js"></script>
+</head>
+<body data-page="legacy-admin">
+    <!-- Floating Particle Background -->
+    <div class="floating-particles" aria-hidden="true">
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+<div id="toast-container"></div>
+<!-- Admin identity bar -->
+<div class="admin-bar">
+  <span>??? <strong>Admin Panel</strong> � <span id="admin-name">Loading...</span></span>
+  <button onclick="adminLogout()" style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#ef4444;padding:0.3rem 0.75rem;border-radius:6px;cursor:pointer;font-size:0.8rem;font-family:inherit">Logout</button>
+</div>
+<div id="navbar-placeholder"></div>
+<div class="page-container">
+  <div class="page-header">
+    <div class="page-title">??? Legacy Admin � Document Verification</div>
+    <button class="btn btn-outline btn-sm" onclick="loadRequests()">?? Refresh</button>
+  </div>
+  <!-- Stats -->
+  <div class="card" style="margin-bottom:1.5rem">
+    <div class="stat-row">
+      <div class="stat-box"><div class="stat-num" id="s-total">�</div><div class="stat-lbl">Total Requests</div></div>
+      <div class="stat-box"><div class="stat-num" id="s-pending" style="color:var(--warning)">�</div><div class="stat-lbl">Pending Review</div></div>
+      <div class="stat-box"><div class="stat-num" id="s-approved" style="color:var(--success)">�</div><div class="stat-lbl">Approved</div></div>
+      <div class="stat-box"><div class="stat-num" id="s-rejected" style="color:var(--danger)">�</div><div class="stat-lbl">Rejected</div></div>
+    </div>
+  </div>
+  <!-- Requests List -->
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+      <div class="card-title" style="margin:0">Access Requests</div>
+      <a href="/pages/admin-login.html" style="font-size:0.8rem;color:var(--muted)">? Back to Login</a>
+    </div>
+    <!-- Filter buttons -->
+    <div class="filter-row">
+      <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+      <button class="filter-btn" onclick="setFilter('pending', this)">? Pending</button>
+      <button class="filter-btn" onclick="setFilter('approved', this)">? Approved</button>
+      <button class="filter-btn" onclick="setFilter('rejected', this)">? Rejected</button>
+    </div>
+    <div id="requests-container"><div class="spinner"></div></div>
+  </div>
+</div>
+<!-- Action Modal -->
+<div id="action-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-title">Review Request</span>
+      <button class="modal-close" onclick="closeModal('action-modal')">?</button>
+    </div>
+    <input type="hidden" id="modal-req-id" />
+    <input type="hidden" id="modal-action" />
+    <div style="margin-bottom:1rem;font-size:0.85rem;color:var(--muted)">
+      Review the uploaded documents before taking action.
+    </div>
+    <div id="modal-doc-links" style="margin-bottom:1rem"></div>
+    <div class="form-group">
+      <label id="notes-label">Notes</label>
+      <textarea id="modal-notes" class="form-control" rows="3"
+        placeholder="e.g. Documents verified � death certificate matches records."></textarea>
+    </div>
+    <div style="display:flex;gap:0.75rem;margin-top:1rem">
+      <button id="modal-confirm-btn" class="btn btn-primary" style="flex:1" onclick="confirmAction()">Confirm</button>
+      <button class="btn btn-outline" style="flex:1" onclick="closeModal('action-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+<script src="/js/utils.js"></script>
+<script>
+// -- Admin Auth ----------------------------------------------------------------
+const getAdminToken = () => localStorage.getItem('admin_token');
+const getAdminUser  = () => JSON.parse(localStorage.getItem('admin_user') || '{}');
+// Redirect to login if no admin token
+if (!getAdminToken()) {
+  window.location.href = '/pages/admin-login.html';
+  throw new Error('Not authenticated');
+}
+// Show admin name
+const adminUser = getAdminUser();
+document.getElementById('admin-name').textContent = adminUser.name || adminUser.email || 'Admin';
+const adminLogout = () => {
+  localStorage.removeItem('admin_token');
+  localStorage.removeItem('admin_user');
+  window.location.href = '/pages/admin-login.html';
+};
+// Admin-specific API helper (uses admin_token, not Artha Sarvyan_token)
+const adminApi = async (method, path, body = null) => {
+  const opts = {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + getAdminToken()
+    }
+  };
+  if (body) opts.body = JSON.stringify(body);
+  const res  = await fetch('/api/admin' + path, opts);
+  const data = await res.json();
+  if (res.status === 401 || res.status === 403) {
+    localStorage.removeItem('admin_token');
+    window.location.href = '/pages/admin-login.html';
+    return;
+  }
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+};
+// -- State ---------------------------------------------------------------------
+let currentFilter = 'all';
+const setFilter = (filter, btn) => {
+  currentFilter = filter;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  loadRequests();
+};
+// -- Load Stats ----------------------------------------------------------------
+const loadStats = async () => {
+  try {
+    const stats = await adminApi('GET', '/stats');
+    document.getElementById('s-total').textContent    = stats.total;
+    document.getElementById('s-pending').textContent  = stats.pending;
+    document.getElementById('s-approved').textContent = stats.approved;
+    document.getElementById('s-rejected').textContent = stats.rejected;
+  } catch(e) {}
+};
+// -- Load Requests -------------------------------------------------------------
+const loadRequests = async () => {
+  const container = document.getElementById('requests-container');
+  container.innerHTML = '<div class="spinner"></div>';
+  try {
+    const url  = currentFilter === 'all' ? '/requests' : '/requests?status=' + currentFilter;
+    const reqs = await adminApi('GET', url);
+    if (!reqs || !reqs.length) {
+      container.innerHTML = '<p style="color:var(--muted);text-align:center;padding:2rem">No requests found.</p>';
+      loadStats();
+      return;
+    }
+    container.innerHTML = reqs.map(r => {
+      let statusBadge = '';
+      if (r.status === 'approved')      statusBadge = '<span class="badge badge-green">? APPROVED</span>';
+      else if (r.status === 'rejected') statusBadge = '<span class="badge badge-red">? REJECTED</span>';
+      else if (r.verified_by_admin)     statusBadge = '<span class="badge badge-green">? DOCS VERIFIED</span>';
+      else                              statusBadge = '<span class="badge badge-gray">? PENDING REVIEW</span>';
+      const cardClass = r.status === 'approved' ? 'req-card verified'
+                      : r.status === 'rejected' ? 'req-card rejected'
+                      : 'req-card';
+      const docLinks = `
+        ${r.death_certificate_url
+          ? `<a class="doc-btn" href="${r.death_certificate_url}" target="_blank">?? Death Certificate</a>`
+          : '<span style="font-size:0.8rem;color:var(--danger)">?? No death certificate</span>'}
+        ${r.id_proof_url
+          ? `<a class="doc-btn" href="${r.id_proof_url}" target="_blank">?? ID Proof</a>`
+          : '<span style="font-size:0.8rem;color:var(--danger)">?? No ID proof</span>'}
+      `;
+      const actionBtns = r.status === 'pending' ? `
+        <div style="display:flex;gap:0.5rem;margin-top:0.75rem">
+          <button class="btn btn-primary btn-sm"
+            onclick="openActionModal(${r.id}, 'approve', '${r.requester_name}', '${r.death_certificate_url||''}', '${r.id_proof_url||''}')">
+            ? Approve
+          </button>
+          <button class="btn btn-danger btn-sm"
+            onclick="openActionModal(${r.id}, 'reject', '${r.requester_name}', '${r.death_certificate_url||''}', '${r.id_proof_url||''}')">
+            ? Reject
+          </button>
+        </div>` : '';
+      return `
+      <div class="${cardClass}" id="req-${r.id}">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.75rem">
+          <div>
+            <strong style="font-size:1rem">${r.requester_name}</strong>
+            <span style="color:var(--muted);font-size:0.85rem"> � ${r.relationship || 'N/A'}</span><br>
+            <span style="color:var(--muted);font-size:0.82rem">${r.requester_email}</span>
+          </div>
+          <div style="text-align:right">
+            ${statusBadge}<br>
+            <span style="color:var(--muted);font-size:0.75rem">#${r.id} � ${new Date(r.created_at).toLocaleDateString('en-IN')}</span>
+          </div>
+        </div>
+        <div style="font-size:0.85rem;margin-bottom:0.75rem">
+          Owner: <strong>${r.owner_name}</strong>
+          <span style="color:var(--muted)"> (${r.owner_email})</span>
+        </div>
+        <div style="margin-bottom:0.5rem">${docLinks}</div>
+        ${r.admin_notes ? `<div style="font-size:0.82rem;color:var(--muted);font-style:italic;margin-top:0.5rem">?? ${r.admin_notes}</div>` : ''}
+        ${r.verified_at ? `<div style="font-size:0.75rem;color:var(--muted)">Reviewed: ${new Date(r.verified_at).toLocaleString('en-IN')}</div>` : ''}
+        ${actionBtns}
+      </div>`;
+    }).join('');
+    loadStats();
+  } catch(e) {
+    container.innerHTML = '<p style="color:var(--danger)">Error: ' + e.message + '</p>';
+  }
+};
+// -- Action Modal --------------------------------------------------------------
+const openActionModal = (id, action, name, dcUrl, idUrl) => {
+  document.getElementById('modal-req-id').value  = id;
+  document.getElementById('modal-action').value  = action;
+  document.getElementById('modal-notes').value   = '';
+  const isApprove = action === 'approve';
+  document.getElementById('modal-title').textContent =
+    isApprove ? '? Approve Request � ' + name : '? Reject Request � ' + name;
+  document.getElementById('notes-label').textContent =
+    isApprove ? 'Approval Notes (optional)' : 'Rejection Reason (optional)';
+  document.getElementById('modal-notes').placeholder =
+    isApprove ? 'e.g. Documents verified � death certificate matches records.'
+              : 'e.g. Death certificate is unclear. Please resubmit.';
+  const confirmBtn = document.getElementById('modal-confirm-btn');
+  confirmBtn.textContent = isApprove ? '? Confirm Approval' : '? Confirm Rejection';
+  confirmBtn.className   = isApprove ? 'btn btn-primary' : 'btn btn-danger';
+  confirmBtn.style.flex  = '1';
+  document.getElementById('modal-doc-links').innerHTML = `
+    ${dcUrl ? `<a class="doc-btn" href="${dcUrl}" target="_blank">?? Open Death Certificate</a>` : ''}
+    ${idUrl ? `<a class="doc-btn" href="${idUrl}" target="_blank">?? Open ID Proof</a>` : ''}
+  `;
+  openModal('action-modal');
+};
+const confirmAction = async () => {
+  const id     = document.getElementById('modal-req-id').value;
+  const action = document.getElementById('modal-action').value;
+  const notes  = document.getElementById('modal-notes').value.trim();
+  const btn    = document.getElementById('modal-confirm-btn');
+  btn.textContent = 'Processing...'; btn.disabled = true;
+  try {
+    if (action === 'approve') {
+      await adminApi('POST', '/approve/' + id, { notes });
+      showToast('? Request approved. OTP sent to nominee.');
+    } else {
+      await adminApi('POST', '/reject/' + id, { reason: notes });
+      showToast('? Request rejected.');
+    }
+    closeModal('action-modal');
+    // In-place card update
+    const card = document.getElementById('req-' + id);
+    if (card) {
+      if (action === 'approve') {
+        card.className = 'req-card verified';
+        const badge = card.querySelector('.badge');
+        if (badge) { badge.className = 'badge badge-green'; badge.textContent = '? APPROVED'; }
+      } else {
+        card.className = 'req-card rejected';
+        const badge = card.querySelector('.badge');
+        if (badge) { badge.className = 'badge badge-red'; badge.textContent = '? REJECTED'; }
+      }
+      // Remove action buttons
+      const actionDiv = card.querySelector('.btn-primary, .btn-danger');
+      if (actionDiv && actionDiv.parentNode) actionDiv.parentNode.remove();
+      // Add notes
+      if (notes) {
+        const nd = document.createElement('div');
+        nd.style.cssText = 'font-size:0.82rem;color:var(--muted);font-style:italic;margin-top:0.5rem';
+        nd.textContent = '?? ' + notes;
+        card.appendChild(nd);
+      }
+    }
+    loadStats();
+  } catch(e) {
+    showToast('Error: ' + e.message, 'error');
+    btn.textContent = action === 'approve' ? '? Confirm Approval' : '? Confirm Rejection';
+    btn.disabled = false;
+  }
+};
+loadRequests();
+</script>
+</body>
+</html>

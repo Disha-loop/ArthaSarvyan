@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Profile � Artha Sarvyan</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/glass.css" />
+  <link rel="stylesheet" href="/css/enhancements.css" />
+  <script src="../js/sidebar-toggle.js"></script>
+  <script src="../js/theme-toggle.js"></script>
+  <script src="../js/settings-toggle.js"></script>
+  <script src="/js/premium-ui.js"></script>
+</head>
+<body data-page="profile" data-page="profile">
+    <!-- Floating Particle Background -->
+    <div class="floating-particles" aria-hidden="true">
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+<div id="toast-container"></div>
+<div id="navbar-placeholder"></div>
+
+<div class="page-container">
+  <div class="page-header">
+    <div class="page-title">👤 My Profile</div>
+  </div>
+
+  <div class="grid-2" style="gap:2rem;align-items:start">
+
+    <!-- LEFT: Avatar + Basic Info -->
+    <div style="display:flex;flex-direction:column;gap:1.5rem">
+
+      <!-- Avatar Card -->
+      <div class="card" style="text-align:center">
+        <div id="avatar-preview" style="width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);margin:0 auto 1rem;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:700;color:white;overflow:hidden;border:3px solid var(--border)"></div>
+        <div style="font-weight:700;font-size:1.1rem" id="profile-name">�</div>
+        <div style="color:var(--muted);font-size:0.85rem;margin-top:0.25rem" id="profile-email">�</div>
+        <div style="margin-top:0.5rem" id="profile-plan-badge"></div>
+        <div style="margin-top:1.5rem">
+          <label style="cursor:pointer">
+            <input type="file" id="avatar-input" accept="image/*" style="display:none" onchange="previewAvatar(event)" />
+            <span class="btn btn-outline btn-sm">📷 Change Photo</span>
+          </label>
+          <button class="btn btn-primary btn-sm" style="margin-left:0.5rem" onclick="uploadAvatar()">Save Photo</button>
+        </div>
+      </div>
+
+      <!-- Change Password -->
+      <div class="card" id="change-password">
+        <div style="font-weight:700;margin-bottom:1.25rem">🔒 Change Password</div>
+        <div class="form-group">
+          <label>Current Password</label>
+          <input type="password" id="cur-pass" class="form-control" placeholder="Enter current password" />
+        </div>
+        <div class="form-group">
+          <label>New Password</label>
+          <input type="password" id="new-pass" class="form-control" placeholder="Min 6 characters" />
+        </div>
+        <div class="form-group">
+          <label>Confirm New Password</label>
+          <input type="password" id="conf-pass" class="form-control" placeholder="Repeat new password" />
+        </div>
+        <button class="btn btn-primary" style="width:100%" onclick="changePassword()">Update Password</button>
+      </div>
+    </div>
+
+    <!-- RIGHT: Edit Profile + Login History -->
+    <div style="display:flex;flex-direction:column;gap:1.5rem">
+
+      <!-- Edit Profile -->
+      <div class="card">
+        <div style="font-weight:700;margin-bottom:1.25rem">✏️ Edit Profile</div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="p-name" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="text" id="p-phone" class="form-control" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Monthly Income (?)</label>
+            <input type="number" id="p-income" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label>Investment Target (?)</label>
+            <input type="number" id="p-invest" class="form-control" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>City</label>
+            <input type="text" id="p-city" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label>Salary Date</label>
+            <input type="number" id="p-salary-date" class="form-control" min="1" max="31" />
+          </div>
+        </div>
+        <button class="btn btn-primary" style="width:100%" onclick="saveProfile()">Save Changes</button>
+      </div>
+
+      <!-- Login History -->
+      <div class="card" id="login-history">
+        <div style="font-weight:700;margin-bottom:1.25rem">📋 Login History</div>
+        <div id="login-history-table"><div class="spinner"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/utils.js"></script>
+<script>
+if (!requireAuth()) throw new Error();
+document.getElementById('navbar-placeholder').innerHTML = buildNavbar('');
+loadNotifCount();
+
+let _avatarData = null;
+
+const loadProfile = async () => {
+  try {
+    const p = await api('GET', '/auth/profile');
+
+    // Avatar
+    const avatarEl = document.getElementById('avatar-preview');
+    if (p.profile_picture) {
+      avatarEl.innerHTML = `<img src="${p.profile_picture}" style="width:100%;height:100%;object-fit:cover" />`;
+    } else {
+      const initials = (p.full_name || 'U').split(' ').map(n => n[0]).join('').slice(0,2).toUpperCase();
+      avatarEl.textContent = initials;
+    }
+
+    document.getElementById('profile-name').textContent  = p.full_name || '�';
+    document.getElementById('profile-email').textContent = p.email || '�';
+    document.getElementById('profile-plan-badge').innerHTML =
+      `<span class="badge badge-blue">${(p.subscription_plan || 'free').toUpperCase()} PLAN</span>`;
+
+    // Fill form
+    document.getElementById('p-name').value        = p.full_name || '';
+    document.getElementById('p-phone').value       = p.phone || '';
+    document.getElementById('p-income').value      = p.monthly_income || '';
+    document.getElementById('p-invest').value      = p.monthly_investment_target || '';
+    document.getElementById('p-city').value        = p.city || '';
+    document.getElementById('p-salary-date').value = p.salary_date || '';
+  } catch (e) { showToast(e.message, 'error'); }
+};
+
+const previewAvatar = (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) { showToast('Image too large. Max 5MB.', 'error'); return; }
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    // Resize to max 400x400 before storing
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const max = 400;
+      let w = img.width, h = img.height;
+      if (w > h) { if (w > max) { h = h * max / w; w = max; } }
+      else       { if (h > max) { w = w * max / h; h = max; } }
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      _avatarData = canvas.toDataURL('image/jpeg', 0.8);
+      const avatarEl = document.getElementById('avatar-preview');
+      avatarEl.innerHTML = `<img src="${_avatarData}" style="width:100%;height:100%;object-fit:cover" />`;
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+};
+
+const uploadAvatar = async () => {
+  if (!_avatarData) { showToast('Please select a photo first.', 'error'); return; }
+  try {
+    const data = await api('POST', '/auth/upload-avatar', { image: _avatarData });
+    showToast('Profile photo updated!');
+    // Update stored user
+    const user = getUser();
+    user.profile_picture = data.profile_picture;
+    localStorage.setItem('Artha Sarvyan_user', JSON.stringify(user));
+    // Refresh navbar avatar
+    document.getElementById('navbar-placeholder').innerHTML = buildNavbar('');
+    loadNotifCount();
+  } catch (e) { showToast(e.message, 'error'); }
+};
+
+const saveProfile = async () => {
+  try {
+    await api('PUT', '/auth/profile', {
+      full_name:                  document.getElementById('p-name').value,
+      phone:                      document.getElementById('p-phone').value,
+      monthly_income:             document.getElementById('p-income').value,
+      monthly_investment_target:  document.getElementById('p-invest').value,
+      city:                       document.getElementById('p-city').value,
+      salary_date:                document.getElementById('p-salary-date').value,
+    });
+    showToast('Profile saved!');
+    loadProfile();
+  } catch (e) { showToast(e.message, 'error'); }
+};
+
+const changePassword = async () => {
+  const cur  = document.getElementById('cur-pass').value;
+  const nw   = document.getElementById('new-pass').value;
+  const conf = document.getElementById('conf-pass').value;
+  if (!cur || !nw || !conf) { showToast('All fields are required.', 'error'); return; }
+  if (nw !== conf) { showToast('New passwords do not match.', 'error'); return; }
+  try {
+    await api('PUT', '/auth/password', { current_password: cur, new_password: nw });
+    showToast('Password changed successfully!');
+    document.getElementById('cur-pass').value  = '';
+    document.getElementById('new-pass').value  = '';
+    document.getElementById('conf-pass').value = '';
+  } catch (e) { showToast(e.message, 'error'); }
+};
+
+const loadLoginHistory = async () => {
+  const container = document.getElementById('login-history-table');
+  try {
+    const rows = await api('GET', '/auth/login-history');
+    if (!rows.length) { container.innerHTML = '<p style="color:var(--muted)">No login history found.</p>'; return; }
+
+    container.innerHTML = `
+      <div class="table-wrap">
+        <table style="font-size:0.82rem">
+          <thead>
+            <tr>
+              <th style="min-width:140px">?? Date & Time</th>
+              <th>?? IP Address</th>
+              <th>?? Device</th>
+              <th>?? Latitude</th>
+              <th>?? Longitude</th>
+              <th>?? Place</th>
+              <th>??? Map</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map((r, i) => {
+              const ua = r.user_agent || '';
+              let device = '?? Desktop';
+              if (ua.includes('Mobile'))  device = '?? Mobile';
+              else if (ua.includes('Chrome'))  device = '??? Chrome';
+              else if (ua.includes('Firefox')) device = '?? Firefox';
+              else if (ua.includes('Safari'))  device = '?? Safari';
+              else if (ua.includes('Edge'))    device = '?? Edge';
+
+              const lat  = r.latitude  ? parseFloat(r.latitude).toFixed(6)  : null;
+              const lng  = r.longitude ? parseFloat(r.longitude).toFixed(6) : null;
+              const hasLoc = lat && lng;
+
+              const latCell  = hasLoc ? `<span style="color:var(--success);font-family:monospace">${lat}</span>` : `<span style="color:var(--muted)">�</span>`;
+              const lngCell  = hasLoc ? `<span style="color:var(--success);font-family:monospace">${lng}</span>` : `<span style="color:var(--muted)">�</span>`;
+              const placeCell = hasLoc
+                ? `<span id="place-${r.id}" style="color:var(--muted);font-size:0.78rem">Loading...</span>`
+                : (i === 0 ? `<button class="btn btn-outline btn-sm" onclick="attachLocation(${r.id})" style="font-size:0.72rem;padding:0.2rem 0.5rem">?? Get</button>` : `<span style="color:var(--muted)">�</span>`);
+              const mapCell  = hasLoc
+                ? `<a href="https://maps.google.com/?q=${lat},${lng}" target="_blank" style="color:var(--primary);font-size:0.8rem;text-decoration:none">??? View</a>`
+                : `<span style="color:var(--muted)">�</span>`;
+
+              return `<tr style="transition:background 0.15s">
+                <td style="white-space:nowrap;color:var(--text);font-weight:500">${new Date(r.logged_in_at).toLocaleString('en-IN', {day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</td>
+                <td><span style="font-family:monospace;background:rgba(99,102,241,0.1);padding:0.15rem 0.4rem;border-radius:4px;color:var(--primary)">${r.ip_address || '�'}</span></td>
+                <td>${device}</td>
+                <td id="lat-${r.id}">${latCell}</td>
+                <td id="lng-${r.id}">${lngCell}</td>
+                <td id="place-${r.id}">${hasLoc ? '<span style="color:var(--muted);font-size:0.78rem">Loading...</span>' : (i === 0 ? `<button class="btn btn-outline btn-sm" onclick="attachLocation(${r.id})" style="font-size:0.72rem;padding:0.2rem 0.5rem">?? Get</button>` : '<span style="color:var(--muted)">�</span>')}</td>
+                <td>${mapCell}</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>`;
+
+    // Reverse geocode all rows that have lat/lng
+    rows.forEach(r => {
+      if (r.latitude && r.longitude) {
+        reversGeocode(r.id, r.latitude, r.longitude);
+      }
+    });
+
+  } catch (e) {
+    container.innerHTML = '<p style="color:var(--muted)">Could not load login history.</p>';
+  }
+};
+
+const reversGeocode = async (id, lat, lng) => {
+  try {
+    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`);
+    const data = await res.json();
+    const place = data.address?.city || data.address?.town || data.address?.village || data.address?.county || data.address?.state || 'Unknown';
+    const state = data.address?.state || '';
+    const country = data.address?.country_code?.toUpperCase() || '';
+    const el = document.getElementById('place-' + id);
+    if (el) el.innerHTML = `<span style="color:var(--text)">${place}</span><span style="color:var(--muted);font-size:0.75rem;margin-left:0.3rem">${state ? state + ', ' : ''}${country}</span>`;
+  } catch(e) {
+    const el = document.getElementById('place-' + id);
+    if (el) el.innerHTML = '<span style="color:var(--muted)">�</span>';
+  }
+};
+
+const attachLocation = (sessionId) => {
+  const placeEl = document.getElementById('place-' + sessionId);
+  if (placeEl) placeEl.innerHTML = '<span style="color:var(--muted);font-size:0.78rem">Getting...</span>';
+
+  navigator.geolocation.getCurrentPosition(
+    async (pos) => {
+      const lat = pos.coords.latitude;
+      const lng = pos.coords.longitude;
+      try {
+        await api('POST', '/auth/update-session-location', { session_id: sessionId, latitude: lat, longitude: lng });
+
+        // Update lat/lng cells
+        const latEl = document.getElementById('lat-' + sessionId);
+        const lngEl = document.getElementById('lng-' + sessionId);
+        if (latEl) latEl.innerHTML = `<span style="color:var(--success);font-family:monospace">${lat.toFixed(6)}</span>`;
+        if (lngEl) lngEl.innerHTML = `<span style="color:var(--success);font-family:monospace">${lng.toFixed(6)}</span>`;
+
+        // Reverse geocode
+        reversGeocode(sessionId, lat, lng);
+        showToast('Location saved!');
+      } catch(e) {
+        if (placeEl) placeEl.innerHTML = '<span style="color:var(--muted)">�</span>';
+      }
+    },
+    () => {
+      if (placeEl) placeEl.innerHTML = '<span style="color:var(--danger);font-size:0.78rem">Denied</span>';
+    }
+  );
+};
+
+// Handle hash navigation
+if (window.location.hash === '#login-history') {
+  document.getElementById('login-history').scrollIntoView({ behavior: 'smooth' });
+}
+
+loadProfile();
+loadLoginHistory();
+</script>
+</body>
+</html>
+
+

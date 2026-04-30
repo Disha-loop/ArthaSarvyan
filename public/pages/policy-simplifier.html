@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Policy Simplifier — Artha Sarvyan</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/glass.css" />
+  <link rel="stylesheet" href="/css/enhancements.css" />
+  <script src="../js/sidebar-toggle.js"></script>
+  <script src="../js/theme-toggle.js"></script>
+  <script src="../js/settings-toggle.js"></script>
+  <style>
+    .upload-zone { border: 2px dashed var(--primary); border-radius: 12px; padding: 3rem 1rem; text-align: center; cursor: pointer; transition: all 0.3s ease; margin-bottom: 1.5rem; background: rgba(99,102,241,0.05); }
+    .upload-zone:hover, .upload-zone.dragover { background: rgba(99,102,241,0.1); border-color: var(--success); }
+    .upload-icon { font-size: 3rem; margin-bottom: 1rem; color: var(--primary); }
+    .result-section { margin-top: 2rem; display: none; }
+    .risk-card { border-left: 4px solid var(--danger); background: rgba(239, 68, 68, 0.05); padding: 1rem; margin-bottom: 1rem; border-radius: 4px; }
+    .cover-card { border-left: 4px solid var(--success); background: rgba(16, 185, 129, 0.05); padding: 1rem; margin-bottom: 1rem; border-radius: 4px; }
+    .hidden-card { border-left: 4px solid var(--warning); background: rgba(245, 158, 11, 0.05); padding: 1rem; margin-bottom: 1rem; border-radius: 4px; }
+    .term-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    .term-table th, .term-table td { border: 1px solid var(--border); padding: 0.75rem; text-align: left; }
+    .term-table th { background: var(--bg-alt); }
+    #simplifier-form { max-width: 800px; margin: 0 auto; }
+    .chat-box { border: 1px solid var(--border); border-radius: 8px; height: 300px; overflow-y: auto; padding: 1rem; margin-bottom: 1rem; background: var(--bg-alt); }
+    .chat-msg { margin-bottom: 1rem; padding: 0.75rem; border-radius: 8px; max-width: 80%; }
+    .chat-user { background: var(--primary); color: white; margin-left: auto; border-bottom-right-radius: 0; }
+    .chat-ai { background: var(--border); color: var(--text); margin-right: auto; border-bottom-left-radius: 0; }
+    .score-circle { width: 100px; height: 100px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 800; color: white; margin: 0 auto 1rem; }
+  </style>
+  <script src="/js/premium-ui.js"></script>
+</head>
+<body data-page="PolicySimplifier">
+    <!-- Floating Particle Background -->
+    <div class="floating-particles" aria-hidden="true">
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+<div id="toast-container"></div>
+<div id="navbar-placeholder"></div>
+<div class="page-layout">
+<div id="sidebar-placeholder"></div>
+<div class="main-content">
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Insurance Policy Simplifier</div>
+      <div style="color:var(--muted);font-size:0.85rem">Upload a complex PDF policy to get a clear breakdown of risks, hidden conditions, and coverages.</div>
+    </div>
+  </div>
+
+  <div id="simplifier-form" class="card">
+    <div id="upload-zone" class="upload-zone">
+      <div class="upload-icon">📄</div>
+      <h3 style="margin-bottom:0.5rem">Drag & Drop your Policy PDF here</h3>
+      <p style="color:var(--muted);font-size:0.85rem;margin-bottom:1rem">or click to browse files</p>
+      <input type="file" id="file-input" accept="application/pdf" style="display:none" />
+      <button class="btn btn-outline" onclick="document.getElementById('file-input').click()">Browse Files</button>
+      <div id="file-name" style="margin-top:1rem;font-weight:bold;color:var(--success);"></div>
+    </div>
+
+    <div style="text-align:center;margin:1rem 0;color:var(--muted)">— OR —</div>
+
+    <div class="form-group">
+      <label>Paste Policy Text Manually</label>
+      <textarea id="pasted-text" class="form-control" rows="6" placeholder="Paste the raw text of the policy here..."></textarea>
+    </div>
+
+    <button id="analyze-btn" class="btn btn-primary" style="width:100%;padding:1rem;font-size:1.1rem" onclick="analyzeDocument()">Analyze Policy</button>
+  </div>
+
+  <div id="result-section" class="result-section">
+    <div class="page-title" style="text-align:center;margin-bottom:2rem">Policy Analysis Report</div>
+    
+    <div class="card" style="margin-bottom:1.5rem">
+      <div style="text-align:center;">
+        <div id="res-score-circle" class="score-circle">--</div>
+        <div style="font-size:0.85rem;color:var(--muted);margin-bottom:1rem">Policy Safety Score</div>
+      </div>
+      <h3 style="margin-bottom:1rem">📝 Summary</h3>
+      <p id="res-summary" style="line-height:1.6"></p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card" style="border-color:var(--danger)">
+        <h3 style="margin-bottom:1rem;color:var(--danger)">⚠️ Critical Risks & Exclusions</h3>
+        <div id="res-risks"></div>
+      </div>
+      <div class="card" style="border-color:var(--warning)">
+        <h3 style="margin-bottom:1rem;color:var(--warning)">🔍 Hidden Conditions</h3>
+        <div id="res-hidden"></div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:1.5rem">
+      <div class="card" style="border-color:var(--success)">
+        <h3 style="margin-bottom:1rem;color:var(--success)">✅ What is Covered</h3>
+        <div id="res-covered"></div>
+      </div>
+      <div class="card" style="border-color:var(--primary)">
+        <h3 style="margin-bottom:1rem;color:var(--primary)">💡 Suggestions</h3>
+        <div id="res-suggestions"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:1.5rem">
+      <h3 style="margin-bottom:1rem">📚 Important Terms Glossary</h3>
+      <table class="term-table">
+        <thead><tr><th>Term</th><th>What it actually means</th></tr></thead>
+        <tbody id="res-terms"></tbody>
+      </table>
+    </div>
+
+    <div class="card" style="margin-top:2rem; border: 2px solid var(--primary)">
+      <h3 style="margin-bottom:1rem;color:var(--primary)">🤖 Interactive Policy Advisor</h3>
+      <p style="color:var(--muted);font-size:0.85rem;margin-bottom:1rem">Have a specific question? Ask the AI about this exact document.</p>
+      <div id="chat-box" class="chat-box"></div>
+      <div style="display:flex;gap:0.5rem">
+        <input type="text" id="chat-input" class="form-control" placeholder="E.g., Does this cover dental?" style="flex:1" onkeypress="if(event.key === 'Enter') sendChatMessage()" />
+        <button class="btn btn-primary" id="chat-btn" onclick="sendChatMessage()">Ask</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div><!-- /.main-content -->
+</div><!-- /.page-layout -->
+
+<script src="/js/utils.js"></script>
+<script>
+if (!requireAuth()) throw new Error();
+document.getElementById('navbar-placeholder').innerHTML = buildNavbar('PolicySimplifier');
+document.getElementById('sidebar-placeholder').innerHTML = buildSidebar('PolicySimplifier');
+loadNotifCount();
+
+const uploadZone = document.getElementById('upload-zone');
+const fileInput = document.getElementById('file-input');
+const fileNameDisplay = document.getElementById('file-name');
+let selectedFile = null;
+
+uploadZone.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  uploadZone.classList.add('dragover');
+});
+uploadZone.addEventListener('dragleave', () => {
+  uploadZone.classList.remove('dragover');
+});
+uploadZone.addEventListener('drop', (e) => {
+  e.preventDefault();
+  uploadZone.classList.remove('dragover');
+  if (e.dataTransfer.files.length) {
+    handleFile(e.dataTransfer.files[0]);
+  }
+});
+fileInput.addEventListener('change', (e) => {
+  if (e.target.files.length) {
+    handleFile(e.target.files[0]);
+  }
+});
+
+function handleFile(file) {
+  if (file.type !== 'application/pdf') {
+    showToast('Please upload a PDF file.', 'error');
+    return;
+  }
+  selectedFile = file;
+  fileNameDisplay.textContent = `Selected: ${file.name}`;
+}
+
+let currentExtractedText = '';
+let chatHistory = [];
+
+async function analyzeDocument() {
+  const pastedText = document.getElementById('pasted-text').value.trim();
+  if (!selectedFile && !pastedText) {
+    showToast('Please upload a PDF or paste text.', 'error');
+    return;
+  }
+
+  const btn = document.getElementById('analyze-btn');
+  btn.textContent = 'Analyzing (this may take a minute)...';
+  btn.disabled = true;
+
+  try {
+    const formData = new FormData();
+    if (selectedFile) formData.append('document', selectedFile);
+    if (pastedText) formData.append('pastedText', pastedText);
+
+    const token = getToken();
+    const res = await fetch('/api/insurance/analyze-document', {
+      method: 'POST',
+      headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: formData
+    });
+
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to analyze document');
+
+    currentExtractedText = data.extracted_text;
+    displayResults(data);
+  } catch (err) {
+    showToast(err.message, 'error');
+  } finally {
+    btn.textContent = 'Analyze Policy';
+    btn.disabled = false;
+  }
+}
+
+function displayResults(data) {
+  document.getElementById('simplifier-form').style.display = 'none';
+  document.getElementById('result-section').style.display = 'block';
+
+  document.getElementById('res-summary').textContent = data.summary || 'No summary provided.';
+
+  const risksHtml = (data.risks || []).concat(data.what_is_not_covered || []).map(r => `<div class="risk-card">❌ ${r}</div>`).join('');
+  document.getElementById('res-risks').innerHTML = risksHtml || '<p>None detected.</p>';
+
+  const hiddenHtml = (data.hidden_conditions || []).map(h => `<div class="hidden-card">⚠️ ${h}</div>`).join('');
+  document.getElementById('res-hidden').innerHTML = hiddenHtml || '<p>None detected.</p>';
+
+  const coveredHtml = (data.what_is_covered || []).map(c => `<div class="cover-card">✅ ${c}</div>`).join('');
+  document.getElementById('res-covered').innerHTML = coveredHtml || '<p>None found.</p>';
+
+  const suggHtml = (data.suggestions || []).map(s => `<div style="margin-bottom:0.75rem">💡 ${s}</div>`).join('');
+  document.getElementById('res-suggestions').innerHTML = suggHtml || '<p>None provided.</p>';
+
+  const termsHtml = (data.important_terms || []).map(t => `<tr><td><strong>${t.term}</strong></td><td>${t.definition}</td></tr>`).join('');
+  document.getElementById('res-terms').innerHTML = termsHtml || '<tr><td colspan="2">No terms extracted.</td></tr>';
+
+  // Render Score
+  const score = data.score || 0;
+  const scoreCircle = document.getElementById('res-score-circle');
+  scoreCircle.textContent = score;
+  scoreCircle.style.backgroundColor = score >= 80 ? 'var(--success)' : score >= 50 ? 'var(--warning)' : 'var(--danger)';
+
+  // Initial Chat message
+  document.getElementById('chat-box').innerHTML = '<div class="chat-msg chat-ai">Hello! I have reviewed this document. What would you like to know about it?</div>';
+}
+
+async function sendChatMessage() {
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim();
+  if(!msg) return;
+
+  const box = document.getElementById('chat-box');
+  box.innerHTML += `<div class="chat-msg chat-user">${msg}</div>`;
+  input.value = '';
+  box.scrollTop = box.scrollHeight;
+
+  const btn = document.getElementById('chat-btn');
+  btn.disabled = true;
+  btn.textContent = '...';
+
+  try {
+    const res = await api('POST', '/insurance/chat-policy', { policyText: currentExtractedText, message: msg, history: chatHistory });
+    box.innerHTML += `<div class="chat-msg chat-ai">${res.reply}</div>`;
+    chatHistory.push({ role: 'user', message: msg });
+    chatHistory.push({ role: 'assistant', message: res.reply });
+  } catch(e) {
+    box.innerHTML += `<div class="chat-msg chat-ai" style="color:var(--danger)">Error: ${e.message}</div>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Ask';
+    box.scrollTop = box.scrollHeight;
+  }
+}
+</script>
+</body>
+</html>

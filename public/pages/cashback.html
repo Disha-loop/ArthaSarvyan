@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cashback Manager — Artha Sarvyan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="../js/sidebar-toggle.js"></script>
+  <script src="../js/theme-toggle.js"></script>
+  <script src="../js/settings-toggle.js"></script>
+  <style>
+
+    /* ── STAT CARDS ── */
+    .cb-stats {
+      display: grid; grid-template-columns: repeat(4,1fr);
+      gap: 1rem; margin-bottom: 1.5rem;
+    }
+    .cb-stat {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 1.25rem;
+      box-shadow: var(--shadow-sm); position: relative;
+      overflow: hidden; transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .cb-stat:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .cb-stat::before {
+      content: ''; position: absolute;
+      top: 0; left: 0; width: 3px; height: 100%;
+    }
+    .cb-stat.teal::before   { background: var(--teal); }
+    .cb-stat.gold::before   { background: var(--gold); }
+    .cb-stat.danger::before { background: #DC3545; }
+    .cb-stat.navy::before   { background: var(--navy); }
+    .cb-stat-icon  { font-size: 1.4rem; margin-bottom: 0.6rem; }
+    .cb-stat-val   {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem; font-weight: 700;
+      color: var(--text-primary); line-height: 1; margin-bottom: 0.25rem;
+    }
+    .cb-stat-label {
+      font-size: 0.72rem; font-weight: 600;
+      color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em;
+    }
+
+    /* ── SECTION HEADING ── */
+    .sec-heading {
+      font-size: 0.78rem; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 1.25rem;
+      display: flex; align-items: center; gap: 0.6rem;
+    }
+    .sec-heading::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+
+    /* ── FORM ── */
+    .form-row { display: flex; gap: 0.85rem; flex-wrap: wrap; align-items: flex-end; }
+    .f-group  { display: flex; flex-direction: column; gap: 0.35rem; flex: 1; min-width: 130px; }
+    .f-label  { font-size: 0.78rem; font-weight: 600; color: var(--text-primary); }
+
+    /* ── PREDICT RESULT ── */
+    .predict-result {
+      margin-top: 1.25rem;
+      background: var(--teal-light);
+      border: 1px solid rgba(29,158,117,0.25);
+      border-radius: var(--radius); padding: 1.25rem;
+      display: none;
+    }
+    .predict-result.show { display: block; animation: fadeUp 0.3s ease; }
+    .predict-result-label  {
+      font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--teal); margin-bottom: 0.3rem;
+    }
+    .predict-result-amount {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem; font-weight: 700;
+      color: var(--text-primary); line-height: 1; margin-bottom: 0.25rem;
+    }
+    .predict-offer   { font-size: 0.82rem; font-weight: 600; color: var(--gold); margin-bottom: 0.4rem; }
+    .predict-summary { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.7; }
+    .predict-actions { display: flex; gap: 0.6rem; margin-top: 1rem; flex-wrap: wrap; }
+
+    /* ── TXN PREVIEW ── */
+    .txn-preview {
+      display: none; margin-top: 0.75rem;
+      background: rgba(29,158,117,0.05);
+      border: 1px solid rgba(29,158,117,0.2);
+      border-radius: var(--radius); padding: 0.85rem 1rem;
+      font-size: 0.83rem; color: var(--text-secondary);
+    }
+    .txn-preview.show { display: block; }
+    .txn-preview strong { color: var(--text-primary); }
+
+    /* ── TABS ── */
+    .cb-tabs {
+      display: flex; gap: 0.3rem;
+      background: var(--hover); border-radius: 10px;
+      padding: 4px; margin-bottom: 1.25rem;
+    }
+    .cb-tab {
+      flex: 1; padding: 0.5rem; text-align: center;
+      border-radius: 7px; font-size: 0.8rem; font-weight: 600;
+      cursor: pointer; color: var(--text-secondary);
+      background: transparent; border: none;
+      font-family: 'DM Sans', sans-serif; transition: all 0.2s;
+    }
+    .cb-tab:hover { color: var(--text-primary); }
+    .cb-tab.active {
+      background: var(--card); color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ── TRACKING ITEMS ── */
+    .tracking-list { display: flex; flex-direction: column; gap: 0.6rem; }
+    .tracking-item {
+      display: flex; align-items: center; gap: 1rem;
+      padding: 1rem 1.1rem;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); flex-wrap: wrap;
+      transition: box-shadow 0.2s, border-color 0.2s;
+    }
+    .tracking-item:hover { box-shadow: var(--shadow-sm); border-color: var(--gray-300); }
+    .tracking-item.overdue { border-color: rgba(220,53,69,0.3); background: rgba(220,53,69,0.05); }
+    .ti-icon  { font-size: 1.3rem; flex-shrink: 0; }
+    .ti-main  { flex: 1; min-width: 160px; }
+    .ti-title { font-size: 0.88rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.2rem; }
+    .ti-sub   { font-size: 0.75rem; color: var(--muted); }
+    .ti-amounts   { text-align: right; min-width: 110px; }
+    .ti-expected  { font-size: 0.75rem; color: var(--muted); margin-bottom: 0.2rem; }
+    .ti-actual    { font-size: 0.95rem; font-weight: 700; }
+    .ti-actual.green  { color: var(--teal); }
+    .ti-actual.gold   { color: var(--gold); }
+    .ti-actual.danger { color: #DC3545; }
+    .ti-actual.gray   { color: var(--gray-400); }
+    .update-inline { display: flex; gap: 0.5rem; align-items: center; }
+    .update-inline .form-control { width: 95px; padding: 0.4rem 0.6rem; font-size: 0.8rem; }
+
+    /* ── STATUS BADGES ── */
+    .badge-received     { background: var(--teal-light);                    color: #0E6B4E; }
+    .badge-pending      { background: rgba(245,158,11,0.12); color: #92400E; border: 1px solid rgba(245,158,11,0.3); }
+    .badge-overdue      { background: rgba(220,53,69,0.12);  color: #991B1B; border: 1px solid rgba(220,53,69,0.3); }
+    .badge-underpaid    { background: rgba(249,115,22,0.12); color: #9A3412; border: 1px solid rgba(249,115,22,0.3); }
+    .badge-not_received { background: rgba(220,53,69,0.12);  color: #991B1B; }
+    [data-theme="dark"] .badge-received     { background: rgba(52,211,153,0.15);  color: #6EE7B7; }
+    [data-theme="dark"] .badge-pending      { background: rgba(251,191,36,0.15);  color: #FCD34D; border-color: rgba(251,191,36,0.3); }
+    [data-theme="dark"] .badge-overdue      { background: rgba(248,113,113,0.15); color: #FCA5A5; border-color: rgba(248,113,113,0.3); }
+    [data-theme="dark"] .badge-underpaid    { background: rgba(251,146,60,0.15);  color: #FDB07A; border-color: rgba(251,146,60,0.3); }
+    [data-theme="dark"] .badge-not_received { background: rgba(248,113,113,0.15); color: #FCA5A5; }
+
+    /* ── SPINNER / EMPTY ── */
+    .spinner-wrap {
+      display: flex; align-items: center; justify-content: center;
+      gap: 0.75rem; padding: 2.5rem;
+      color: var(--muted); font-size: 0.85rem;
+    }
+    .spinner {
+      width: 20px; height: 20px;
+      border: 2.5px solid var(--border);
+      border-top-color: var(--navy);
+      border-radius: 50%; animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin    { to { transform: rotate(360deg); } }
+    @keyframes fadeUp  { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed; bottom: 1.5rem; right: 1.5rem;
+      padding: 0.75rem 1.25rem; border-radius: 10px;
+      font-size: 0.85rem; font-weight: 600; color: white;
+      box-shadow: var(--shadow-lg); z-index: 9999;
+      display: none; animation: fadeUp 0.25s ease;
+    }
+    .toast.success { background: var(--teal); }
+    .toast.error   { background: #DC3545; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) { .cb-stats { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 600px) { .cb-stats { grid-template-columns: 1fr 1fr; } .form-row { flex-direction: column; } }
+  </style>
+  <script src="/js/premium-ui.js"></script>
+</head>
+<body data-page="cashback">
+    <!-- Floating Particle Background -->
+    <div class="floating-particles" aria-hidden="true">
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+<div id="navbar-placeholder"></div>
+<div id="toast-container"></div>
+
+<!-- ══════════════════════════════════════════════════ LAYOUT -->
+<div class="page-layout">
+  <div id="sidebar-placeholder"></div>
+
+  <!-- MAIN -->
+  <main class="main-content">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header-row">
+      <div>
+        <h1 style="font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:700;color:var(--navy);margin-bottom:0.25rem;">
+          💰 Cashback Manager
+        </h1>
+        <p style="font-size:0.88rem;color:var(--gray-600)">
+          Predict, track and reconcile all your cashback rewards in one place
+        </p>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="loadDashboard()">↻ Refresh</button>
+    </div>
+
+    <!-- STAT CARDS -->
+    <div class="cb-stats">
+      <div class="cb-stat teal">
+        <div class="cb-stat-icon">✅</div>
+        <div class="cb-stat-val"   id="s-received">₹0</div>
+        <div class="cb-stat-label">Total Received</div>
+      </div>
+      <div class="cb-stat gold">
+        <div class="cb-stat-icon">⏳</div>
+        <div class="cb-stat-val"   id="s-pending">0</div>
+        <div class="cb-stat-label">Pending</div>
+      </div>
+      <div class="cb-stat danger">
+        <div class="cb-stat-icon">🚨</div>
+        <div class="cb-stat-val"   id="s-overdue">0</div>
+        <div class="cb-stat-label">Overdue</div>
+      </div>
+      <div class="cb-stat navy">
+        <div class="cb-stat-icon">📉</div>
+        <div class="cb-stat-val"   id="s-underpaid">0</div>
+        <div class="cb-stat-label">Underpaid</div>
+      </div>
+    </div>
+
+    <!-- PREDICT CASHBACK -->
+    <div class="card" style="margin-bottom:1.5rem">
+      <div class="sec-heading">🔮 Predict Cashback</div>
+      <div class="form-row">
+        <div class="f-group">
+          <label class="f-label" for="p-amount">Amount (₹)</label>
+          <input type="number" id="p-amount" class="form-control" placeholder="e.g. 1500" min="1" />
+        </div>
+        <div class="f-group">
+          <label class="f-label" for="p-merchant">Merchant Name</label>
+          <input type="text" id="p-merchant" class="form-control" placeholder="Swiggy, Amazon, Flipkart..." />
+        </div>
+        <div class="f-group">
+          <label class="f-label" for="p-method">Payment Method</label>
+          <select id="p-method" class="form-control">
+            <option value="upi">UPI</option>
+            <option value="credit_card">Credit Card</option>
+            <option value="debit_card">Debit Card</option>
+            <option value="netbanking">Net Banking</option>
+            <option value="cash">Cash</option>
+          </select>
+        </div>
+        <div style="align-self:flex-end">
+          <button class="btn btn-primary" id="predictBtn" onclick="predictCashback()">
+            Predict →
+          </button>
+        </div>
+      </div>
+
+      <div class="predict-result" id="predict-result">
+        <div class="predict-result-label">Expected Cashback</div>
+        <div class="predict-result-amount" id="pr-amount">₹0</div>
+        <div class="predict-offer"   id="pr-offer"></div>
+        <div class="predict-summary" id="pr-summary"></div>
+        <div class="predict-actions">
+          <button class="btn btn-teal btn-sm" onclick="openTrackFromPredict()">
+            📌 Track This Cashback
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRACK CASHBACK -->
+    <div class="card" style="margin-bottom:1.5rem">
+      <div class="sec-heading">📌 Track a Cashback</div>
+
+      <div class="form-group">
+        <label class="f-label" style="display:block;margin-bottom:0.4rem">
+          Pick from Recent Transactions
+        </label>
+        <div style="display:flex;gap:0.6rem;align-items:center">
+          <select id="t-txn-select" class="form-control"
+                  onchange="fillFromTransaction()" style="flex:1">
+            <option value="">— Loading your transactions... —</option>
+          </select>
+          <button class="btn btn-ghost btn-sm"
+                  onclick="loadRecentTransactions()" style="white-space:nowrap">
+            ↻ Reload
+          </button>
+        </div>
+        <div class="txn-preview" id="t-txn-preview"></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="form-row">
+        <div class="f-group">
+          <label class="f-label" for="t-txnid">Transaction ID</label>
+          <input type="text" id="t-txnid" class="form-control"
+                 placeholder="Auto-filled above" readonly
+                 style="background:var(--gray-50);cursor:not-allowed" />
+        </div>
+        <div class="f-group">
+          <label class="f-label" for="t-offerid">Offer ID</label>
+          <input type="number" id="t-offerid" class="form-control"
+                 placeholder="From prediction" />
+        </div>
+        <div class="f-group">
+          <label class="f-label" for="t-expected">Expected Cashback (₹)</label>
+          <input type="number" id="t-expected" class="form-control"
+                 placeholder="From prediction" />
+        </div>
+        <div class="f-group">
+          <label class="f-label" for="t-by">Expected By</label>
+          <input type="date" id="t-by" class="form-control" />
+        </div>
+        <div style="align-self:flex-end">
+          <button class="btn btn-gold" id="trackBtn" onclick="trackCashback()">
+            Track →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRACKING DASHBOARD -->
+    <div class="card">
+      <div class="card-header" style="margin-bottom:1rem">
+        <div class="card-title">Cashback Tracker</div>
+        <span class="badge badge-navy" id="countBadge">0 records</span>
+      </div>
+
+      <div class="cb-tabs">
+        <button class="cb-tab active" id="tab-all"
+                onclick="switchTab('all')">All</button>
+        <button class="cb-tab" id="tab-pending"
+                onclick="switchTab('pending')">⏳ Pending</button>
+        <button class="cb-tab" id="tab-overdue"
+                onclick="switchTab('overdue')">🚨 Overdue</button>
+        <button class="cb-tab" id="tab-received"
+                onclick="switchTab('received')">✅ Received</button>
+        <button class="cb-tab" id="tab-issues"
+                onclick="switchTab('issues')">⚠️ Issues</button>
+      </div>
+
+      <div class="tracking-list" id="tracking-list">
+        <div class="spinner-wrap">
+          <div class="spinner"></div>
+          <span>Loading cashback records...</span>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ══════════════════════════════════════════════════ SCRIPTS -->
+<script src="/js/utils.js"></script>
+<script>
+  // ── Init navbar + sidebar ─────────────────────────────────────
+  if (!requireAuth()) throw new Error();
+  document.getElementById('navbar-placeholder').innerHTML = buildNavbar('Cashback');
+  document.getElementById('sidebar-placeholder').innerHTML = buildSidebar('Cashback');
+  loadNotifCount();
+
+  // ── Formatter ─────────────────────────────────────────────────
+  const fmt = v => '₹' + Number(v || 0).toLocaleString('en-IN', {
+    minimumFractionDigits: 2, maximumFractionDigits: 2
+  });
+
+  // ── State ─────────────────────────────────────────────────────
+  let allTracking = [];
+  let currentTab  = 'all';
+  let lastPredict = null;
+  let recentTxns  = [];
+
+  // ── Default expected-by date (3 days from now) ────────────────
+  (() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 3);
+    document.getElementById('t-by').value = d.toISOString().slice(0, 10);
+  })();
+
+  // ── PREDICT ──────────────────────────────────────────────────
+  async function predictCashback() {
+    const amount         = document.getElementById('p-amount').value;
+    const merchant_name  = document.getElementById('p-merchant').value.trim();
+    const payment_method = document.getElementById('p-method').value;
+
+    if (!amount || !merchant_name) {
+      showToast('Please fill in amount and merchant name', 'error');
+      return;
+    }
+
+    const btn = document.getElementById('predictBtn');
+    btn.textContent = 'Predicting…'; btn.disabled = true;
+
+    try {
+      const res  = await fetch('/api/cashback/predict', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + getToken()
+        },
+        body: JSON.stringify({
+          amount: parseFloat(amount), merchant_name, payment_method
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) { showToast(data.error || 'Prediction failed', 'error'); return; }
+
+      lastPredict = { ...data, amount: parseFloat(amount), merchant_name, payment_method };
+
+      document.getElementById('pr-amount').textContent  = fmt(data.expected_cashback);
+      document.getElementById('pr-offer').textContent   = data.offer_title ? '🏷️ ' + data.offer_title : '';
+      document.getElementById('pr-summary').textContent =
+        data.plain_english_summary || 'No active cashback offer found for this transaction.';
+      document.getElementById('predict-result').classList.add('show');
+
+      if (data.offer_id) {
+        document.getElementById('t-offerid').value  = data.offer_id;
+        document.getElementById('t-expected').value = data.expected_cashback;
+      }
+
+      showToast(
+        data.expected_cashback > 0 ? '✅ Cashback offer found!' : 'No offer matched this transaction',
+        data.expected_cashback > 0 ? 'success' : 'error'
+      );
+    } catch (e) {
+      showToast('Network error: ' + e.message, 'error');
+    } finally {
+      btn.textContent = 'Predict →'; btn.disabled = false;
+    }
+  }
+
+  function openTrackFromPredict() {
+    if (!lastPredict) return;
+    document.getElementById('t-offerid').value  = lastPredict.offer_id || '';
+    document.getElementById('t-expected').value = lastPredict.expected_cashback || '';
+    const field = document.getElementById('t-txnid');
+    field.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    field.style.outline = '2px solid var(--gold)';
+    setTimeout(() => field.style.outline = '', 2000);
+  }
+
+  // ── LOAD RECENT TRANSACTIONS ──────────────────────────────────
+  async function loadRecentTransactions() {
+    const sel = document.getElementById('t-txn-select');
+    sel.innerHTML = '<option value="">— Loading... —</option>';
+    try {
+      const res  = await fetch('/api/transactions?limit=20&type=debit', {
+        headers: { 'Authorization': 'Bearer ' + getToken() }
+      });
+      const data = await res.json();
+      recentTxns = Array.isArray(data) ? data : [];
+      if (!recentTxns.length) {
+        sel.innerHTML = '<option value="">— No transactions found —</option>';
+        return;
+      }
+      sel.innerHTML = '<option value="">— Select a transaction —</option>' +
+        recentTxns.map(t => {
+          const date = new Date(t.transaction_date)
+            .toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+          const name = t.merchant_name || t.decoded_description
+                    || t.raw_description || 'Unknown';
+          const amt  = '₹' + parseFloat(t.amount).toLocaleString('en-IN');
+          return `<option value="${t.id}">#${t.id} · ${date} · ${amt} · ${name}</option>`;
+        }).join('');
+    } catch {
+      sel.innerHTML = '<option value="">— Failed to load —</option>';
+    }
+  }
+
+  function fillFromTransaction() {
+    const id      = document.getElementById('t-txn-select').value;
+    const preview = document.getElementById('t-txn-preview');
+    if (!id) {
+      document.getElementById('t-txnid').value = '';
+      preview.classList.remove('show');
+      return;
+    }
+    const txn = recentTxns.find(t => t.id == id);
+    if (!txn) return;
+
+    document.getElementById('t-txnid').value = txn.id;
+
+    const date = new Date(txn.transaction_date)
+      .toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+    const name = txn.merchant_name || txn.decoded_description || 'Transaction';
+    const amt  = '₹' + parseFloat(txn.amount).toLocaleString('en-IN');
+
+    preview.classList.add('show');
+    preview.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;
+                  flex-wrap:wrap;gap:0.5rem">
+        <div>
+          <strong>${name}</strong>
+          <span class="badge badge-navy" style="margin-left:0.4rem;font-size:0.68rem">
+            ${txn.category || 'other'}
+          </span><br>
+          <span style="font-size:0.75rem;color:var(--gray-400)">
+            ${date} · ${txn.payment_method || 'upi'} · ID:
+            <strong style="color:var(--navy)">${txn.id}</strong>
+          </span>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:1rem;font-weight:700;color:var(--navy)">${amt}</div>
+          ${txn.cashback_status
+            ? `<div style="font-size:0.72rem;color:var(--gold)">
+                 Cashback: ${txn.cashback_status}
+               </div>`
+            : ''}
+        </div>
+      </div>`;
+
+    if (!lastPredict && txn.merchant_name && txn.payment_method) {
+      document.getElementById('p-amount').value   = txn.amount;
+      document.getElementById('p-merchant').value = txn.merchant_name;
+      document.getElementById('p-method').value   = txn.payment_method || 'upi';
+      predictCashback();
+    }
+  }
+
+  // ── TRACK ─────────────────────────────────────────────────────
+  async function trackCashback() {
+    const transaction_id    = document.getElementById('t-txnid').value.trim();
+    const offer_id          = document.getElementById('t-offerid').value;
+    const expected_cashback = document.getElementById('t-expected').value;
+    const expected_by       = document.getElementById('t-by').value;
+
+    if (!transaction_id || !offer_id) {
+      showToast('Transaction ID and Offer ID are required', 'error');
+      return;
+    }
+
+    const btn = document.getElementById('trackBtn');
+    btn.textContent = 'Tracking…'; btn.disabled = true;
+
+    try {
+      const res  = await fetch('/api/cashback/track', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + getToken()
+        },
+        body: JSON.stringify({
+          transaction_id,
+          offer_id: parseInt(offer_id),
+          expected_cashback: parseFloat(expected_cashback) || 0,
+          expected_by: expected_by || null
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) { showToast(data.error || 'Tracking failed', 'error'); return; }
+
+      showToast('✅ Cashback tracked successfully!');
+      document.getElementById('t-txnid').value    = '';
+      document.getElementById('t-offerid').value  = '';
+      document.getElementById('t-expected').value = '';
+      document.getElementById('t-txn-select').value = '';
+      document.getElementById('t-txn-preview').classList.remove('show');
+      loadDashboard();
+    } catch (e) {
+      showToast('Network error: ' + e.message, 'error');
+    } finally {
+      btn.textContent = 'Track →'; btn.disabled = false;
+    }
+  }
+
+  // ── UPDATE ACTUAL CASHBACK ────────────────────────────────────
+  async function updateCashback(transaction_id, inputEl, btnEl) {
+    const actual_cashback = parseFloat(inputEl.value);
+    if (isNaN(actual_cashback) || actual_cashback < 0) {
+      showToast('Enter a valid amount', 'error'); return;
+    }
+    btnEl.disabled = true; btnEl.textContent = 'Saving…';
+    try {
+      const res  = await fetch('/api/cashback/update', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + getToken()
+        },
+        body: JSON.stringify({ transaction_id, actual_cashback })
+      });
+      const data = await res.json();
+      if (!res.ok) { showToast(data.error || 'Update failed', 'error'); return; }
+      showToast('💰 Cashback updated!');
+      loadDashboard();
+    } catch (e) {
+      showToast('Network error: ' + e.message, 'error');
+    } finally {
+      btnEl.disabled = false; btnEl.textContent = 'Save';
+    }
+  }
+
+  // ── LOAD DASHBOARD ────────────────────────────────────────────
+  async function loadDashboard() {
+    document.getElementById('tracking-list').innerHTML =
+      '<div class="spinner-wrap"><div class="spinner"></div>' +
+      '<span>Loading cashback records...</span></div>';
+    try {
+      const res  = await fetch('/api/cashback/dashboard', {
+        headers: { 'Authorization': 'Bearer ' + getToken() }
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        document.getElementById('tracking-list').innerHTML =
+          '<div class="empty-state"><div class="empty-state-icon">📭</div>' +
+          '<p>Failed to load cashback data.</p></div>';
+        return;
+      }
+
+      allTracking = data.tracking || [];
+      const c     = data.counts  || {};
+
+      const totalReceived = allTracking
+        .filter(t => t.status === 'received')
+        .reduce((s, t) => s + (parseFloat(t.actual_cashback) || 0), 0);
+
+      document.getElementById('s-received').textContent  = fmt(totalReceived);
+      document.getElementById('s-pending').textContent   = c.pending  || 0;
+      document.getElementById('s-overdue').textContent   = c.overdue  || 0;
+      document.getElementById('s-underpaid').textContent =
+        (c.underpaid || 0) + (c.not_received || 0);
+
+      renderTab(currentTab);
+    } catch {
+      document.getElementById('tracking-list').innerHTML =
+        '<div class="empty-state"><div class="empty-state-icon">⚠️</div>' +
+        '<p>Network error. Please refresh.</p></div>';
+    }
+  }
+
+  // ── TABS ──────────────────────────────────────────────────────
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.cb-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    renderTab(tab);
+  }
+
+  // ── RENDER ITEMS ──────────────────────────────────────────────
+  function renderTab(tab) {
+    let items = allTracking;
+    if (tab === 'pending')  items = allTracking.filter(t => t.status === 'pending' && !t.is_overdue);
+    if (tab === 'overdue')  items = allTracking.filter(t => t.is_overdue);
+    if (tab === 'received') items = allTracking.filter(t => t.status === 'received');
+    if (tab === 'issues')   items = allTracking.filter(t =>
+      t.status === 'underpaid' || t.status === 'not_received');
+
+    document.getElementById('countBadge').textContent =
+      items.length + ' record' + (items.length !== 1 ? 's' : '');
+
+    const el = document.getElementById('tracking-list');
+    if (!items.length) {
+      el.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-state-icon">📭</div>
+          <h3>No records found</h3>
+          <p>No cashback records match this filter. Start by predicting and tracking above.</p>
+        </div>`;
+      return;
+    }
+
+    const iconMap = {
+      received:    '✅', pending:     '⏳',
+      underpaid:   '⚠️', not_received:'❌', overdue: '🚨'
+    };
+    const badgeMap = {
+      received:    'badge-received',  pending:     'badge-pending',
+      underpaid:   'badge-underpaid', not_received:'badge-not_received'
+    };
+    const colorMap = {
+      received: 'green', underpaid: 'gold', not_received: 'danger', pending: 'gray'
+    };
+
+    el.innerHTML = items.map(item => {
+      const status      = item.is_overdue ? 'overdue' : item.status;
+      const icon        = iconMap[status]    || '⏳';
+      const badgeCls    = item.is_overdue
+        ? 'badge-overdue'
+        : (badgeMap[item.status] || 'badge-pending');
+      const badgeLabel  = item.is_overdue
+        ? 'Overdue'
+        : item.status.replace('_', ' ');
+      const actualColor = item.is_overdue
+        ? 'danger'
+        : (colorMap[item.status] || 'gray');
+      const merchant    = item.merchant_name || item.raw_description
+                       || ('Txn #' + item.transaction_id);
+      const expBy       = item.expected_by
+        ? new Date(item.expected_by).toLocaleDateString('en-IN',
+            { day:'2-digit', month:'short', year:'numeric' })
+        : '—';
+      const actualDisplay = item.actual_cashback !== null
+        ? `<div class="ti-actual ${actualColor}">${fmt(item.actual_cashback)}</div>`
+        : `<div class="ti-actual gray">Pending</div>`;
+      const updateSection =
+        (item.status === 'pending' || item.status === 'underpaid')
+        ? `<div class="update-inline">
+             <input type="number"
+                    id="upd-${item.transaction_id}"
+                    class="form-control"
+                    placeholder="Actual ₹"
+                    min="0" step="0.01" />
+             <button class="btn btn-teal btn-sm"
+                     id="upd-btn-${item.transaction_id}"
+                     onclick="updateCashback(
+                       '${item.transaction_id}',
+                       document.getElementById('upd-${item.transaction_id}'),
+                       this)">
+               Save
+             </button>
+           </div>`
+        : '';
+
+      return `
+        <div class="tracking-item ${item.is_overdue ? 'overdue' : ''}">
+          <div class="ti-icon">${icon}</div>
+          <div class="ti-main">
+            <div class="ti-title">${merchant}</div>
+            <div class="ti-sub">
+              ${item.offer_title || 'Offer #' + item.offer_id}
+              &nbsp;·&nbsp; Expected by: ${expBy}
+            </div>
+            <div style="margin-top:0.35rem">
+              <span class="badge ${badgeCls}">${badgeLabel}</span>
+            </div>
+          </div>
+          <div class="ti-amounts">
+            <div class="ti-expected">Expected: ${fmt(item.expected_cashback)}</div>
+            ${actualDisplay}
+          </div>
+          ${updateSection}
+        </div>`;
+    }).join('');
+  }
+
+  // ── INIT ──────────────────────────────────────────────────────
+  loadDashboard();
+  loadRecentTransactions();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Login � Artha Sarvyan</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/glass.css" />
+  <link rel="stylesheet" href="/css/enhancements.css" />
+  <style>
+    body { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:1rem; }
+    .auth-wrap { width:100%; max-width:420px; }
+    .auth-logo { text-align:center; margin-bottom:2rem; }
+    .logo-text { font-size:2rem; font-weight:900; background:linear-gradient(135deg,#6366f1,#a78bfa); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .admin-badge { display:inline-block; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.3); color:#ef4444; font-size:0.75rem; font-weight:700; padding:0.2rem 0.75rem; border-radius:20px; margin-top:0.4rem; letter-spacing:0.05em; }
+    .tab-row { display:flex; background:var(--dark); border-radius:10px; padding:3px; margin-bottom:1.5rem; gap:3px; }
+    .tab-btn { flex:1; padding:0.6rem; border:none; border-radius:8px; font-size:0.85rem; font-weight:600; cursor:pointer; font-family:inherit; color:var(--muted); background:transparent; transition:all 0.2s; }
+    .tab-btn.active { background:var(--primary); color:white; }
+    .panel { display:none; }
+    .panel.active { display:block; }
+    .input-wrap { position:relative; margin-bottom:1rem; }
+    .input-icon { position:absolute; left:0.9rem; top:50%; transform:translateY(-50%); pointer-events:none; }
+    .auth-input { width:100%; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:10px; padding:0.8rem 0.9rem 0.8rem 2.5rem; color:var(--text); font-size:0.9rem; font-family:inherit; transition:all 0.2s; }
+    .auth-input:focus { outline:none; border-color:var(--primary); background:rgba(99,102,241,0.08); }
+    .auth-input::placeholder { color:rgba(148,163,184,0.5); }
+    .btn-auth { width:100%; padding:0.9rem; border-radius:10px; border:none; background:linear-gradient(135deg,#6366f1,#4f46e5); color:white; font-size:0.95rem; font-weight:700; cursor:pointer; font-family:inherit; margin-top:0.25rem; transition:all 0.2s; }
+    .btn-auth:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(99,102,241,0.4); }
+    .btn-auth:disabled { opacity:0.6; cursor:not-allowed; transform:none; }
+    .secret-note { font-size:0.78rem; color:var(--muted); text-align:center; margin-top:1rem; padding:0.6rem; background:rgba(245,158,11,0.06); border:1px solid rgba(245,158,11,0.2); border-radius:8px; }
+  </style>
+  <script src="/js/premium-ui.js"></script>
+</head>
+<body>
+    <!-- Floating Particle Background -->
+    <div class="floating-particles" aria-hidden="true">
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+<div id="toast-container"></div>
+<div class="auth-wrap">
+  <div class="auth-logo">
+    <div class="logo-text">Artha Sarvyan</div>
+    <div class="admin-badge">??? ADMIN PORTAL</div>
+  </div>
+  <div class="card">
+    <div class="tab-row">
+      <button class="tab-btn active" id="tab-login-btn" onclick="switchTab('login')">Login</button>
+      <button class="tab-btn" id="tab-reg-btn" onclick="switchTab('register')">Register Admin</button>
+    </div>
+    <!-- LOGIN -->
+    <div id="panel-login" class="panel active">
+      <div class="input-wrap">
+        <span class="input-icon">??</span>
+        <input type="email" id="l-email" class="auth-input" placeholder="Admin email" />
+      </div>
+      <div class="input-wrap">
+        <span class="input-icon">??</span>
+        <input type="password" id="l-pass" class="auth-input" placeholder="Password"
+               onkeydown="if(event.key==='Enter')doLogin()" />
+      </div>
+      <button class="btn-auth" id="login-btn" onclick="doLogin()">Login to Admin Panel ?</button>
+    </div>
+    <!-- REGISTER -->
+    <div id="panel-register" class="panel">
+      <div class="input-wrap">
+        <span class="input-icon">??</span>
+        <input type="text" id="r-name" class="auth-input" placeholder="Full name" />
+      </div>
+      <div class="input-wrap">
+        <span class="input-icon">??</span>
+        <input type="email" id="r-email" class="auth-input" placeholder="Admin email" />
+      </div>
+      <div class="input-wrap">
+        <span class="input-icon">??</span>
+        <input type="password" id="r-pass" class="auth-input" placeholder="Password (min 6 chars)" />
+      </div>
+      <div class="input-wrap">
+        <span class="input-icon">??</span>
+        <input type="password" id="r-secret" class="auth-input" placeholder="Admin secret key" />
+      </div>
+      <button class="btn-auth" id="reg-btn" onclick="doRegister()">Create Admin Account ?</button>
+      <div class="secret-note">?? Admin secret key is required. Contact your system administrator.</div>
+    </div>
+  </div>
+</div>
+<script src="/js/utils.js"></script>
+<script>
+// Redirect if already logged in as admin
+const adminToken = localStorage.getItem('admin_token');
+if (adminToken) window.location.href = '/pages/legacy-admin.html';
+const switchTab = (tab) => {
+  document.getElementById('tab-login-btn').classList.toggle('active', tab === 'login');
+  document.getElementById('tab-reg-btn').classList.toggle('active', tab === 'register');
+  document.getElementById('panel-login').classList.toggle('active', tab === 'login');
+  document.getElementById('panel-register').classList.toggle('active', tab === 'register');
+};
+const doLogin = async () => {
+  const email    = document.getElementById('l-email').value.trim();
+  const password = document.getElementById('l-pass').value;
+  const btn      = document.getElementById('login-btn');
+  if (!email || !password) return showToast('Email and password are required.', 'error');
+  btn.textContent = 'Logging in...'; btn.disabled = true;
+  try {
+    const res  = await fetch('/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    localStorage.setItem('admin_token', data.token);
+    localStorage.setItem('admin_user',  JSON.stringify(data.admin));
+    window.location.href = '/pages/legacy-admin.html';
+  } catch (e) {
+    showToast(e.message, 'error');
+    btn.textContent = 'Login to Admin Panel ?'; btn.disabled = false;
+  }
+};
+const doRegister = async () => {
+  const name   = document.getElementById('r-name').value.trim();
+  const email  = document.getElementById('r-email').value.trim();
+  const pass   = document.getElementById('r-pass').value;
+  const secret = document.getElementById('r-secret').value;
+  const btn    = document.getElementById('reg-btn');
+  if (!name || !email || !pass || !secret) return showToast('All fields are required.', 'error');
+  if (pass.length < 6) return showToast('Password must be at least 6 characters.', 'error');
+  btn.textContent = 'Creating...'; btn.disabled = true;
+  try {
+    const res  = await fetch('/api/admin/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email, password: pass, admin_secret: secret })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    localStorage.setItem('admin_token', data.token);
+    localStorage.setItem('admin_user',  JSON.stringify(data.admin));
+    showToast('Admin account created!');
+    setTimeout(() => window.location.href = '/pages/legacy-admin.html', 800);
+  } catch (e) {
+    showToast(e.message, 'error');
+    btn.textContent = 'Create Admin Account ?'; btn.disabled = false;
+  }
+};
+</script>
+</body>
+</html>

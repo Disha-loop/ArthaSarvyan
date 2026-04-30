@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Insights � Artha Sarvyan</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/glass.css" />
+  <link rel="stylesheet" href="/css/enhancements.css" />
+  <script src="../js/sidebar-toggle.js"></script>
+  <script src="../js/theme-toggle.js"></script>
+  <script src="../js/settings-toggle.js"></script>
+  <script src="/js/chart.min.js"></script>
+  <script src="/js/premium-ui.js"></script>
+  <style>
+    /* ═══════════════════════════════════════════════════════════════
+       Artha Sarvyan PREMIUM UI SYSTEM - INSIGHTS ADVANCED EFFECTS
+       ═══════════════════════════════════════════════════════════════ */
+
+    .tab-pills{
+      display:flex;gap:0.5rem;background:var(--card);border:1px solid var(--border);
+      border-radius:14px;padding:5px;margin-bottom:1.5rem;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+    .pill{
+      flex:1;padding:0.55rem;border:none;border-radius:10px;font-size:0.85rem;
+      font-weight:600;cursor:pointer;transition:all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      font-family:inherit;color:var(--muted);background:transparent;text-align:center;
+      position: relative;overflow: hidden;
+    }
+    .pill::before {
+      content: '';position: absolute;top: 0;left: -100%;width: 100%;height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s ease;
+    }
+    .pill:hover::before { left: 100%; }
+    .pill.active{
+      background:var(--primary);color:white;
+      box-shadow:0 8px 24px rgba(99,102,241,0.4);
+      transform: translateY(-2px);
+    }
+    .tab-panel{display:none}.tab-panel.active{display:block}
+    
+    .metric-row{
+      display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem
+    }
+    .metric-card{
+      background:var(--card);border:1px solid var(--border);border-radius:14px;
+      padding:1rem;text-align:center;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;overflow: hidden;
+      backdrop-filter: blur(10px);
+    }
+    .metric-card::before {
+      content: '';position: absolute;top: 0;left: 0;right: 0;bottom: 0;
+      background: linear-gradient(135deg, var(--gradient-info));
+      opacity: 0;transition: opacity 0.3s ease;border-radius: inherit;
+    }
+    .metric-card:hover {
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.15);
+    }
+    .metric-card:hover::before { opacity: 0.05; }
+    
+    .metric-icon{
+      font-size:1.5rem;margin-bottom:0.3rem;position: relative;z-index: 1;
+      transition: transform 0.3s ease;
+    }
+    .metric-card:hover .metric-icon { transform: scale(1.1) rotate(5deg); }
+    
+    .metric-label{
+      font-size:0.72rem;color:var(--muted);text-transform:uppercase;
+      letter-spacing:0.05em;margin-bottom:0.3rem;position: relative;z-index: 1;
+    }
+    .metric-value{
+      font-size:1.2rem;font-weight:700;position: relative;z-index: 1;
+    }
+    
+    .cat-bar-item{
+      display:flex;align-items:center;gap:0.75rem;margin-bottom:0.85rem;
+      transition: all 0.3s ease;border-radius: 8px;margin: 0 -0.5rem 0.85rem;
+      padding: 0.5rem;
+    }
+    .cat-bar-item:hover {
+      background: var(--gray-50);transform: translateX(4px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    
+    .cat-bar-label{font-size:0.82rem;width:90px;flex-shrink:0;color:var(--text)}
+    .cat-bar-track{
+      flex:1;height:8px;background:rgba(255,255,255,0.06);border-radius:100px;
+      overflow:hidden;position: relative;
+    }
+    .cat-bar-fill{
+      height:100%;border-radius:100px;transition:width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;overflow: hidden;
+    }
+    .cat-bar-fill::before {
+      content: '';position: absolute;top: 0;left: 0;right: 0;bottom: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      animation: shimmer 2s infinite;
+    }
+    
+    .cat-bar-amount{
+      font-size:0.8rem;font-weight:600;width:70px;text-align:right;flex-shrink:0
+    }
+    
+    .insight-item{
+      display:flex;align-items:flex-start;gap:0.75rem;padding:1rem;
+      border-radius:12px;margin-bottom:0.75rem;border:1px solid;
+      transition: all 0.3s ease;position: relative;overflow: hidden;
+    }
+    .insight-item::before {
+      content: '';position: absolute;top: 0;left: 0;right: 0;bottom: 0;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0));
+      opacity: 0;transition: opacity 0.3s ease;border-radius: inherit;
+    }
+    .insight-item:hover {
+      transform: translateY(-2px);box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    }
+    .insight-item:hover::before { opacity: 1; }
+    
+    .locked-card{
+      background:rgba(99,102,241,0.05);border:1px dashed rgba(99,102,241,0.3);
+      border-radius:14px;padding:1.5rem;text-align:center;margin-bottom:1rem;
+      position: relative;overflow: hidden;
+      backdrop-filter: blur(10px);
+    }
+    .locked-card::before {
+      content: '';position: absolute;top: 0;left: -100%;width: 100%;height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.2), transparent);
+      animation: holographicSweep 3s ease-in-out infinite;
+    }
+    
+    .savings-hero{
+      background:linear-gradient(135deg,rgba(16,185,129,0.12),rgba(6,182,212,0.08));
+      border:1px solid rgba(16,185,129,0.2);border-radius:16px;padding:1.5rem;
+      margin-bottom:1.5rem;text-align:center;
+      position: relative;overflow: hidden;
+      backdrop-filter: blur(20px);
+    }
+    .savings-hero::before {
+      content: '';position: absolute;top: 0;left: 0;right: 0;bottom: 0;
+      background: linear-gradient(45deg, 
+        rgba(16, 185, 129, 0.1), 
+        rgba(6, 182, 212, 0.1), 
+        rgba(16, 185, 129, 0.1));
+      background-size: 400% 400%;
+      animation: holographicShift 4s ease-in-out infinite;
+    }
+
+    /* Dark Mode Enhancements */
+    [data-theme="dark"] .metric-card {
+      background: #334155;border-color: #475569;
+    }
+    [data-theme="dark"] .metric-card:hover {
+      background: #475569;box-shadow: 0 16px 32px rgba(0, 0, 0, 0.3);
+    }
+    [data-theme="dark"] .cat-bar-item:hover {
+      background: #334155;
+    }
+    [data-theme="dark"] .tab-pills {
+      background: #334155;border-color: #475569;
+    }
+  </style>
+</head>
+<body data-page="insights">
+<div id="toast-container"></div>
+<div id="navbar-placeholder"></div>
+
+<!-- Floating Particle Background System -->
+<div class="floating-particles">
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+</div>
+
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <div class="page-title text-gradient breathing">💡 Smart Insights</div>
+      <div style="color:var(--muted);font-size:0.85rem" class="status-indicator">
+        <span class="status-dot"></span>
+        AI-powered analysis of your finances
+      </div>
+    </div>
+    <button class="btn btn-outline btn-sm morph-btn micro-bounce" onclick="loadAll()">🔄 Refresh</button>
+  </div>
+
+  <!-- Summary Metrics -->
+  <div class="metric-row" id="metrics-row">
+    <div class="metric-card animate-card animate-stagger-1 magnetic card-3d"><div class="metric-icon">💰</div><div class="metric-label">Income</div><div class="metric-value" style="color:var(--success)" id="m-income">₹</div></div>
+    <div class="metric-card animate-card animate-stagger-2 magnetic card-3d"><div class="metric-icon">💸</div><div class="metric-label">Spent</div><div class="metric-value" style="color:var(--danger)" id="m-spent">₹</div></div>
+    <div class="metric-card animate-card animate-stagger-3 magnetic card-3d"><div class="metric-icon">💎</div><div class="metric-label">Savings</div><div class="metric-value" style="color:var(--primary)" id="m-savings">₹</div></div>
+    <div class="metric-card animate-card animate-stagger-4 magnetic card-3d"><div class="metric-icon">📊</div><div class="metric-label">Save Rate</div><div class="metric-value" id="m-rate">%</div></div>
+  </div>
+
+  <!-- 3-Tab Pills -->
+  <div class="tab-pills">
+    <button class="pill active" onclick="switchPill('spending')">?? Spending</button>
+    <button class="pill" onclick="switchPill('trends')">?? Trends</button>
+    <button class="pill" onclick="switchPill('categories')">?? Categories</button>
+  </div>
+
+  <!-- SPENDING TAB -->
+  <div id="tab-spending" class="tab-panel active">
+    <!-- AI Monthly Report -->
+    <div id="monthly-report-card" style="margin-bottom:1.5rem"></div>
+    <!-- Insights list -->
+    <div id="insights-list"><div class="spinner"></div></div>
+  </div>
+
+  <!-- TRENDS TAB -->
+  <div id="tab-trends" class="tab-panel">
+    <div class="savings-hero">
+      <div style="font-size:0.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.5rem">This Month's Savings</div>
+      <div style="font-size:2.5rem;font-weight:800;color:var(--success)" id="trend-savings">�</div>
+      <div style="font-size:0.85rem;color:var(--muted);margin-top:0.3rem" id="trend-savings-rate">�</div>
+    </div>
+    <div class="card" style="margin-bottom:1.5rem">
+      <div style="font-weight:700;margin-bottom:1rem">?? Monthly Spending Trend</div>
+      <canvas id="trend-chart" height="180"></canvas>
+    </div>
+    <!-- Locked predictive insights -->
+    <div id="predictive-section"></div>
+  </div>
+
+  <!-- CATEGORIES TAB -->
+  <div id="tab-categories" class="tab-panel">
+    <div class="grid-2" style="gap:1.5rem">
+      <div class="card">
+        <div style="font-weight:700;margin-bottom:1rem">Spending Breakdown</div>
+        <canvas id="donut-chart" height="220"></canvas>
+      </div>
+      <div class="card">
+        <div style="font-weight:700;margin-bottom:1rem">By Category</div>
+        <div id="cat-bars"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/utils.js"></script>
+<script>
+if (!requireAuth()) throw new Error();
+document.getElementById('navbar-placeholder').innerHTML = buildNavbar('');
+loadNotifCount();
+
+let donutChart, trendChart;
+const typeColors = {
+  critical: { bg:'rgba(239,68,68,0.08)', border:'var(--danger)' },
+  warning:  { bg:'rgba(245,158,11,0.08)', border:'var(--warning)' },
+  success:  { bg:'rgba(16,185,129,0.08)', border:'var(--success)' },
+  info:     { bg:'rgba(99,102,241,0.08)', border:'var(--primary)' },
+  ai:       { bg:'rgba(99,102,241,0.05)', border:'rgba(99,102,241,0.3)' }
+};
+
+const switchPill = (tab) => {
+  document.querySelectorAll('.pill').forEach((p, i) => p.classList.toggle('active', ['spending','trends','categories'][i] === tab));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+};
+
+const loadAll = async () => {
+  try {
+    const [data, summary] = await Promise.all([api('GET', '/insights'), api('GET', '/transactions/summary')]);
+    const { insights } = data;
+    const s = data.summary || {};
+
+    document.getElementById('m-income').textContent  = formatINR(s.income);
+    document.getElementById('m-spent').textContent   = formatINR(s.expenses);
+    document.getElementById('m-savings').textContent = formatINR(s.savings);
+    const rateEl = document.getElementById('m-rate');
+    rateEl.textContent = s.savings_rate + '%';
+    rateEl.style.color = s.savings_rate >= 30 ? 'var(--success)' : s.savings_rate >= 15 ? 'var(--warning)' : 'var(--danger)';
+
+    // Trends
+    document.getElementById('trend-savings').textContent = formatINR(s.savings);
+    document.getElementById('trend-savings-rate').textContent = `${s.savings_rate}% savings rate this month`;
+
+    // Insights list
+    const container = document.getElementById('insights-list');
+    if (!insights.length) { container.innerHTML = '<div class="alert alert-success">? No issues detected. Your finances look healthy!</div>'; }
+    else {
+      container.innerHTML = insights.map(ins => {
+        const c = typeColors[ins.type] || typeColors.info;
+        return `<div class="insight-item" style="background:${c.bg};border-color:${c.border}">
+          <span style="font-size:1.3rem;flex-shrink:0">${ins.icon || '??'}</span>
+          <div style="flex:1">
+            <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.25rem">${ins.title}</div>
+            <div style="font-size:0.83rem;color:var(--muted);line-height:1.6">${ins.message}</div>
+          </div>
+          ${ins.type === 'ai' ? '<span class="badge badge-blue" style="flex-shrink:0;font-size:0.7rem">?? AI</span>' : ''}
+        </div>`;
+      }).join('');
+    }
+
+    // Categories
+    const cats = summary.by_category || [];
+    const maxSpend = Math.max(...cats.map(c => parseFloat(c.total)), 1);
+    const colors = ['#6366f1','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#f97316','#84cc16'];
+
+    if (donutChart) donutChart.destroy();
+    donutChart = new Chart(document.getElementById('donut-chart'), {
+      type: 'doughnut',
+      data: { labels: cats.map(c => c.category), datasets: [{ data: cats.map(c => c.total), backgroundColor: colors, borderWidth: 0, hoverOffset: 8 }] },
+      options: { plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 11 }, boxWidth: 10, padding: 8 } } }, cutout: '65%' }
+    });
+
+    document.getElementById('cat-bars').innerHTML = cats.slice(0, 8).map((c, i) => `
+      <div class="cat-bar-item">
+        <div class="cat-bar-label">${c.category}</div>
+        <div class="cat-bar-track"><div class="cat-bar-fill" style="width:${(parseFloat(c.total)/maxSpend*100).toFixed(1)}%;background:${colors[i%colors.length]}"></div></div>
+        <div class="cat-bar-amount" style="color:${colors[i%colors.length]}">${formatINR(c.total)}</div>
+      </div>`).join('');
+
+  } catch(e) { showToast(e.message, 'error'); }
+
+  // Monthly AI report
+  try {
+    const data = await api('GET', '/starter/monthly-report');
+    if (data.ai_summary) {
+      document.getElementById('monthly-report-card').innerHTML = `<div style="background:rgba(99,102,241,0.06);border:1px solid rgba(99,102,241,0.2);border-radius:14px;padding:1.25rem;margin-bottom:1.5rem">
+        <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.75rem"><span style="font-size:1.1rem">??</span><span style="font-weight:700;font-size:0.9rem">AI Monthly Summary</span><span class="badge badge-blue" style="font-size:0.7rem">Starter</span></div>
+        <p style="color:var(--text);font-size:0.88rem;line-height:1.7;margin:0">${data.ai_summary}</p>
+      </div>`;
+    }
+  } catch(e) {}
+
+  // Predictive insights (Plus locked)
+  try {
+    await api('GET', '/plan/current').then(plan => {
+      if (plan.plan === 'free' || plan.plan === 'starter') {
+        document.getElementById('predictive-section').innerHTML = `<div class="locked-card">
+          <div style="font-size:2rem;margin-bottom:0.75rem">??</div>
+          <div style="font-weight:700;margin-bottom:0.5rem">Predictive Insights</div>
+          <div style="color:var(--muted);font-size:0.85rem;margin-bottom:1rem">See where your finances are headed next month. Available on Plus plan.</div>
+          <a href="/pages/subscriptions.html" class="btn btn-primary btn-sm">Upgrade to Plus � ?199/mo</a>
+        </div>`;
+      }
+    });
+  } catch(e) {}
+};
+
+loadAll();
+</script>
+<script src="/js/ai-suggestions.js"></script>
+</body>
+</html>
+
+

@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demat Transfer — Artha Sarvyan</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/glass.css" />
+  <link rel="stylesheet" href="/css/enhancements.css" />
+  <script src="../js/sidebar-toggle.js"></script>
+  <script src="../js/theme-toggle.js"></script>
+  <script src="../js/settings-toggle.js"></script>
+  <script src="/js/chart.min.js"></script>
+  <style>
+    .holding-row{display:flex;align-items:center;justify-content:space-between;padding:0.9rem 1rem;border:1px solid var(--border);border-radius:10px;margin-bottom:0.6rem;gap:1rem;flex-wrap:wrap;transition:all 0.2s}
+    .holding-row:hover{border-color:rgba(99,102,241,0.35);background:rgba(99,102,241,0.03)}
+    .holding-symbol{font-size:1rem;font-weight:800;color:var(--primary)}
+    .holding-name{font-size:0.78rem;color:var(--muted);margin-top:2px}
+    .pl-positive{color:var(--success);font-weight:700}
+    .pl-negative{color:var(--danger);font-weight:700}
+    .transfer-row{padding:0.85rem 1rem;border:1px solid var(--border);border-radius:10px;margin-bottom:0.6rem;font-size:0.85rem}
+    .status-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:50px;font-size:0.72rem;font-weight:700}
+    .status-initiated{background:rgba(245,158,11,0.15);color:#fbbf24}
+    .status-completed{background:rgba(16,185,129,0.15);color:#34d399}
+    .status-failed{background:rgba(239,68,68,0.15);color:#f87171}
+    .status-processing{background:rgba(99,102,241,0.15);color:#a78bfa}
+    .account-card{padding:1rem;border:1px solid var(--border);border-radius:10px;margin-bottom:0.75rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem}
+    .depository-badge{padding:3px 10px;border-radius:50px;font-size:0.72rem;font-weight:700}
+    .nsdl{background:rgba(99,102,241,0.15);color:#a78bfa}
+    .cdsl{background:rgba(16,185,129,0.15);color:#34d399}
+    .stat-pill{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:0.75rem 1rem;text-align:center}
+    .stat-pill .val{font-size:1.3rem;font-weight:800}
+    .stat-pill .lbl{font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-top:2px}
+  </style>
+  <script src="/js/premium-ui.js"></script>
+</head>
+<body data-page="demat">
+    <!-- Floating Particle Background -->
+    <div class="floating-particles" aria-hidden="true">
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+<div id="toast-container"></div>
+<div id="navbar-placeholder"></div>
+<div class="page-layout"><div id="sidebar-placeholder"></div><div class="main-content"><div class="page-container">
+
+  <div class="page-header">
+    <div>
+      <div class="page-title">📈 Demat Transfer</div>
+      <div style="font-size:0.85rem;color:var(--muted);margin-top:4px">NSDL / CDSL depository integration — link account, view holdings, transfer shares</div>
+    </div>
+    <button class="btn btn-primary" onclick="openModal('link-modal')">+ Link Demat Account</button>
+  </div>
+
+  <!-- Portfolio Summary -->
+  <div id="portfolio-summary" style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem"></div>
+
+  <div class="grid-2" style="gap:1.5rem;align-items:start">
+
+    <!-- LEFT: Accounts + Holdings -->
+    <div>
+      <!-- Linked Accounts -->
+      <div class="card" style="margin-bottom:1.25rem">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+          <div class="card-title">🏦 Linked Demat Accounts</div>
+          <button class="btn btn-outline btn-sm" onclick="loadAccounts()">↻ Refresh</button>
+        </div>
+        <div id="accounts-list">
+          <div style="color:var(--muted);font-size:0.85rem;text-align:center;padding:1rem">
+            No accounts linked. Click "+ Link Demat Account" to get started.
+          </div>
+        </div>
+        <div style="margin-top:0.75rem;padding:0.75rem;background:rgba(99,102,241,0.06);border-radius:8px;font-size:0.78rem;color:var(--muted)">
+          💡 Use DP ID <strong>IN300476</strong> (NSDL) or <strong>IN302269</strong> (CDSL) to load mock holdings
+        </div>
+      </div>
+
+      <!-- Holdings -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+          <div class="card-title">📊 Holdings</div>
+          <button class="btn btn-outline btn-sm" onclick="loadHoldings()">↻ Refresh</button>
+        </div>
+        <div id="holdings-list">
+          <div style="color:var(--muted);font-size:0.85rem;text-align:center;padding:1rem">Link an account to view holdings.</div>
+        </div>
+        <canvas id="holdings-chart" height="180" style="margin-top:1rem;display:none"></canvas>
+      </div>
+    </div>
+
+    <!-- RIGHT: Transfer + History -->
+    <div>
+      <!-- Initiate Transfer -->
+      <div class="card" style="margin-bottom:1.25rem">
+        <div class="card-title" style="margin-bottom:1rem">🔄 Initiate Share Transfer</div>
+        <div class="form-group">
+          <label>From Demat Account ID</label>
+          <input type="number" id="from-demat-id" class="form-control" placeholder="e.g. 1" />
+        </div>
+        <div class="form-group">
+          <label>ISIN (Security Code)</label>
+          <input type="text" id="transfer-isin" class="form-control" placeholder="e.g. INE009A01021" />
+        </div>
+        <div class="form-group">
+          <label>Symbol</label>
+          <input type="text" id="transfer-symbol" class="form-control" placeholder="e.g. INFOSYS" />
+        </div>
+        <div class="form-group">
+          <label>Quantity</label>
+          <input type="number" id="transfer-qty" class="form-control" placeholder="e.g. 10" min="1" />
+        </div>
+        <div class="grid-2" style="gap:0.75rem">
+          <div class="form-group">
+            <label>To DP ID</label>
+            <input type="text" id="to-dp-id" class="form-control" placeholder="e.g. IN302269" />
+          </div>
+          <div class="form-group">
+            <label>To Client ID</label>
+            <input type="text" id="to-client-id" class="form-control" placeholder="e.g. 87654321" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Recipient Name</label>
+          <input type="text" id="to-account-name" class="form-control" placeholder="e.g. Priya Sharma" />
+        </div>
+        <div class="form-group">
+          <label>Transfer Reason</label>
+          <select id="transfer-reason" class="form-control">
+            <option value="gift">Gift</option>
+            <option value="nomination">Nomination Transfer</option>
+            <option value="off_market" selected>Off-Market Transfer</option>
+            <option value="sale">Sale</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" style="width:100%" onclick="initiateTransfer()">🔄 Initiate Transfer</button>
+        <div id="transfer-result" style="margin-top:0.75rem"></div>
+      </div>
+
+      <!-- Transfer History -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+          <div class="card-title">📋 Transfer History</div>
+          <button class="btn btn-outline btn-sm" onclick="loadTransfers()">↻ Refresh</button>
+        </div>
+        <div id="transfers-list">
+          <div style="color:var(--muted);font-size:0.85rem;text-align:center;padding:1rem">No transfers yet.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Link Account Modal -->
+<div id="link-modal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">🏦 Link Demat Account</div>
+      <button class="modal-close" onclick="closeModal('link-modal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label>Depository</label>
+      <select id="link-depository" class="form-control">
+        <option value="NSDL">NSDL (National Securities Depository)</option>
+        <option value="CDSL">CDSL (Central Depository Services)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>DP ID</label>
+      <input type="text" id="link-dp-id" class="form-control" placeholder="e.g. IN300476 (NSDL) or IN302269 (CDSL)" />
+    </div>
+    <div class="form-group">
+      <label>Client ID</label>
+      <input type="text" id="link-client-id" class="form-control" placeholder="8-digit client ID" />
+    </div>
+    <div class="form-group">
+      <label>DP Name (Broker)</label>
+      <input type="text" id="link-dp-name" class="form-control" placeholder="e.g. Zerodha, Groww, Upstox" />
+    </div>
+    <div class="form-group" style="display:flex;align-items:center;gap:0.5rem">
+      <input type="checkbox" id="link-primary" />
+      <label for="link-primary" style="margin:0">Set as primary account</label>
+    </div>
+    <button class="btn btn-primary" style="width:100%;margin-top:0.5rem" onclick="linkAccount()">🔗 Link Account</button>
+    <div id="link-result" style="margin-top:0.75rem"></div>
+  </div>
+</div>
+
+<script src="/js/utils.js"></script>
+<script>
+if (!requireAuth()) throw new Error();
+document.getElementById('navbar-placeholder').innerHTML = buildNavbar('Demat');
+document.getElementById('sidebar-placeholder').innerHTML = buildSidebar('Demat');
+loadNotifCount();
+
+const token = () => localStorage.getItem('Artha Sarvyan_token');
+const h  = () => ({ 'Authorization': 'Bearer ' + token() });
+const hj = () => ({ ...h(), 'Content-Type': 'application/json' });
+
+let holdingsChart = null;
+
+const linkAccount = async () => {
+  const body = {
+    dp_id:       document.getElementById('link-dp-id').value.trim(),
+    client_id:   document.getElementById('link-client-id').value.trim(),
+    depository:  document.getElementById('link-depository').value,
+    dp_name:     document.getElementById('link-dp-name').value.trim(),
+    is_primary:  document.getElementById('link-primary').checked,
+  };
+  if (!body.dp_id || !body.client_id) return showToast('DP ID and Client ID required', 'error');
+  const res = await fetch('/api/demat/link-account', { method: 'POST', headers: hj(), body: JSON.stringify(body) });
+  const data = await res.json();
+  if (!res.ok) return showToast(data.error, 'error');
+  document.getElementById('link-result').innerHTML = `<div style="color:var(--success);font-size:0.85rem">✅ ${data.message} (${data.holdings_synced} holdings synced)</div>`;
+  showToast(`Account linked! ${data.holdings_synced} holdings synced`);
+  setTimeout(() => { closeModal('link-modal'); loadAccounts(); loadHoldings(); }, 1500);
+};
+
+const loadAccounts = async () => {
+  const res = await fetch('/api/demat/accounts', { headers: h() });
+  const data = await res.json();
+  if (!res.ok) return;
+  const el = document.getElementById('accounts-list');
+  if (!data.accounts.length) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:0.85rem;text-align:center;padding:1rem">No accounts linked yet.</div>';
+    return;
+  }
+  el.innerHTML = data.accounts.map(a => `
+    <div class="account-card">
+      <div>
+        <div style="font-weight:700">${a.dp_name || a.dp_id}</div>
+        <div style="font-size:0.78rem;color:var(--muted)">DP: ${a.dp_id} · Client: ${a.client_id}</div>
+        <div style="font-size:0.72rem;color:var(--muted);margin-top:2px">Last synced: ${a.last_synced ? new Date(a.last_synced).toLocaleString('en-IN') : 'Never'}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:0.5rem">
+        <span class="depository-badge ${a.depository.toLowerCase()}">${a.depository}</span>
+        ${a.is_primary ? '<span style="font-size:0.7rem;color:var(--primary)">★ Primary</span>' : ''}
+      </div>
+    </div>`).join('');
+};
+
+const loadHoldings = async () => {
+  const res = await fetch('/api/demat/holdings', { headers: h() });
+  const data = await res.json();
+  if (!res.ok) return;
+  const el = document.getElementById('holdings-list');
+
+  if (!data.holdings.length) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:0.85rem;text-align:center;padding:1rem">No holdings found. Link an account first.</div>';
+    return;
+  }
+
+  // Summary pills
+  const s = data.summary;
+  document.getElementById('portfolio-summary').innerHTML = [
+    { val: '₹' + Math.round(s.total_value).toLocaleString('en-IN'), lbl: 'Total Value', color: 'var(--primary)' },
+    { val: '₹' + Math.round(s.total_invested).toLocaleString('en-IN'), lbl: 'Invested', color: 'var(--text)' },
+    { val: (s.total_profit_loss >= 0 ? '+' : '') + '₹' + Math.round(s.total_profit_loss).toLocaleString('en-IN'), lbl: 'P&L', color: s.total_profit_loss >= 0 ? 'var(--success)' : 'var(--danger)' },
+    { val: (s.overall_return_pct >= 0 ? '+' : '') + s.overall_return_pct + '%', lbl: 'Return', color: s.overall_return_pct >= 0 ? 'var(--success)' : 'var(--danger)' },
+    { val: s.total_holdings, lbl: 'Holdings', color: 'var(--text)' },
+  ].map(p => `<div class="stat-pill" style="flex:1;min-width:100px"><div class="val" style="color:${p.color}">${p.val}</div><div class="lbl">${p.lbl}</div></div>`).join('');
+
+  el.innerHTML = data.holdings.map(h => `
+    <div class="holding-row">
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:center;gap:0.5rem">
+          <span class="holding-symbol">${h.symbol}</span>
+          <span style="font-size:0.72rem;color:var(--muted)">${h.exchange}</span>
+        </div>
+        <div class="holding-name">${h.company_name}</div>
+        <div style="font-size:0.72rem;color:var(--muted);margin-top:2px">ISIN: ${h.isin}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-weight:700">₹${Math.round(h.current_value).toLocaleString('en-IN')}</div>
+        <div style="font-size:0.78rem;color:var(--muted)">${h.quantity} shares @ ₹${parseFloat(h.current_price).toLocaleString('en-IN')}</div>
+        <div class="${h.profit_loss >= 0 ? 'pl-positive' : 'pl-negative'}" style="font-size:0.78rem">
+          ${h.profit_loss >= 0 ? '+' : ''}₹${Math.round(h.profit_loss).toLocaleString('en-IN')} (${h.profit_loss_pct >= 0 ? '+' : ''}${h.profit_loss_pct}%)
+        </div>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="prefillTransfer('${h.demat_account_id}','${h.isin}','${h.symbol}')">Transfer</button>
+    </div>`).join('');
+
+  // Pie chart
+  const canvas = document.getElementById('holdings-chart');
+  canvas.style.display = 'block';
+  if (holdingsChart) holdingsChart.destroy();
+  holdingsChart = new Chart(canvas, {
+    type: 'doughnut',
+    data: {
+      labels: data.holdings.map(h => h.symbol),
+      datasets: [{ data: data.holdings.map(h => Math.round(h.current_value)), backgroundColor: ['#6366f1','#10b981','#f59e0b','#ef4444','#06b6d4','#8b5cf6'] }]
+    },
+    options: { plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 11 } } } }, cutout: '65%' }
+  });
+};
+
+const prefillTransfer = (dematId, isin, symbol) => {
+  document.getElementById('from-demat-id').value = dematId;
+  document.getElementById('transfer-isin').value = isin;
+  document.getElementById('transfer-symbol').value = symbol;
+  document.getElementById('transfer-qty').focus();
+  document.getElementById('transfer-qty').scrollIntoView({ behavior: 'smooth' });
+};
+
+const initiateTransfer = async () => {
+  const body = {
+    from_demat_id:   parseInt(document.getElementById('from-demat-id').value),
+    isin:            document.getElementById('transfer-isin').value.trim(),
+    symbol:          document.getElementById('transfer-symbol').value.trim(),
+    quantity:        parseInt(document.getElementById('transfer-qty').value),
+    to_dp_id:        document.getElementById('to-dp-id').value.trim(),
+    to_client_id:    document.getElementById('to-client-id').value.trim(),
+    to_account_name: document.getElementById('to-account-name').value.trim(),
+    transfer_reason: document.getElementById('transfer-reason').value,
+  };
+  if (!body.from_demat_id || !body.isin || !body.quantity || !body.to_dp_id || !body.to_client_id || !body.to_account_name)
+    return showToast('All fields required', 'error');
+
+  const res = await fetch('/api/demat/transfer', { method: 'POST', headers: hj(), body: JSON.stringify(body) });
+  const data = await res.json();
+  if (!res.ok) return showToast(data.error, 'error');
+
+  document.getElementById('transfer-result').innerHTML = `
+    <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.3);border-radius:8px;padding:0.75rem;font-size:0.82rem">
+      ✅ <strong>Transfer initiated!</strong><br>
+      DIS Number: <strong style="color:var(--primary)">${data.dis_number}</strong><br>
+      Transfer ID: ${data.transfer_id} · ${data.quantity} shares of ${data.symbol}<br>
+      <span style="color:var(--muted)">${data.estimated_time}</span>
+    </div>`;
+  showToast('Transfer initiated!');
+  setTimeout(() => { loadTransfers(); loadHoldings(); }, 3500);
+};
+
+const loadTransfers = async () => {
+  const res = await fetch('/api/demat/transfers', { headers: h() });
+  const data = await res.json();
+  if (!res.ok) return;
+  const el = document.getElementById('transfers-list');
+  if (!data.transfers.length) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:0.85rem;text-align:center;padding:1rem">No transfers yet.</div>';
+    return;
+  }
+  el.innerHTML = data.transfers.map(t => `
+    <div class="transfer-row">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:0.5rem">
+        <div>
+          <div style="font-weight:700">${t.symbol} — ${t.quantity} shares</div>
+          <div style="font-size:0.75rem;color:var(--muted)">DIS: ${t.dis_number} · To: ${t.to_account_name}</div>
+          <div style="font-size:0.72rem;color:var(--muted)">${new Date(t.initiated_at).toLocaleString('en-IN')}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+          <span class="status-badge status-${t.status}">${t.status}</span>
+          ${t.depository_ref ? `<span style="font-size:0.7rem;color:var(--muted)">Ref: ${t.depository_ref}</span>` : ''}
+          <button class="btn btn-outline btn-sm" onclick="checkStatus(${t.id})">Check Status</button>
+        </div>
+      </div>
+    </div>`).join('');
+};
+
+const checkStatus = async (id) => {
+  const res = await fetch(`/api/demat/status/${id}`, { headers: h() });
+  const data = await res.json();
+  if (!res.ok) return showToast(data.error, 'error');
+  showToast(`Transfer ${id}: ${data.status_message}`);
+  loadTransfers();
+};
+
+// Init
+loadAccounts();
+loadHoldings();
+loadTransfers();
+</script>
+</div><!-- /.page-container -->
+</div><!-- /.main-content -->
+</div><!-- /.page-layout -->
+</body>
+</html>

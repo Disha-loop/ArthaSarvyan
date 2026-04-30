@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact Us � Artha Sarvyan</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/glass.css" />
+  <link rel="stylesheet" href="/css/enhancements.css" />
+  <style>
+    .chat-bubble {
+      max-width: 80%;
+      padding: 0.75rem 1rem;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      margin-bottom: 0.75rem;
+    }
+    .chat-bubble.bot {
+      background: rgba(99,102,241,0.12);
+      border: 1px solid rgba(99,102,241,0.2);
+      color: var(--text);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+    .chat-bubble.user {
+      background: var(--primary);
+      color: white;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+      margin-left: auto;
+    }
+    .chat-bubble.bot .bot-label {
+      font-size: 0.72rem;
+      color: var(--primary);
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    }
+    #chat-messages {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      padding: 1.25rem;
+      height: 380px;
+      overflow-y: auto;
+    }
+    .typing-indicator {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      padding: 0.75rem 1rem;
+    }
+    .typing-dot {
+      width: 7px; height: 7px;
+      background: var(--primary);
+      border-radius: 50%;
+      animation: typingBounce 1.2s infinite;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typingBounce {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-6px); }
+    }
+  </style>
+  <script src="/js/premium-ui.js"></script>
+</head>
+<body data-page="contact" data-page="contact">
+    <!-- Floating Particle Background -->
+    <div class="floating-particles" aria-hidden="true">
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+<div id="toast-container"></div>
+<div id="navbar-placeholder"></div>
+
+<div class="page-layout">
+<div id="sidebar-placeholder"></div>
+<div class="main-content">
+<div class="page-container" style="max-width:900px">
+  <div class="page-header">
+    <div class="page-title">?? Contact Us</div>
+  </div>
+
+  <div class="grid-2" style="gap:2rem;align-items:start">
+
+    <!-- Admin Contacts -->
+    <div style="display:flex;flex-direction:column;gap:1.5rem">
+      <div class="card">
+        <div style="font-weight:700;margin-bottom:1.25rem">?? Our Team</div>
+        <div style="display:flex;flex-direction:column;gap:1rem">
+          <div style="display:flex;align-items:center;gap:1rem;padding:1rem;background:var(--dark);border-radius:10px">
+            <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1rem;color:white;flex-shrink:0">AA</div>
+            <div>
+              <div style="font-weight:600">Avipsa Acharyya</div>
+              <div style="font-size:0.82rem;color:var(--muted)">Co-Founder & Developer</div>
+              <a href="mailto:acharyyaavipsa028@gmail.com" style="font-size:0.82rem;color:var(--primary)">acharyyaavipsa028@gmail.com</a>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:1rem;padding:1rem;background:var(--dark);border-radius:10px">
+            <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#10b981,#06b6d4);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1rem;color:white;flex-shrink:0">AC</div>
+            <div>
+              <div style="font-weight:600">Anutosh Chatterjee</div>
+              <div style="font-size:0.82rem;color:var(--muted)">Co-Founder & Developer</div>
+              <a href="mailto:anutoshchatterjee247@gmail.com" style="font-size:0.82rem;color:var(--primary)">anutoshchatterjee247@gmail.com</a>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:1rem;padding:1rem;background:var(--dark);border-radius:10px">
+            <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#ef4444);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1rem;color:white;flex-shrink:0">SR</div>
+            <div>
+              <div style="font-weight:600">Sarbojit Roy</div>
+              <div style="font-size:0.82rem;color:var(--muted)">Co-Founder</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:1rem;padding:1rem;background:var(--dark);border-radius:10px">
+            <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#8b5cf6,#ec4899);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1rem;color:white;flex-shrink:0">SC</div>
+            <div>
+              <div style="font-weight:600">Shantodeep Chandra</div>
+              <div style="font-size:0.82rem;color:var(--muted)">Co-Founder</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:1rem;padding:1rem;background:var(--dark);border-radius:10px">
+            <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#06b6d4,#10b981);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1rem;color:white;flex-shrink:0">PD</div>
+            <div>
+              <div style="font-weight:600">Ponu Dutta</div>
+              <div style="font-size:0.82rem;color:var(--muted)">Co-Founder</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:1rem;padding:1rem;background:var(--dark);border-radius:10px">
+            <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#ec4899,#f59e0b);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1rem;color:white;flex-shrink:0">SR</div>
+            <div>
+              <div style="font-weight:600">Sreeja Roy</div>
+              <div style="font-size:0.82rem;color:var(--muted)">Co-Founder</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:700;margin-bottom:1rem">?? Response Time</div>
+        <div style="display:flex;flex-direction:column;gap:0.75rem">
+          <div style="display:flex;justify-content:space-between;font-size:0.88rem">
+            <span style="color:var(--muted)">Support tickets</span>
+            <span style="color:var(--success);font-weight:600">Within 24 hours</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:0.88rem">
+            <span style="color:var(--muted)">Email queries</span>
+            <span style="color:var(--warning);font-weight:600">Within 48 hours</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:0.88rem">
+            <span style="color:var(--muted)">Critical issues</span>
+            <span style="color:var(--danger);font-weight:600">Same day</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Support Bot -->
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="padding:1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:0.75rem">
+        <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:1.1rem">??</div>
+        <div>
+          <div style="font-weight:600;font-size:0.9rem">Artha Sarvyan Support Bot</div>
+          <div style="font-size:0.75rem;color:var(--success)">? Online � raises tickets instantly</div>
+        </div>
+      </div>
+
+      <div id="chat-messages"></div>
+
+      <div style="padding:1rem;border-top:1px solid var(--border);display:flex;gap:0.5rem">
+        <input type="text" id="chat-input" class="form-control" placeholder="Describe your issue..." onkeydown="if(event.key==='Enter') sendMessage()" />
+        <button class="btn btn-primary" onclick="sendMessage()">Send</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div><!-- /.main-content -->
+</div><!-- /.page-layout -->
+
+<script src="/js/utils.js"></script>
+<script>
+if (!requireAuth()) throw new Error();
+document.getElementById('navbar-placeholder').innerHTML = buildNavbar('Contact');
+document.getElementById('sidebar-placeholder').innerHTML = buildSidebar('Contact');
+loadNotifCount();
+
+const user = getUser();
+let step = 'greeting';
+let ticketData = { name: user.full_name || '', email: user.email || '', subject: '', message: '' };
+
+const addBotMsg = (text) => {
+  const el = document.createElement('div');
+  el.innerHTML = `<div class="chat-bubble bot"><div class="bot-label">?? Support Bot</div>${text}</div>`;
+  document.getElementById('chat-messages').appendChild(el.firstChild);
+  scrollChat();
+};
+
+const addUserMsg = (text) => {
+  const el = document.createElement('div');
+  el.innerHTML = `<div class="chat-bubble user">${text}</div>`;
+  document.getElementById('chat-messages').appendChild(el.firstChild);
+  scrollChat();
+};
+
+const showTyping = () => {
+  const el = document.createElement('div');
+  el.id = 'typing';
+  el.className = 'chat-bubble bot';
+  el.innerHTML = `<div class="bot-label">?? Support Bot</div><div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+  document.getElementById('chat-messages').appendChild(el);
+  scrollChat();
+};
+
+const hideTyping = () => {
+  const el = document.getElementById('typing');
+  if (el) el.remove();
+};
+
+const scrollChat = () => {
+  const c = document.getElementById('chat-messages');
+  c.scrollTop = c.scrollHeight;
+};
+
+const botReply = (text, delay = 800) => {
+  showTyping();
+  setTimeout(() => { hideTyping(); addBotMsg(text); }, delay);
+};
+
+const sendMessage = async () => {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  addUserMsg(text);
+
+  if (step === 'greeting') {
+    ticketData.subject = text;
+    step = 'message';
+    botReply(`Got it! Can you describe the issue in more detail? The more you tell me, the faster our team can help.`);
+  } else if (step === 'message') {
+    ticketData.message = text;
+    step = 'raising';
+    botReply('Raising your ticket now... ?', 400);
+    setTimeout(async () => {
+      try {
+        const data = await api('POST', '/support/ticket', {
+          name:    ticketData.name,
+          email:   ticketData.email,
+          subject: ticketData.subject,
+          message: ticketData.message
+        });
+        hideTyping();
+        addBotMsg(`? Ticket raised! Your ticket ID is <strong style="color:var(--primary)">${data.ticket_id}</strong>.<br><br>Our team will respond within 24 hours. A confirmation has been sent to <strong>${ticketData.email}</strong>.`);
+        step = 'done';
+      } catch (e) {
+        hideTyping();
+        addBotMsg('Sorry, something went wrong. Please email us directly at <a href="mailto:acharyyaavipsa028@gmail.com" style="color:var(--primary)">acharyyaavipsa028@gmail.com</a>');
+        step = 'done';
+      }
+    }, 1500);
+  } else if (step === 'done') {
+    botReply('Your ticket is already raised! Is there anything else I can help with? You can start a new conversation by refreshing the page.');
+  }
+};
+
+// Init greeting
+setTimeout(() => {
+  addBotMsg(`Hi ${user.full_name || 'there'}! ?? I'm the Artha Sarvyan Support Bot.<br><br>Tell me briefly what your issue is about (e.g. "Payment not working", "Can't login", "Plan not activated") and I'll raise a support ticket for you instantly.`);
+}, 300);
+</script>
+</body>
+</html>
+
+

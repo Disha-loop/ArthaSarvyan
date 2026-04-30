@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subscriptions � Artha Sarvyan</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/glass.css" />
+  <link rel="stylesheet" href="/css/enhancements.css" />
+  <script src="../js/sidebar-toggle.js"></script>
+  <script src="../js/theme-toggle.js"></script>
+  <script src="../js/settings-toggle.js"></script>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script src="/js/premium-ui.js"></script>
+</head>
+<body data-page="subscriptions">
+    <!-- Floating Particle Background -->
+    <div class="floating-particles" aria-hidden="true">
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+<div id="toast-container"></div>
+<div id="navbar-placeholder"></div>
+
+<div class="page-layout">
+<div id="sidebar-placeholder"></div>
+<div class="main-content">
+<div class="page-container">
+  <div class="page-header">
+    <div class="page-title">Subscription Control Center</div>
+    <div style="display:flex;gap:0.75rem">
+      <button class="btn btn-outline" onclick="detectSubscriptions()">Auto Detect</button>
+      <button class="btn btn-outline" onclick="togglePlanSection()">? Plans</button>
+      <button class="btn btn-primary" onclick="openModal('add-sub-modal')">+ Add Subscription</button>
+    </div>
+  </div>
+
+  <!-- Plan Cards Section (collapsible) -->
+  <div id="plan-section" style="margin-bottom:2rem;display:none">
+    <div style="font-weight:700;font-size:1rem;margin-bottom:1.25rem">Choose Your Plan</div>
+    <div id="plan-cards-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem"></div>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="grid-4" style="margin-bottom:2rem">
+    <div class="card"><div class="card-title">Active Subscriptions</div><div class="card-value" id="s-active">�</div></div>
+    <div class="card"><div class="card-title">Monthly Drain</div><div class="card-value" style="color:var(--danger)" id="s-monthly">�</div></div>
+    <div class="card"><div class="card-title">Potential Savings</div><div class="card-value" style="color:var(--success)" id="s-annual">�</div></div>
+    <div class="card"><div class="card-title">Annual Projection</div><div class="card-value" style="color:var(--warning)" id="s-unused">�</div></div>
+  </div>
+
+  <!-- Starter: Renewal Reminders -->
+  <div id="renewal-reminders-card" style="margin-bottom:1.5rem"></div>
+
+  <!-- Subscription List -->
+  <div class="card">
+    <div id="sub-list"><div class="spinner"></div></div>
+  </div>
+</div>
+
+<!-- Buy Plan Modal -->
+<div id="buy-plan-modal" class="modal-overlay hidden">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-header">
+      <span class="modal-title">? Upgrade Artha Sarvyan Plan</span>
+      <button class="modal-close" onclick="closeModal('buy-plan-modal')">?</button>
+    </div>
+    <div style="display:flex;gap:0.75rem;margin-bottom:1.5rem;flex-wrap:wrap">
+      <div id="plan-starter" class="card" style="flex:1;cursor:pointer;border:2px solid var(--border);min-width:140px" onclick="selectPlan('starter',99)">
+        <div style="font-weight:700">Starter ?</div>
+        <div style="font-size:1.4rem;font-weight:800;color:var(--primary)">?99<span style="font-size:0.75rem;font-weight:400;color:var(--muted)">/mo</span></div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-top:0.3rem">Anomaly detection + AI explanations</div>
+      </div>
+      <div id="plan-plus" class="card" style="flex:1;cursor:pointer;border:2px solid var(--primary);min-width:140px" onclick="selectPlan('plus',199)">
+        <div style="font-weight:700">Plus ⭐</div>
+        <div style="font-size:1.4rem;font-weight:800;color:var(--primary)">?199<span style="font-size:0.75rem;font-weight:400;color:var(--muted)">/mo</span></div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-top:0.3rem">AI insights + predictions + fraud scoring</div>
+      </div>
+      <div id="plan-pro" class="card" style="flex:1;cursor:pointer;border:2px solid var(--border);min-width:140px" onclick="selectPlan('pro',499)">
+        <div style="font-weight:700">Pro 🚀</div>
+        <div style="font-size:1.4rem;font-weight:800;color:var(--primary)">?499<span style="font-size:0.75rem;font-weight:400;color:var(--muted)">/mo</span></div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-top:0.3rem">Full AI automation + Behavioral Finance Engine</div>
+      </div>
+    </div>
+    <div id="plan-pay-section" style="display:none">
+      <div style="font-weight:600;margin-bottom:1rem">Pay for <span id="plan-label"></span> � <span id="plan-price-label"></span></div>
+      <div style="display:flex;gap:0.75rem;margin-bottom:1.25rem;flex-wrap:wrap">
+        <button class="btn btn-primary btn-sm" onclick="payPlanRazorpay()">💳 Pay via Razorpay</button>
+        <button class="btn btn-outline btn-sm" onclick="showPlanQR()">📱 Pay via UPI QR</button>
+      </div>
+      <div id="plan-qr-area" style="display:none;text-align:center">
+        <div style="font-size:0.82rem;color:var(--muted);margin-bottom:0.75rem">Scan with GPay, PhonePe, Paytm or any UPI app</div>
+        <img id="plan-qr-img" alt="Artha Sarvyan QR" style="width:200px;height:200px;border-radius:10px;border:1px solid var(--border)" />
+        <div style="margin-top:0.5rem;font-size:0.82rem;color:var(--muted)" id="plan-qr-upi"></div>
+        <div class="alert alert-info" style="margin-top:1rem;font-size:0.82rem">After payment, enter your UTR/Transaction ID below to activate instantly.</div>
+        <div class="form-group" style="margin-top:0.75rem;text-align:left">
+          <label>UTR / Transaction ID</label>
+          <input type="text" id="utr-input" class="form-control" placeholder="e.g. 426112345678" />
+        </div>
+        <button class="btn btn-success" style="margin-top:0.5rem;width:100%" onclick="confirmQRPayment()">? Activate Plan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Subscription Modal -->
+<div id="add-sub-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Add Subscription</span>
+      <button class="modal-close" onclick="closeModal('add-sub-modal')">?</button>
+    </div>
+    <div class="form-group"><label>Service Name</label><input type="text" id="sub-name" class="form-control" placeholder="Netflix" /></div>
+    <div class="form-group"><label>Category</label>
+      <select id="sub-cat" class="form-control">
+        <option>streaming</option><option>music</option><option>fitness</option>
+        <option>software</option><option>news</option><option>gaming</option>
+        <option>cloud</option><option>other</option>
+      </select>
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label>Amount (?)</label><input type="number" id="sub-amount" class="form-control" /></div>
+      <div class="form-group"><label>Billing Cycle</label>
+        <select id="sub-cycle" class="form-control">
+          <option>monthly</option><option>quarterly</option><option>yearly</option><option>weekly</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group"><label>Next Debit Date</label><input type="date" id="sub-next" class="form-control" /></div>
+    <div class="form-group"><label>Payment Method</label>
+      <select id="sub-method" class="form-control">
+        <option>auto_debit</option><option>upi</option><option>credit_card</option><option>debit_card</option>
+      </select>
+    </div>
+    <div class="form-group"><label>UPI Mandate ID (optional)</label><input type="text" id="sub-mandate" class="form-control" /></div>
+    <button class="btn btn-primary" style="width:100%" onclick="addSubscription()">Add Subscription</button>
+  </div>
+</div>
+
+<!-- Pause Letter Modal -->
+<div id="pause-modal" class="modal-overlay hidden">
+  <div class="modal" style="max-width:600px">
+    <div class="modal-header">
+      <span class="modal-title">Pause Letter</span>
+      <button class="modal-close" onclick="closeModal('pause-modal')">?</button>
+    </div>
+    <p style="color:var(--muted);font-size:0.85rem;margin-bottom:1rem">Copy this letter and send it to the service provider's support email.</p>
+    <textarea id="pause-letter-text" class="form-control" rows="14" readonly style="font-family:monospace;font-size:0.85rem"></textarea>
+    <button class="btn btn-primary" style="width:100%;margin-top:1rem" onclick="copyLetter()">Copy Letter</button>
+  </div>
+</div>
+</div><!-- /.main-content -->
+</div><!-- /.page-layout -->
+
+<script src="/js/utils.js"></script>
+<script>
+if (!requireAuth()) throw new Error();
+document.getElementById('navbar-placeholder').innerHTML = buildNavbar('Subscriptions');
+document.getElementById('sidebar-placeholder').innerHTML = buildSidebar('Subscriptions');
+loadNotifCount();
+
+const statusBadgeClass = (status) => {
+  if (status === 'unused') return 'badge-red';
+  if (status === 'inefficient') return 'badge-yellow';
+  if (status === 'paused') return 'badge-blue';
+  return 'badge-green';
+};
+
+const statusLabel = (status) => {
+  if (status === 'unused') return 'Unused';
+  if (status === 'inefficient') return 'Inefficient';
+  if (status === 'paused') return 'Paused';
+  return 'Active';
+};
+
+const renderAlerts = (alerts, potentialSavings) => {
+  const el = document.getElementById('renewal-reminders-card');
+  if (!alerts?.length) {
+    el.innerHTML = `<div class="card"><div style="font-weight:700;margin-bottom:0.4rem">Smart Alerts</div><div style="color:var(--muted)">No wasteful subscriptions detected right now.</div></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="card" style="border:1px solid rgba(245,158,11,0.4);background:rgba(245,158,11,0.06)">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:0.6rem;flex-wrap:wrap">
+      <div style="font-weight:700">Smart Alerts</div>
+      <div class="badge badge-red">You are wasting ${formatINR(potentialSavings)}/month</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:0.6rem;margin-top:0.8rem">
+      ${alerts.map(a => `
+      <div style="padding:0.75rem;border-radius:10px;background:var(--dark);border:1px solid var(--border)">
+        <div style="font-weight:600">${a.service_name}</div>
+        <div style="font-size:0.84rem;color:var(--muted)">${a.message}</div>
+      </div>
+      `).join('')}
+    </div>
+  </div>`;
+};
+
+const renderSubscriptions = (subs) => {
+  const container = document.getElementById('sub-list');
+  if (!subs.length) {
+    container.innerHTML = '<p style="color:var(--muted);text-align:center;padding:2rem">No subscriptions detected yet. Click "Auto Detect".</p>';
+    return;
+  }
+  container.innerHTML = `<div style="display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+    ${subs.map(s => `
+      <div class="card" style="border:1px solid var(--border)">
+        <div style="display:flex;justify-content:space-between;gap:0.5rem;align-items:flex-start">
+          <div>
+            <div style="font-size:1rem;font-weight:700">${s.service_name}</div>
+            <div style="font-size:0.8rem;color:var(--muted)">${s.category} ${s.auto_detected ? '| Auto detected' : ''}</div>
+          </div>
+          <span class="badge ${statusBadgeClass(s.status)}">${statusLabel(s.status)}</span>
+        </div>
+
+        <div style="margin-top:0.9rem;display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;font-size:0.85rem">
+          <div><div style="color:var(--muted)">Amount</div><div style="font-weight:600">${formatINR(s.amount)}</div></div>
+          <div><div style="color:var(--muted)">Next Billing</div><div style="font-weight:600">${formatDate(s.next_debit_date)}</div></div>
+          <div><div style="color:var(--muted)">Usage Score</div><div style="font-weight:600">${s.usage_score}</div></div>
+          <div><div style="color:var(--muted)">Cost per Use</div><div style="font-weight:600">${formatINR(s.cost_per_use)}</div></div>
+        </div>
+
+        ${s.waste_reason ? `<div class="alert alert-warning" style="margin-top:0.8rem;font-size:0.82rem">${s.waste_reason}</div>` : ''}
+
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.9rem">
+          <button class="btn btn-outline btn-sm" onclick="markUsed(${s.id})">Used Today</button>
+          ${s.status !== 'paused'
+            ? `<button class="btn btn-primary btn-sm" onclick="pauseSubscription(${s.id})">Pause</button>`
+            : `<button class="btn btn-success btn-sm" onclick="resumeSubscription(${s.id})">Resume</button>`}
+          <button class="btn btn-outline btn-sm" onclick="getPauseLetter(${s.id})">Pause Letter</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteSub(${s.id})">Cancel</button>
+        </div>
+      </div>
+    `).join('')}
+  </div>`;
+};
+
+const loadDashboard = async () => {
+  const container = document.getElementById('sub-list');
+  try {
+    container.innerHTML = '<div class="spinner"></div>';
+    const data = await api('GET', '/subscriptions/dashboard');
+    document.getElementById('s-active').textContent = data.totals.active_subscriptions;
+    document.getElementById('s-monthly').textContent = formatINR(data.totals.monthly_spend);
+    document.getElementById('s-annual').textContent = formatINR(data.totals.potential_savings);
+    document.getElementById('s-unused').textContent = formatINR(data.totals.annual_projection);
+    renderAlerts(data.alerts, data.totals.potential_savings);
+    renderSubscriptions(data.subscriptions);
+  } catch (e) {
+    container.innerHTML = `<p style="color:var(--danger);text-align:center;padding:2rem">Failed to load: ${e.message}</p>`;
+  }
+};
+
+const detectSubscriptions = async () => {
+  try {
+    const result = await api('POST', '/subscriptions/detect');
+    showToast(`Detection complete: ${result.detected} new, ${result.updated} updated.`);
+    await loadDashboard();
+  } catch (e) {
+    showToast(e.message, 'error');
+  }
+};
+
+const addSubscription = async () => {
+  try {
+    await api('POST', '/subscriptions', {
+      service_name:  document.getElementById('sub-name').value,
+      category:      document.getElementById('sub-cat').value,
+      amount:        document.getElementById('sub-amount').value,
+      billing_cycle: document.getElementById('sub-cycle').value,
+      next_debit_date: document.getElementById('sub-next').value,
+      payment_method: document.getElementById('sub-method').value,
+      upi_mandate_id: document.getElementById('sub-mandate').value
+    });
+    closeModal('add-sub-modal');
+    showToast('Subscription added!');
+    loadDashboard();
+  } catch (e) { showToast(e.message, 'error'); }
+};
+
+const markUsed = async (id) => {
+  try { await api('PUT', `/subscriptions/${id}/used`); showToast('Marked as used!'); loadDashboard(); }
+  catch (e) { showToast(e.message, 'error'); }
+};
+
+const getPauseLetter = async (id) => {
+  try {
+    const data = await api('GET', `/subscriptions/${id}/pause-letter`);
+    document.getElementById('pause-letter-text').value = data.letter;
+    openModal('pause-modal');
+  } catch (e) { showToast(e.message, 'error'); }
+};
+
+const copyLetter = () => {
+  navigator.clipboard.writeText(document.getElementById('pause-letter-text').value);
+  showToast('Letter copied!');
+};
+
+const deleteSub = async (id) => {
+  if (!confirm('Remove this subscription?')) return;
+  try { await api('DELETE', `/subscriptions/${id}`); showToast('Removed.'); loadDashboard(); }
+  catch (e) { showToast(e.message, 'error'); }
+};
+
+const pauseSubscription = async (id) => {
+  try {
+    await api('POST', '/subscriptions/pause', { subscription_id: id });
+    showToast('Subscription paused.');
+    await loadDashboard();
+  } catch (e) { showToast(e.message, 'error'); }
+};
+
+const resumeSubscription = async (id) => {
+  try {
+    await api('POST', '/subscriptions/resume', { subscription_id: id });
+    showToast('Subscription resumed.');
+    await loadDashboard();
+  } catch (e) { showToast(e.message, 'error'); }
+};
+
+// -- Plan Purchase --
+let _selectedPlan = null, _selectedAmount = 0;
+
+const selectPlan = (plan, amount) => {
+  _selectedPlan = plan; _selectedAmount = amount;
+  ['starter','plus','pro'].forEach(p => {
+    const el = document.getElementById('plan-'+p);
+    if (el) el.style.borderColor = p === plan ? 'var(--primary)' : 'var(--border)';
+  });
+  document.getElementById('plan-label').textContent = plan.charAt(0).toUpperCase() + plan.slice(1);
+  document.getElementById('plan-price-label').textContent = '?' + amount + '/month';
+  document.getElementById('plan-pay-section').style.display = 'block';
+  document.getElementById('plan-qr-area').style.display = 'none';
+};
+
+const payPlanRazorpay = async () => {
+  if (!_selectedPlan) return showToast('Select a plan first.', 'error');
+  try {
+    const order = await api('POST', '/plan/order', { plan: _selectedPlan });
+    const user = getUser();
+    const rzp = new Razorpay({
+      key: order.key, amount: order.amount, currency: order.currency,
+      name: 'Artha Sarvyan',
+      description: 'Artha Sarvyan ' + order.plan.charAt(0).toUpperCase() + order.plan.slice(1) + ' Plan',
+      order_id: order.order_id,
+      handler: async (response) => {
+        try {
+          const result = await api('POST', '/plan/verify', { ...response, plan: _selectedPlan });
+          closeModal('buy-plan-modal');
+          showToast('✅ ' + result.message);
+          setTimeout(() => location.reload(), 1500);
+        } catch(e) { showToast('Verification failed: ' + e.message, 'error'); }
+      },
+      prefill: { name: user.full_name, email: user.email },
+      theme: { color: '#6366f1' }
+    });
+    rzp.open();
+  } catch(e) { showToast(e.message, 'error'); }
+};
+
+const showPlanQR = async () => {
+  if (!_selectedPlan) return showToast('Select a plan first.', 'error');
+  try {
+    const data = await api('GET', `/payments/Artha Sarvyan-qr?amount=${_selectedAmount}&plan=${_selectedPlan}`);
+    document.getElementById('plan-qr-img').src = data.image_url;
+    document.getElementById('plan-qr-upi').textContent = 'UPI: ' + data.upi_id;
+    document.getElementById('plan-qr-area').style.display = 'block';
+  } catch(e) { showToast(e.message, 'error'); }
+};
+
+const confirmQRPayment = async () => {
+  const utr = document.getElementById('utr-input').value.trim();
+  if (!utr) return showToast('Please enter your UTR / Transaction ID.', 'error');
+  try {
+    const result = await api('POST', '/plan/submit-upi', { plan: _selectedPlan, utr_number: utr });
+    closeModal('buy-plan-modal');
+    showToast('✅ ' + result.message);
+    setTimeout(() => location.reload(), 1500);
+  } catch(e) { showToast(e.message, 'error'); }
+};
+
+// Init
+loadDashboard();
+
+// -- Plan Cards --
+const togglePlanSection = () => {
+  const el = document.getElementById('plan-section');
+  const isHidden = el.style.display === 'none';
+  el.style.display = isHidden ? 'block' : 'none';
+  if (isHidden) loadPlanCards();
+};
+
+const loadPlanCards = async () => {
+  const grid = document.getElementById('plan-cards-grid');
+  try {
+    const [plans, current] = await Promise.all([api('GET', '/plan/all'), api('GET', '/plan/current')]);
+    const planFeatures = {
+      free:    ['Basic transaction tracking','Manual subscriptions','Loan comparison','UPI fraud validation','Basic chatbot'],
+      starter: ['AI anomaly detection','Smart split links','Renewal reminders','Reward expiry alerts','CA tax export'],
+      plus:    ['Behavior pattern AI','Payment timing optimizer','Predictive insights','Real-time fraud score','Tax saving suggestions'],
+      pro:     ['Spending personality AI','Auto budget correction','Mood-based payment lock','Behavioral finance engine','Full AI assistant']
+    };
+    const planColors = { free:'#94a3b8', starter:'#f59e0b', plus:'#6366f1', pro:'#10b981' };
+    const planGradients = {
+      free:    'linear-gradient(135deg,rgba(148,163,184,0.1),rgba(148,163,184,0.05))',
+      starter: 'linear-gradient(135deg,rgba(245,158,11,0.12),rgba(245,158,11,0.05))',
+      plus:    'linear-gradient(135deg,rgba(99,102,241,0.15),rgba(99,102,241,0.05))',
+      pro:     'linear-gradient(135deg,rgba(16,185,129,0.12),rgba(16,185,129,0.05))'
+    };
+
+    grid.innerHTML = plans.map(p => {
+      const isCurrent = p.plan === current.plan;
+      const color = planColors[p.plan];
+      const features = planFeatures[p.plan] || [];
+      return `<div style="background:${planGradients[p.plan]};border:2px solid ${isCurrent ? color : 'var(--border)'};border-radius:18px;padding:1.5rem;position:relative;transition:transform 0.2s" onmouseenter="this.style.transform='translateY(-4px)'" onmouseleave="this.style.transform='translateY(0)'">
+        ${p.plan === 'plus' ? '<div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--primary);color:white;font-size:0.7rem;font-weight:700;padding:0.2rem 0.75rem;border-radius:20px;white-space:nowrap">? POPULAR</div>' : ''}
+        ${isCurrent ? '<div style="position:absolute;top:12px;right:12px"><span class="badge badge-green" style="font-size:0.7rem">Current</span></div>' : ''}
+        <div style="font-size:1.1rem;font-weight:800;color:${color};margin-bottom:0.25rem">${p.label}</div>
+        <div style="font-size:1.8rem;font-weight:800;margin-bottom:0.25rem">${p.price === 0 ? 'Free' : '?' + p.price}<span style="font-size:0.75rem;font-weight:400;color:var(--muted)">${p.price > 0 ? '/mo' : ''}</span></div>
+        <div style="font-size:0.75rem;color:var(--muted);margin-bottom:1rem">${p.ai_calls} AI calls/day</div>
+        <div style="display:flex;flex-direction:column;gap:0.4rem;margin-bottom:1.25rem">
+          ${features.map(f => `<div style="display:flex;align-items:center;gap:0.4rem;font-size:0.78rem;color:var(--muted)"><span style="color:${color}">?</span>${f}</div>`).join('')}
+        </div>
+        ${!isCurrent && p.can_upgrade ? `<button onclick="selectPlan('${p.plan}',${p.price});openModal('buy-plan-modal')" style="width:100%;padding:0.6rem;border-radius:10px;border:none;background:${color};color:white;font-size:0.82rem;font-weight:700;cursor:pointer;font-family:inherit">Upgrade ?</button>` : isCurrent ? `<div style="text-align:center;font-size:0.82rem;color:${color};font-weight:600">? Active Plan</div>` : ''}
+      </div>`;
+    }).join('');
+  } catch(e) { grid.innerHTML = '<p style="color:var(--muted)">Could not load plans.</p>'; }
+};
+</script>
+</body>
+</html>

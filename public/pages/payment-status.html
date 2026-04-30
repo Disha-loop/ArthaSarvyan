@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payment Status — Artha Sarvyan</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/glass.css" />
+  <link rel="stylesheet" href="/css/enhancements.css" />
+  <script src="../js/sidebar-toggle.js"></script>
+  <script src="../js/theme-toggle.js"></script>
+  <script src="../js/settings-toggle.js"></script>
+  <style>
+    .status-icon { font-size: 4rem; margin-bottom: 1rem; }
+    .status-badge { display: inline-block; padding: 0.4rem 1.2rem; border-radius: 20px; font-weight: 700; font-size: 0.9rem; margin-bottom: 1rem; }
+    .timeline { display: flex; flex-direction: column; gap: 0; margin-top: 1.5rem; }
+    .timeline-item { display: flex; gap: 1rem; align-items: flex-start; padding-bottom: 1.25rem; position: relative; }
+    .timeline-item:not(:last-child)::before { content: ''; position: absolute; left: 15px; top: 32px; width: 2px; height: calc(100% - 8px); background: var(--border); }
+    .timeline-dot { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; flex-shrink: 0; z-index: 1; }
+    .timeline-dot.done { background: var(--success); color: white; }
+    .timeline-dot.active { background: var(--primary); color: white; animation: pulse 1.5s infinite; }
+    .timeline-dot.pending { background: var(--border); color: var(--muted); }
+    .timeline-dot.failed { background: var(--danger); color: white; }
+    @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(99,102,241,0.4)} 50%{box-shadow:0 0 0 8px rgba(99,102,241,0)} }
+  </style>
+  <script src="/js/premium-ui.js"></script>
+</head>
+<body data-page="payments">
+    <!-- Floating Particle Background -->
+    <div class="floating-particles" aria-hidden="true">
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+<div id="toast-container"></div>
+<div id="navbar-placeholder"></div>
+
+<div class="page-container" style="max-width:600px">
+  <div class="page-header">
+    <div class="page-title">Payment Status</div>
+    <button class="btn btn-outline btn-sm" onclick="loadStatus()">↻ Refresh</button>
+  </div>
+
+  <div id="status-content"><div class="spinner"></div></div>
+</div>
+
+<script src="/js/utils.js"></script>
+<script>
+if (!requireAuth()) throw new Error();
+document.getElementById('navbar-placeholder').innerHTML = buildNavbar('');
+loadNotifCount();
+
+const orderId = new URLSearchParams(window.location.search).get('order_id');
+
+const statusConfig = {
+  created:    { icon: '🕐', label: 'Order Created',    color: 'var(--muted)',    bg: 'rgba(148,163,184,0.15)' },
+  pending:    { icon: '⏳', label: 'Pending',          color: 'var(--warning)',  bg: 'rgba(245,158,11,0.15)' },
+  processing: { icon: '🔄', label: 'Processing',       color: 'var(--primary)',  bg: 'rgba(99,102,241,0.15)' },
+  captured:   { icon: '✅', label: 'Payment Successful', color: 'var(--success)', bg: 'rgba(16,185,129,0.15)' },
+  failed:     { icon: '❌', label: 'Payment Failed',   color: 'var(--danger)',   bg: 'rgba(239,68,68,0.15)' },
+  refunded:   { icon: '↩️', label: 'Refunded',         color: 'var(--primary)',  bg: 'rgba(99,102,241,0.15)' },
+};
+
+const lifecycleSteps = ['created', 'pending', 'processing', 'captured'];
+
+const loadStatus = async () => {
+  const el = document.getElementById('status-content');
+  if (!orderId) {
+    el.innerHTML = `<div class="alert alert-danger">No order ID provided. <a href="/pages/payments.html" style="color:var(--primary)">Go to Payments</a></div>`;
+    return;
+  }
+
+  try {
+    const data = await api('GET', '/payments/status/' + orderId);
+    const cfg = statusConfig[data.status] || statusConfig.pending;
+    const history = data.status_history || [];
+
+    const stepsHtml = lifecycleSteps.map(step => {
+      const histEntry = history.find(h => h.to === step);
+      const isCurrent = data.status === step;
+      const isDone = lifecycleSteps.indexOf(step) < lifecycleSteps.indexOf(data.status) || data.status === step;
+      const isFailed = data.status === 'failed';
+
+      let dotClass = 'pending';
+      if (isFailed && isCurrent) dotClass = 'failed';
+      else if (isCurrent) dotClass = 'active';
+      else if (isDone) dotClass = 'done';
+
+      const dotIcon = dotClass === 'done' ? '✓' : dotClass === 'failed' ? '✕' : dotClass === 'active' ? '●' : '○';
+
+      return `<div class="timeline-item">
+        <div class="timeline-dot ${dotClass}">${dotIcon}</div>
+        <div>
+          <div style="font-weight:600;font-size:0.9rem">${statusConfig[step]?.label || step}</div>
+          ${histEntry ? `<div style="font-size:0.75rem;color:var(--muted)">${new Date(histEntry.at).toLocaleString('en-IN')}</div>` : ''}
+          ${histEntry?.reason ? `<div style="font-size:0.75rem;color:var(--danger)">${histEntry.reason}</div>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+
+    const retryHtml = data.status === 'failed' && data.retry_count < 3
+      ? `<button class="btn btn-primary" style="width:100%;margin-top:1rem" onclick="retryPayment()">
+           🔄 Retry Payment (${3 - data.retry_count} attempts left)
+         </button>`
+      : data.status === 'failed'
+      ? `<div class="alert alert-danger" style="margin-top:1rem">Maximum retry attempts reached. Please contact support.</div>`
+      : '';
+
+    el.innerHTML = `
+      <div class="card" style="text-align:center;margin-bottom:1.5rem;background:${cfg.bg};border-color:${cfg.color}">
+        <div class="status-icon">${cfg.icon}</div>
+        <div class="status-badge" style="background:${cfg.bg};color:${cfg.color};border:1px solid ${cfg.color}">${cfg.label}</div>
+        <div style="font-size:1.8rem;font-weight:800;margin-bottom:0.5rem">₹${parseFloat(data.amount).toLocaleString('en-IN')}</div>
+        <div style="color:var(--muted);font-size:0.85rem">${data.description || 'Payment'}</div>
+        ${data.failure_reason ? `<div class="alert alert-danger" style="margin-top:1rem;text-align:left">${data.failure_reason}</div>` : ''}
+        ${retryHtml}
+      </div>
+
+      <div class="card">
+        <div style="font-weight:700;margin-bottom:1rem">Payment Timeline</div>
+        <div class="timeline">${stepsHtml}</div>
+        ${data.retry_count > 0 ? `<div style="font-size:0.8rem;color:var(--muted);margin-top:0.5rem">
+          Retry attempts: ${data.retry_count}/3
+          ${data.retry_latitude && data.retry_longitude
+            ? ` · Last retry location: <a href="https://maps.google.com/?q=${data.retry_latitude},${data.retry_longitude}" target="_blank" style="color:var(--primary)">📍 ${parseFloat(data.retry_latitude).toFixed(4)}, ${parseFloat(data.retry_longitude).toFixed(4)}</a>`
+            : ''}
+        </div>` : ''}
+      </div>
+
+      <div class="card" style="margin-top:1rem">
+        <div style="font-weight:700;margin-bottom:0.75rem">Details</div>
+        <div style="display:flex;flex-direction:column;gap:0.4rem;font-size:0.85rem">
+          <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Order ID</span><span style="font-family:monospace">${data.razorpay_order_id}</span></div>
+          ${data.razorpay_payment_id ? `<div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Payment ID</span><span style="font-family:monospace">${data.razorpay_payment_id}</span></div>` : ''}
+          <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Created</span><span>${new Date(data.created_at).toLocaleString('en-IN')}</span></div>
+        </div>
+      </div>`;
+
+    // Auto-refresh if pending/processing
+    if (data.status === 'pending' || data.status === 'processing') {
+      setTimeout(loadStatus, 5000);
+    }
+  } catch(e) {
+    el.innerHTML = `<div class="alert alert-danger">${e.message}</div>`;
+  }
+};
+
+const retryPayment = async () => {
+  try {
+    // Capture location for retry tracking
+    let latitude = null, longitude = null;
+    try {
+      const pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { timeout: 3000 }));
+      latitude = pos.coords.latitude;
+      longitude = pos.coords.longitude;
+    } catch(e) {}
+
+    const data = await api('POST', '/payments/retry/' + orderId, { latitude, longitude });
+    showToast(data.message);
+    window.location.href = '/pages/payments.html';
+  } catch(e) { showToast(e.message, 'error'); }
+};
+
+loadStatus();
+</script>
+</body>
+</html>

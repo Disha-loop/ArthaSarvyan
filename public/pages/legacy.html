@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Legacy Vault � Artha Sarvyan</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/glass.css" />
+  <link rel="stylesheet" href="/css/enhancements.css" />
+  <script src="../js/sidebar-toggle.js"></script>
+  <script src="../js/theme-toggle.js"></script>
+  <script src="../js/settings-toggle.js"></script>
+  <script src="/js/chart.min.js"></script>
+  <style>
+    .upload-box{border:2px dashed var(--border);border-radius:8px;padding:1.2rem;text-align:center;cursor:pointer;transition:border-color 0.2s}
+    .upload-box:hover{border-color:var(--primary)}
+    .upload-box.has-file{border-color:var(--success);background:rgba(16,185,129,0.05)}
+    .dms-panel{background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.25);border-radius:12px;padding:1.25rem;margin-bottom:2rem}
+    .emergency-panel{background:rgba(99,102,241,0.06);border:1px solid rgba(99,102,241,0.2);border-radius:12px;padding:1.25rem;margin-bottom:2rem}
+    /* Video Will */
+    .video-will-panel{background:linear-gradient(135deg,rgba(139,92,246,0.08),rgba(99,102,241,0.05));border:1px solid rgba(139,92,246,0.25);border-radius:14px;padding:1.25rem;margin-bottom:2rem}
+    .rec-btn{display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border:none;border-radius:10px;font-size:0.88rem;font-weight:700;cursor:pointer;transition:all 0.25s}
+    .rec-btn.start{background:linear-gradient(135deg,#ef4444,#dc2626);color:white;box-shadow:0 4px 14px rgba(239,68,68,0.4)}
+    .rec-btn.stop{background:linear-gradient(135deg,#6366f1,#4f46e5);color:white;box-shadow:0 4px 14px rgba(99,102,241,0.4)}
+    .rec-btn.save{background:linear-gradient(135deg,#10b981,#059669);color:white;box-shadow:0 4px 14px rgba(16,185,129,0.4)}
+    .rec-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none!important}
+    .rec-indicator{display:inline-flex;align-items:center;gap:6px;font-size:0.82rem;color:#ef4444;font-weight:600}
+    .rec-dot{width:8px;height:8px;border-radius:50%;background:#ef4444;animation:blink 1s infinite}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+    /* -- Nomination Gap Intelligence -- */
+    .nom-score-ring{position:relative;width:110px;height:110px;flex-shrink:0}
+    .nom-score-ring svg{transform:rotate(-90deg)}
+    .nom-score-ring .score-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+    .nom-score-ring .score-num{font-size:1.6rem;font-weight:900;line-height:1}
+    .nom-score-ring .score-lbl{font-size:0.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-top:2px}
+    .risk-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:50px;font-size:0.7rem;font-weight:700}
+    .risk-critical{background:rgba(239,68,68,0.15);color:#f87171;border:1px solid rgba(239,68,68,0.3)}
+    .risk-high{background:rgba(249,115,22,0.15);color:#fb923c;border:1px solid rgba(249,115,22,0.3)}
+    .risk-medium{background:rgba(245,158,11,0.15);color:#fbbf24;border:1px solid rgba(245,158,11,0.3)}
+    .risk-low{background:rgba(16,185,129,0.15);color:#34d399;border:1px solid rgba(16,185,129,0.3)}
+    .risk-none{background:rgba(16,185,129,0.1);color:#34d399}
+    .gap-asset-row{padding:0.85rem;border-radius:10px;margin-bottom:0.6rem;border:1px solid var(--border);transition:all 0.2s}
+    .gap-asset-row.missing{background:rgba(239,68,68,0.04);border-color:rgba(239,68,68,0.2)}
+    .gap-asset-row.ok{background:rgba(16,185,129,0.03);border-color:rgba(16,185,129,0.15)}
+    .fix-box{background:rgba(99,102,241,0.06);border:1px solid rgba(99,102,241,0.2);border-radius:8px;padding:0.75rem;margin-top:0.6rem;font-size:0.8rem;color:var(--muted);line-height:1.6}
+    .fix-box strong{color:var(--primary)}
+    .cost-banner{display:flex;gap:1rem;flex-wrap:wrap;padding:1rem;background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.2);border-radius:10px;margin-bottom:1rem}
+    .cost-item{flex:1;min-width:100px;text-align:center}
+    .cost-val{font-size:1.2rem;font-weight:800;color:#f87171}
+    .cost-lbl{font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-top:2px}
+  </style>
+  <script src="/js/premium-ui.js"></script>
+</head>
+<body data-page="legacy">
+    <!-- Floating Particle Background -->
+    <div class="floating-particles" aria-hidden="true">
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+<div id="toast-container"></div>
+<div id="navbar-placeholder"></div>
+<div class="page-layout"><div id="sidebar-placeholder"></div><div class="main-content"><div class="page-container">
+  <div class="page-header">
+    <div class="page-title">?? Financial Legacy Vault</div>
+    <button class="btn btn-primary" onclick="openModal('add-asset-modal')">+ Add Asset</button>
+  </div>
+  <!-- Row 1: Nomination Gap Intelligence + Trusted Contacts -->
+  <div class="grid-2" style="margin-bottom:2rem">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:1rem">?? Nomination Gap Intelligence</div>
+      <div id="nominee-health"><div class="spinner"></div></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+        <div class="card-title" style="margin:0">Trusted Contacts</div>
+        <button class="btn btn-outline btn-sm" onclick="openModal('add-contact-modal')">+ Add</button>
+      </div>
+      <div id="contacts-list"><div class="spinner"></div></div>
+    </div>
+  </div>
+  <!-- Row 2: Asset Map + Emergency Instructions -->
+  <div class="grid-2" style="margin-bottom:2rem">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:1rem">?? Asset Distribution</div>
+      <canvas id="assetMapChart" style="max-height:250px"></canvas>
+      <p id="asset-map-empty" style="color:var(--muted);font-size:0.85rem;text-align:center;display:none">Add assets to see distribution.</p>
+    </div>
+    <div class="emergency-panel">
+      <div class="card-title" style="margin-bottom:0.5rem">?? Emergency Instructions</div>
+      <p style="font-size:0.82rem;color:var(--muted);margin-bottom:1rem">Leave final instructions for your family. This is revealed only after verified heir access.</p>
+      <textarea id="emergency-note" class="form-control" rows="5" placeholder="E.g. The house deeds are in the blue folder. Contact Mr. Sharma at 9876543210 for legal help. SBI locker key is with my wife..."></textarea>
+      <button class="btn btn-primary btn-sm" style="margin-top:0.75rem;width:100%" onclick="saveEmergencyNote()">?? Save Securely</button>
+    </div>
+  </div>
+  <!-- Video Will -->
+  <div class="video-will-panel" style="margin-bottom:2rem">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.75rem;flex-wrap:wrap;gap:8px">
+      <div>
+        <div style="font-weight:700;font-size:1rem">?? Personal Video/Audio Will</div>
+        <div style="font-size:0.82rem;color:var(--muted);margin-top:0.2rem">Record a personal message for your family. Encrypted and locked � only released after verified heir access.</div>
+      </div>
+      <span id="vw-status-badge" class="badge badge-gray">Not recorded</span>
+    </div>
+    <div id="vw-saved-info" style="display:none;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);border-radius:8px;padding:0.75rem;margin-bottom:0.75rem;font-size:0.85rem">
+      <strong style="color:var(--success)">? Message saved</strong>
+      <span id="vw-saved-details" style="color:var(--muted)"></span>
+    </div>
+    <!-- Recording UI -->
+    <div id="vw-recorder" style="display:none">
+      <video id="vw-preview" style="width:100%;border-radius:10px;background:#000;max-height:220px;margin-bottom:0.75rem" autoplay muted playsinline></video>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:0.75rem">
+        <button class="rec-btn start" id="vw-start-btn" onclick="startRecording()">?? Start Recording</button>
+        <button class="rec-btn stop" id="vw-stop-btn" onclick="stopRecording()" disabled>? Stop</button>
+        <span id="vw-rec-indicator" style="display:none" class="rec-indicator"><span class="rec-dot"></span> Recording <span id="vw-timer">0:00</span></span>
+      </div>
+      <div id="vw-playback" style="display:none;margin-bottom:0.75rem">
+        <video id="vw-playback-video" controls style="width:100%;border-radius:10px;max-height:200px"></video>
+        <div class="form-group" style="margin-top:0.75rem;margin-bottom:0.5rem">
+          <label style="font-size:0.8rem">Title for this message (optional)</label>
+          <input type="text" id="vw-title" class="form-control" placeholder="e.g. Message for my family" maxlength="200"/>
+        </div>
+        <button class="rec-btn save" onclick="saveVideoWill()">?? Encrypt & Save Message</button>
+        <button class="rec-btn" style="background:rgba(255,255,255,0.06);color:var(--muted);border:1px solid var(--border);margin-left:8px" onclick="discardRecording()">? Discard</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:0.75rem;flex-wrap:wrap">
+      <button class="btn btn-outline btn-sm" id="vw-open-btn" onclick="openVideoWill()">?? Record Message</button>
+      <button class="btn btn-danger btn-sm" id="vw-delete-btn" style="display:none" onclick="deleteVideoWill()">?? Delete Message</button>
+    </div>
+  </div>
+
+  <!-- Dead-Man Switch -->
+  <div class="dms-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem">
+      <div>
+        <div style="font-weight:700;font-size:1rem">? Dead-Man Switch</div>
+        <div style="font-size:0.82rem;color:var(--muted);margin-top:0.2rem">If you stop checking in, your nominees are automatically notified.</div>
+      </div>
+      <span id="dms-status-badge" class="badge badge-gray">Inactive</span>
+    </div>
+    <div class="grid-2" style="margin-bottom:0.75rem">
+      <div class="form-group" style="margin:0">
+        <label style="font-size:0.8rem">Check-in Interval (days)</label>
+        <input type="number" id="dms-interval" class="form-control" value="30" min="7" max="365" />
+      </div>
+      <div class="form-group" style="margin:0">
+        <label style="font-size:0.8rem">Last Check-In</label>
+        <div id="dms-last-checkin" style="padding:0.65rem 0;color:var(--muted);font-size:0.9rem">�</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:0.75rem;flex-wrap:wrap">
+      <button class="btn btn-primary btn-sm" onclick="checkIn()">? Check In Now</button>
+      <button class="btn btn-outline btn-sm" id="dms-toggle-btn" onclick="toggleDeadman()">Enable Dead-Man Switch</button>
+    </div>
+  </div>
+  <!-- Heir Access Requests -->
+  <div class="card" style="margin-bottom:2rem">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+      <div class="card-title" style="margin:0">Heir Access Requests</div>
+      <span class="badge badge-red" id="req-count" style="display:none">0</span>
+    </div>
+    <div id="requests-list"><div class="spinner"></div></div>
+  </div>
+  <!-- Asset Inventory -->
+  <div class="card">
+    <div class="card-title" style="margin-bottom:1rem">?? Asset Inventory</div>
+    <div id="assets-grid" class="grid-2"></div>
+  </div>
+</div>
+<!-- Add Asset Modal -->
+<div id="add-asset-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Add Asset</span><button class="modal-close" onclick="closeModal('add-asset-modal')">?</button></div>
+    <div class="form-group"><label>Asset Type</label>
+      <select id="a-type" class="form-control">
+        <option value="bank_account">Bank Account</option>
+        <option value="investment">Investment</option>
+        <option value="insurance">Insurance</option>
+        <option value="property">Property</option>
+        <option value="vehicle">Vehicle</option>
+        <option value="locker">Locker</option>
+        <option value="other">Other</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Asset Name</label><input type="text" id="a-name" class="form-control" placeholder="HDFC Savings Account" /></div>
+    <div class="form-group"><label>Institution</label><input type="text" id="a-inst" class="form-control" placeholder="HDFC Bank" /></div>
+    <div class="form-group"><label>Account Reference (last 4 digits only)</label><input type="text" id="a-ref" class="form-control" placeholder="XXXX1234" maxlength="10" /></div>
+    <div class="form-group"><label>Estimated Value (?)</label><input type="number" id="a-value" class="form-control" /></div>
+    <div class="grid-2">
+      <div class="form-group"><label>Nominee Name</label><input type="text" id="a-nominee" class="form-control" /></div>
+      <div class="form-group"><label>Nominee Relationship</label><input type="text" id="a-nom-rel" class="form-control" placeholder="Spouse" /></div>
+    </div>
+    <div class="form-group"><label>Nominee Contact (email or phone)</label><input type="text" id="a-nom-contact" class="form-control" /></div>
+    <div class="form-group"><label>Location Notes</label><input type="text" id="a-location" class="form-control" placeholder="Documents in locker at home" /></div>
+    <div class="form-group"><label>Important Contacts</label><input type="text" id="a-contacts" class="form-control" placeholder="Lawyer: Mr. Sharma 9876543210" /></div>
+    <div class="form-group"><label>Notes</label><textarea id="a-notes" class="form-control" rows="2"></textarea></div>
+    <button class="btn btn-primary" style="width:100%" onclick="addAsset()">Add Asset</button>
+  </div>
+</div>
+<!-- Add Contact Modal -->
+<div id="add-contact-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Add Trusted Contact</span><button class="modal-close" onclick="closeModal('add-contact-modal')">?</button></div>
+    <div class="form-group"><label>Name</label><input type="text" id="c-name" class="form-control" /></div>
+    <div class="form-group"><label>Relationship</label><input type="text" id="c-rel" class="form-control" placeholder="Spouse / Son / Lawyer" /></div>
+    <div class="grid-2">
+      <div class="form-group"><label>Email</label><input type="email" id="c-email" class="form-control" /></div>
+      <div class="form-group"><label>Phone</label><input type="tel" id="c-phone" class="form-control" /></div>
+    </div>
+    <div class="form-group"><label>Access Level</label>
+      <select id="c-access" class="form-control">
+        <option value="view_summary">View Summary</option>
+        <option value="full_access">Full Access</option>
+      </select>
+    </div>
+    <div class="form-group" style="display:flex;align-items:center;gap:0.5rem">
+      <input type="checkbox" id="c-emergency" />
+      <label for="c-emergency" style="margin:0">Mark as Emergency Contact ??</label>
+    </div>
+    <button class="btn btn-primary" style="width:100%" onclick="addContact()">Add Contact</button>
+  </div>
+</div>
+<script src="/js/utils.js"></script>
+<script>
+if (!requireAuth()) throw new Error();
+document.getElementById('navbar-placeholder').innerHTML = buildNavbar('');
+document.getElementById('sidebar-placeholder').innerHTML = buildSidebar('Legacy');
+loadNotifCount();
+// -- Nomination Gap Intelligence Engine (Module 2) ----------------------------
+const loadNomineeHealth = async () => {
+  const el = document.getElementById('nominee-health');
+  try {
+    const data = await api('GET', '/legacy/nomination-analysis');
+
+    // Score ring color
+    const ringColor = data.health_score >= 80 ? '#10b981'
+                    : data.health_score >= 50 ? '#f59e0b'
+                    : data.health_score >= 25 ? '#f97316' : '#ef4444';
+    const circumference = 2 * Math.PI * 44; // r=44
+    const dash = (data.health_score / 100) * circumference;
+
+    // Cost banner (only if gaps exist)
+    const costBanner = data.assets_missing > 0 ? `
+      <div class="cost-banner">
+        <div class="cost-item">
+          <div class="cost-val">?${data.estimated_legal_cost.toLocaleString('en-IN')}</div>
+          <div class="cost-lbl">Est. Legal Cost</div>
+        </div>
+        <div class="cost-item">
+          <div class="cost-val">${data.max_delay_months} months</div>
+          <div class="cost-lbl">Max Delay</div>
+        </div>
+        <div class="cost-item">
+          <div class="cost-val">?${data.value_at_risk.toLocaleString('en-IN')}</div>
+          <div class="cost-lbl">Value at Risk</div>
+        </div>
+      </div>` : '';
+
+    // Top priority alert
+    const topAlert = data.top_priority ? `
+      <div style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.25);border-radius:8px;padding:0.75rem;margin-bottom:1rem;font-size:0.82rem">
+        <strong style="color:#f87171">?? Top Priority:</strong>
+        <span style="color:var(--muted)"> ${data.top_priority.warning}</span>
+      </div>` : '';
+
+    // Asset rows
+    const assetRows = data.assets.map(a => {
+      const riskClass = a.risk_level === 'critical' ? 'risk-critical'
+                      : a.risk_level === 'high'     ? 'risk-high'
+                      : a.risk_level === 'medium'   ? 'risk-medium'
+                      : a.risk_level === 'low'      ? 'risk-low' : 'risk-none';
+      const icons = { bank_account:'??', mutual_fund:'??', insurance:'???', property:'??', vehicle:'??', locker:'??', demat:'??', other:'??' };
+
+      const fixBox = !a.has_nominee ? `
+        <div class="fix-box">
+          <strong>How to fix:</strong> ${a.fix_instructions}<br>
+          <strong>Form needed:</strong> ${a.form_needed} &nbsp;�&nbsp;
+          ${a.court_needed ? '<span style="color:#f87171">?? Court order may be required if not done</span>' : '<span style="color:#34d399">? No court needed if done now</span>'}
+        </div>` : '';
+
+      return `
+        <div class="gap-asset-row ${a.has_nominee ? 'ok' : 'missing'}">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+            <div style="display:flex;align-items:center;gap:8px">
+              <span>${icons[a.asset_type]||'??'}</span>
+              <div>
+                <div style="font-weight:600;font-size:0.88rem">${a.asset_name}</div>
+                <div style="font-size:0.75rem;color:var(--muted)">${a.institution_name||''} � ?${parseFloat(a.estimated_value||0).toLocaleString('en-IN')}</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px">
+              ${a.has_nominee
+                ? `<span style="font-size:0.78rem;color:#34d399">? ${a.nominee_name}</span>`
+                : `<span class="risk-pill ${riskClass}">${a.risk_level.toUpperCase()} RISK</span>`}
+            </div>
+          </div>
+          ${fixBox}
+        </div>`;
+    }).join('');
+
+    el.innerHTML = `
+      <div style="display:flex;align-items:center;gap:1.25rem;margin-bottom:1rem">
+        <div class="nom-score-ring">
+          <svg width="110" height="110" viewBox="0 0 110 110">
+            <circle cx="55" cy="55" r="44" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="10"/>
+            <circle cx="55" cy="55" r="44" fill="none" stroke="${ringColor}" stroke-width="10"
+              stroke-dasharray="${dash} ${circumference}" stroke-linecap="round"
+              style="transition:stroke-dasharray 1s ease"/>
+          </svg>
+          <div class="score-text">
+            <div class="score-num" style="color:${ringColor}">${data.health_score}</div>
+            <div class="score-lbl">Score</div>
+          </div>
+        </div>
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:0.95rem;margin-bottom:4px">${data.verdict}</div>
+          <div style="font-size:0.8rem;color:var(--muted);margin-bottom:8px">${data.assets_with_nominee} of ${data.total_assets} assets have nominees</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            ${data.risk_summary.critical > 0 ? `<span class="risk-pill risk-critical">${data.risk_summary.critical} Critical</span>` : ''}
+            ${data.risk_summary.high > 0     ? `<span class="risk-pill risk-high">${data.risk_summary.high} High</span>` : ''}
+            ${data.risk_summary.medium > 0   ? `<span class="risk-pill risk-medium">${data.risk_summary.medium} Medium</span>` : ''}
+            ${data.assets_missing === 0      ? `<span class="risk-pill risk-none">? All Protected</span>` : ''}
+          </div>
+        </div>
+      </div>
+      ${costBanner}
+      ${topAlert}
+      <div style="max-height:320px;overflow-y:auto;padding-right:4px">${assetRows}</div>
+      ${data.total_assets === 0 ? '<p style="color:var(--muted);font-size:0.85rem;text-align:center;padding:1rem">Add assets to see your nomination analysis.</p>' : ''}
+    `;
+  } catch(e) {
+    el.innerHTML = '<p style="color:var(--muted)">Could not load analysis.</p>';
+  }
+};
+// -- Assets --------------------------------------------------------------------
+const loadAssets = async () => {
+  try {
+    const assets = await api('GET', '/legacy/assets');
+    const container = document.getElementById('assets-grid');
+    if (!assets.length) {
+      container.innerHTML = '<p style="color:var(--muted);grid-column:1/-1">No assets added yet. Click "+ Add Asset" to get started.</p>';
+      document.getElementById('asset-map-empty').style.display = 'block';
+      return;
+    }
+    const icons = { bank_account:'??', investment:'??', insurance:'???', property:'??', vehicle:'??', locker:'??', other:'??' };
+    container.innerHTML = assets.map(a => `
+      <div class="card" style="margin:0">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.75rem">
+          <div>
+            <span style="font-size:1.4rem">${icons[a.asset_type]||'??'}</span>
+            <strong style="margin-left:0.4rem">${a.asset_name}</strong><br>
+            <span style="color:var(--muted);font-size:0.82rem">${a.institution_name||''} ${a.account_reference ? '� '+a.account_reference : ''}</span>
+          </div>
+          <span class="badge badge-blue">${a.asset_type.replace('_',' ')}</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;font-size:0.85rem;margin-bottom:0.75rem">
+          <div><span style="color:var(--muted)">Est. Value</span><br><strong>${formatINR(a.estimated_value)}</strong></div>
+          <div><span style="color:var(--muted)">Nominee</span><br><strong style="color:${a.nominee_name?'var(--text)':'var(--warning)'}">${a.nominee_name||'?? Not set'}</strong></div>
+        </div>
+        ${a.location_notes ? `<div style="font-size:0.8rem;color:var(--muted);margin-bottom:0.5rem">?? ${a.location_notes}</div>` : ''}
+        <button class="btn btn-danger btn-sm" onclick="deleteAsset(${a.id})">Remove</button>
+      </div>`).join('');
+    drawAssetMap(assets);
+  } catch(e) {}
+};
+const drawAssetMap = (assets) => {
+  const types = {};
+  assets.forEach(a => types[a.asset_type] = (types[a.asset_type]||0) + 1);
+  if (window.assetChart) window.assetChart.destroy();
+  window.assetChart = new Chart(document.getElementById('assetMapChart'), {
+    type: 'doughnut',
+    data: {
+      labels: Object.keys(types).map(t => t.replace('_',' ')),
+      datasets: [{ data: Object.values(types), backgroundColor: ['#6366f1','#10b981','#f59e0b','#ef4444','#8b5cf6','#3b82f6','#6b7280'], borderWidth: 0 }]
+    },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'right', labels:{ color:'#94a3b8', font:{size:11} } } } }
+  });
+};
+// -- Contacts ------------------------------------------------------------------
+const loadContacts = async () => {
+  try {
+    const contacts = await api('GET', '/legacy/contacts');
+    const container = document.getElementById('contacts-list');
+    if (!contacts.length) { container.innerHTML = '<p style="color:var(--muted);font-size:0.85rem">No trusted contacts added.</p>'; return; }
+    container.innerHTML = contacts.map(c => `
+      <div style="padding:0.75rem 0;border-bottom:1px solid var(--border)">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <strong>${c.contact_name}</strong> ${c.is_emergency_contact ? '??' : ''}<br>
+            <span style="color:var(--muted);font-size:0.8rem">${c.relationship||''} � ${c.phone||c.email||''}</span>
+          </div>
+          <span class="badge badge-gray">${c.access_level.replace('_',' ')}</span>
+        </div>
+      </div>`).join('');
+  } catch(e) {}
+};
+// -- Emergency Note ------------------------------------------------------------
+const loadEmergencyNote = async () => {
+  try {
+    const data = await api('GET', '/legacy/emergency-note');
+    if (data.note) document.getElementById('emergency-note').value = data.note;
+  } catch(e) {}
+};
+const saveEmergencyNote = async () => {
+  const note = document.getElementById('emergency-note').value.trim();
+  if (!note) return showToast('Please write something before saving.', 'error');
+  try {
+    await api('POST', '/legacy/emergency-note', { note });
+    showToast('?? Emergency note encrypted and saved!');
+  } catch(e) { showToast(e.message, 'error'); }
+};
+// -- Dead-Man Switch -----------------------------------------------------------
+let dmsEnabled = false;
+const loadDeadmanSettings = async () => {
+  try {
+    const data = await api('GET', '/legacy/deadman-settings');
+    dmsEnabled = !!data.deadman_enabled;
+    document.getElementById('dms-interval').value = data.checkin_interval_days || 30;
+    document.getElementById('dms-last-checkin').textContent = data.last_checkin
+      ? new Date(data.last_checkin).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' })
+      : 'Never';
+    updateDmsUI();
+  } catch(e) {}
+};
+const updateDmsUI = () => {
+  const badge = document.getElementById('dms-status-badge');
+  const btn   = document.getElementById('dms-toggle-btn');
+  if (dmsEnabled) {
+    badge.textContent = 'Active'; badge.className = 'badge badge-blue';
+    btn.textContent = 'Disable Dead-Man Switch';
+  } else {
+    badge.textContent = 'Inactive'; badge.className = 'badge badge-gray';
+    btn.textContent = 'Enable Dead-Man Switch';
+  }
+};
+const toggleDeadman = async () => {
+  const interval = parseInt(document.getElementById('dms-interval').value) || 30;
+  try {
+    await api('POST', '/legacy/deadman-settings', { enabled: !dmsEnabled, interval_days: interval });
+    dmsEnabled = !dmsEnabled;
+    updateDmsUI();
+    showToast(dmsEnabled ? '? Dead-Man Switch enabled.' : 'Dead-Man Switch disabled.');
+  } catch(e) { showToast(e.message, 'error'); }
+};
+const checkIn = async () => {
+  try {
+    await api('POST', '/legacy/checkin', {});
+    document.getElementById('dms-last-checkin').textContent = new Date().toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+    showToast('? Check-in recorded. You\'re all good!');
+  } catch(e) { showToast(e.message, 'error'); }
+};
+// -- Access Requests -----------------------------------------------------------
+const loadRequests = async () => {
+  try {
+    const reqs = await api('GET', '/legacy/requests');
+    const container = document.getElementById('requests-list');
+    const pending = reqs.filter(r => r.status === 'pending').length;
+    const badge = document.getElementById('req-count');
+    if (pending > 0) { badge.textContent = pending; badge.style.display = 'inline-flex'; }
+    if (!reqs.length) { container.innerHTML = '<p style="color:var(--muted);font-size:0.85rem">No access requests yet.</p>'; return; }
+    container.innerHTML = reqs.map(r => {
+      const adminBadge = r.verified_by_admin
+        ? '<span class="badge badge-blue" style="font-size:0.72rem">? Admin Verified</span>'
+        : '<span class="badge badge-gray" style="font-size:0.72rem">? Awaiting Admin Review</span>';
+      return `
+      <div style="padding:1rem;border:1px solid var(--border);border-radius:10px;margin-bottom:0.75rem">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.5rem">
+          <div>
+            <strong>${r.requester_name}</strong>
+            <span style="color:var(--muted);font-size:0.82rem"> � ${r.relationship||'N/A'}</span><br>
+            <span style="color:var(--muted);font-size:0.8rem">${r.requester_email}</span>
+          </div>
+          <span class="badge ${r.status==='approved'?'badge-blue':r.status==='rejected'?'badge-red':'badge-gray'}">${r.status.toUpperCase()}</span>
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.5rem">
+          ${adminBadge}
+          ${r.death_certificate_url ? `<a href="${r.death_certificate_url}" target="_blank" style="font-size:0.75rem;color:var(--primary)">?? Death Cert</a>` : ''}
+          ${r.id_proof_url ? `<a href="${r.id_proof_url}" target="_blank" style="font-size:0.75rem;color:var(--primary);margin-left:0.5rem">?? ID Proof</a>` : ''}
+        </div>
+        ${r.status==='pending' && r.verified_by_admin ? `
+          <div style="display:flex;gap:0.5rem;margin-top:0.5rem">
+            <button class="btn btn-primary btn-sm" onclick="handleRequest(${r.id},'approved')">Approve</button>
+            <button class="btn btn-danger btn-sm" onclick="handleRequest(${r.id},'rejected')">Reject</button>
+          </div>` : ''}
+        ${r.status==='pending' && !r.verified_by_admin ? `<div style="font-size:0.8rem;color:var(--warning);margin-top:0.4rem">? Waiting for admin to verify documents.</div>` : ''}
+        ${r.status==='approved' ? `<button class="btn btn-outline btn-sm" style="margin-top:0.5rem" onclick="resendOtp(${r.id})">?? Resend OTP to Nominee</button>` : ''}
+      </div>`;
+    }).join('');
+  } catch(e) {}
+};
+const handleRequest = async (id, status) => {
+  if (!confirm(`Are you sure you want to ${status} this request?`)) return;
+  try {
+    await api('POST', `/legacy/requests/${id}/approve`, { status });
+    showToast(`Request ${status}.`);
+    loadRequests();
+  } catch(e) { showToast(e.message, 'error'); }
+};
+const resendOtp = async (id) => {
+  try {
+    await api('POST', `/legacy/requests/${id}/resend-otp`, {});
+    showToast('OTP resent to nominee.');
+  } catch(e) { showToast(e.message, 'error'); }
+};
+// -- Add / Delete --------------------------------------------------------------
+const addAsset = async () => {
+  try {
+    await api('POST', '/legacy/assets', {
+      asset_type:          document.getElementById('a-type').value,
+      asset_name:          document.getElementById('a-name').value,
+      institution_name:    document.getElementById('a-inst').value,
+      account_reference:   document.getElementById('a-ref').value,
+      estimated_value:     document.getElementById('a-value').value,
+      nominee_name:        document.getElementById('a-nominee').value,
+      nominee_relationship:document.getElementById('a-nom-rel').value,
+      nominee_contact:     document.getElementById('a-nom-contact').value,
+      location_notes:      document.getElementById('a-location').value,
+      important_contacts:  document.getElementById('a-contacts').value,
+      notes:               document.getElementById('a-notes').value
+    });
+    closeModal('add-asset-modal');
+    showToast('Asset added!');
+    loadAssets(); loadNomineeHealth();
+  } catch(e) { showToast(e.message, 'error'); }
+};
+const addContact = async () => {
+  try {
+    await api('POST', '/legacy/contacts', {
+      contact_name:        document.getElementById('c-name').value,
+      relationship:        document.getElementById('c-rel').value,
+      email:               document.getElementById('c-email').value,
+      phone:               document.getElementById('c-phone').value,
+      access_level:        document.getElementById('c-access').value,
+      is_emergency_contact:document.getElementById('c-emergency').checked ? 1 : 0
+    });
+    closeModal('add-contact-modal');
+    showToast('Contact added!');
+    loadContacts();
+  } catch(e) { showToast(e.message, 'error'); }
+};
+const deleteAsset = async (id) => {
+  if (!confirm('Remove this asset?')) return;
+  try { await api('DELETE', `/legacy/assets/${id}`); showToast('Removed.'); loadAssets(); loadNomineeHealth(); }
+  catch(e) { showToast(e.message, 'error'); }
+};
+// -- Video Will ----------------------------------------------------------------
+let mediaRecorder = null, recordedChunks = [], recTimerInterval = null, recSeconds = 0;
+
+const loadVideoWillStatus = async () => {
+  try {
+    const data = await api('GET', '/legacy/video-will');
+    const badge = document.getElementById('vw-status-badge');
+    const savedInfo = document.getElementById('vw-saved-info');
+    const deleteBtn = document.getElementById('vw-delete-btn');
+    if (data.has_video_will) {
+      badge.textContent = '? Recorded'; badge.className = 'badge badge-blue';
+      const dur = data.duration_seconds ? ` � ${Math.floor(data.duration_seconds/60)}:${String(data.duration_seconds%60).padStart(2,'0')}` : '';
+      const date = data.saved_at ? ' � Saved ' + new Date(data.saved_at).toLocaleDateString('en-IN') : '';
+      document.getElementById('vw-saved-details').textContent = ` "${data.title||'Personal Message'}"${dur}${date}`;
+      savedInfo.style.display = 'block';
+      deleteBtn.style.display = 'inline-flex';
+    } else {
+      badge.textContent = 'Not recorded'; badge.className = 'badge badge-gray';
+      savedInfo.style.display = 'none';
+      deleteBtn.style.display = 'none';
+    }
+  } catch(e) {}
+};
+
+const openVideoWill = async () => {
+  const recDiv = document.getElementById('vw-recorder');
+  recDiv.style.display = 'block';
+  document.getElementById('vw-open-btn').style.display = 'none';
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+    document.getElementById('vw-preview').srcObject = stream;
+    window._vwStream = stream;
+  } catch(e) {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      window._vwStream = stream;
+      document.getElementById('vw-preview').style.display = 'none';
+      showToast('Camera not available � audio only mode', 'error');
+    } catch(e2) { showToast('Microphone access required.', 'error'); }
+  }
+};
+
+const startRecording = () => {
+  if (!window._vwStream) return showToast('Please allow camera/microphone access.', 'error');
+  recordedChunks = []; recSeconds = 0;
+  const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+  mediaRecorder = new MediaRecorder(window._vwStream, { mimeType });
+  mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+  mediaRecorder.onstop = buildPlayback;
+  mediaRecorder.start(1000);
+  document.getElementById('vw-start-btn').disabled = true;
+  document.getElementById('vw-stop-btn').disabled = false;
+  document.getElementById('vw-rec-indicator').style.display = 'inline-flex';
+  recTimerInterval = setInterval(() => {
+    recSeconds++;
+    const m = Math.floor(recSeconds/60), s = recSeconds%60;
+    document.getElementById('vw-timer').textContent = `${m}:${String(s).padStart(2,'0')}`;
+    if (recSeconds >= 120) stopRecording();
+  }, 1000);
+};
+
+const stopRecording = () => {
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+  clearInterval(recTimerInterval);
+  document.getElementById('vw-rec-indicator').style.display = 'none';
+  document.getElementById('vw-stop-btn').disabled = true;
+};
+
+const buildPlayback = () => {
+  const blob = new Blob(recordedChunks, { type: 'video/webm' });
+  const url  = URL.createObjectURL(blob);
+  document.getElementById('vw-playback-video').src = url;
+  document.getElementById('vw-playback').style.display = 'block';
+  document.getElementById('vw-preview').style.display = 'none';
+  if (window._vwStream) window._vwStream.getTracks().forEach(t => t.stop());
+};
+
+const saveVideoWill = async () => {
+  if (!recordedChunks.length) return showToast('No recording found.', 'error');
+  const title = document.getElementById('vw-title').value.trim() || 'Personal Message';
+  showToast('Encrypting and saving...');
+  const blob   = new Blob(recordedChunks, { type: 'video/webm' });
+  const reader = new FileReader();
+  reader.onload = async () => {
+    try {
+      await api('POST', '/legacy/video-will', { video_data: reader.result, media_type: 'video/webm', duration_seconds: recSeconds, title });
+      showToast('?? Message encrypted and saved!');
+      document.getElementById('vw-recorder').style.display = 'none';
+      document.getElementById('vw-open-btn').style.display = 'inline-flex';
+      loadVideoWillStatus();
+    } catch(e) { showToast(e.message, 'error'); }
+  };
+  reader.readAsDataURL(blob);
+};
+
+const discardRecording = () => {
+  recordedChunks = [];
+  document.getElementById('vw-playback').style.display = 'none';
+  document.getElementById('vw-preview').style.display = 'block';
+  document.getElementById('vw-start-btn').disabled = false;
+  if (window._vwStream) window._vwStream.getTracks().forEach(t => t.stop());
+  document.getElementById('vw-recorder').style.display = 'none';
+  document.getElementById('vw-open-btn').style.display = 'inline-flex';
+};
+
+const deleteVideoWill = async () => {
+  if (!confirm('Delete your personal message? This cannot be undone.')) return;
+  try { await api('DELETE', '/legacy/video-will'); showToast('Message deleted.'); loadVideoWillStatus(); }
+  catch(e) { showToast(e.message, 'error'); }
+};
+
+// -- Init ----------------------------------------------------------------------
+loadNomineeHealth();
+loadAssets();
+loadContacts();
+loadEmergencyNote();
+loadRequests();
+loadDeadmanSettings();
+loadVideoWillStatus();
+</script>
+
+</div><!-- /.page-container -->
+</div><!-- /.main-content -->
+</div><!-- /.page-layout -->
+</body>
+</html>

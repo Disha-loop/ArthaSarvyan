@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Admin � Artha Sarvyan Legacy</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0a0a1a;--card:rgba(26,26,46,0.97);--border:rgba(255,255,255,0.08);--purple:#a78bfa;--teal:#2dd4bf;--green:#10b981;--red:#f87171;--yellow:#fbbf24;--muted:rgba(255,255,255,0.45)}
+body{background:linear-gradient(135deg,#0a0a1a,#0f0c29,#1a1040);min-height:100vh;font-family:'Segoe UI',system-ui,sans-serif;color:rgba(255,255,255,0.88)}
+.wrap{max-width:1300px;margin:0 auto;padding:32px 24px 80px}
+/* AUTH */
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.auth-card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:36px;width:100%;max-width:420px;box-shadow:0 24px 60px rgba(0,0,0,0.6)}
+.auth-logo{text-align:center;margin-bottom:28px}
+.auth-logo h1{font-size:1.8rem;font-weight:900;background:linear-gradient(135deg,#a78bfa,#60a5fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.auth-logo p{color:var(--muted);font-size:0.85rem;margin-top:4px}
+.tabs{display:flex;gap:4px;background:rgba(255,255,255,0.05);border-radius:10px;padding:4px;margin-bottom:22px}
+.tab{flex:1;padding:9px;text-align:center;border-radius:7px;font-size:0.82rem;font-weight:600;cursor:pointer;color:var(--muted);transition:all 0.25s;border:none;background:transparent}
+.tab.active{background:linear-gradient(135deg,#667eea,#764ba2);color:white}
+.f-group{margin-bottom:14px}
+.f-label{font-size:0.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.7px;display:block;margin-bottom:6px}
+.f-input{width:100%;background:rgba(255,255,255,0.06);border:1.5px solid rgba(255,255,255,0.1);border-radius:10px;padding:11px 14px;color:white;font-size:0.9rem;outline:none;transition:all 0.25s}
+.f-input:focus{border-color:#a78bfa;background:rgba(167,139,250,0.09)}
+.f-input::placeholder{color:rgba(255,255,255,0.22)}
+.btn-auth{width:100%;padding:13px;background:linear-gradient(135deg,#667eea,#764ba2);color:white;border:none;border-radius:12px;font-size:0.95rem;font-weight:700;cursor:pointer;transition:all 0.3s;box-shadow:0 6px 20px rgba(102,126,234,0.4);margin-top:6px}
+.btn-auth:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(102,126,234,0.6)}
+.err-msg{background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);border-radius:10px;padding:10px 14px;color:#fca5a5;font-size:0.82rem;margin-bottom:14px;display:none}
+/* DASHBOARD */
+.dash-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;flex-wrap:wrap;gap:12px}
+.dash-header h1{font-size:1.6rem;font-weight:800;background:linear-gradient(135deg,#a78bfa,#60a5fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.btn-logout{padding:9px 18px;background:rgba(239,68,68,0.15);color:#f87171;border:1px solid rgba(239,68,68,0.3);border-radius:10px;font-size:0.82rem;font-weight:600;cursor:pointer;transition:all 0.2s}
+.btn-logout:hover{background:rgba(239,68,68,0.3)}
+/* STAT PILLS */
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px}
+.stat-pill{border-radius:16px;padding:18px;text-align:center;border:1px solid rgba(255,255,255,0.07)}
+.stat-pill:nth-child(1){background:linear-gradient(135deg,rgba(99,102,241,0.25),rgba(139,92,246,0.12))}
+.stat-pill:nth-child(2){background:linear-gradient(135deg,rgba(251,191,36,0.25),rgba(245,158,11,0.12))}
+.stat-pill:nth-child(3){background:linear-gradient(135deg,rgba(16,185,129,0.25),rgba(5,150,105,0.12))}
+.stat-pill:nth-child(4){background:linear-gradient(135deg,rgba(239,68,68,0.25),rgba(220,38,38,0.12))}
+.pill-val{font-size:1.8rem;font-weight:800;color:white;line-height:1}
+.pill-lbl{font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.6px;margin-top:5px}
+/* FILTER TABS */
+.filter-tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.ftab{padding:7px 16px;border-radius:50px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.05);color:var(--muted);font-size:0.8rem;font-weight:600;cursor:pointer;transition:all 0.2s}
+.ftab.active,.ftab:hover{background:rgba(167,139,250,0.2);border-color:#a78bfa;color:#a78bfa}
+/* REQUEST CARDS */
+.req-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:14px;transition:border-color 0.2s}
+.req-card.pending{border-left:4px solid #fbbf24}
+.req-card.approved{border-left:4px solid #10b981}
+.req-card.rejected{border-left:4px solid #f87171}
+.req-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;flex-wrap:wrap;gap:8px}
+.req-name{font-weight:700;color:white;font-size:0.95rem}
+.req-sub{font-size:0.78rem;color:var(--muted);margin-top:2px}
+.badge{display:inline-block;padding:3px 10px;border-radius:50px;font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px}
+.badge-pending{background:rgba(251,191,36,0.2);color:#fbbf24}
+.badge-approved{background:rgba(16,185,129,0.2);color:#2dd4bf}
+.badge-rejected{background:rgba(239,68,68,0.2);color:#f87171}
+.req-meta{display:flex;gap:16px;flex-wrap:wrap;font-size:0.8rem;color:var(--muted);margin-bottom:14px}
+.req-meta strong{color:rgba(255,255,255,0.7)}
+.doc-links{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.doc-link{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;background:rgba(99,102,241,0.12);border:1px solid rgba(99,102,241,0.25);border-radius:8px;color:#a78bfa;font-size:0.78rem;font-weight:600;text-decoration:none;transition:all 0.2s}
+.doc-link:hover{background:rgba(99,102,241,0.25)}
+.action-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.notes-input{flex:1;min-width:180px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:8px 12px;color:white;font-size:0.82rem;outline:none}
+.notes-input:focus{border-color:#a78bfa}
+.notes-input::placeholder{color:rgba(255,255,255,0.25)}
+.btn-approve{padding:8px 18px;background:linear-gradient(135deg,#10b981,#059669);color:white;border:none;border-radius:9px;font-size:0.82rem;font-weight:700;cursor:pointer;transition:all 0.2s}
+.btn-approve:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(16,185,129,0.4)}
+.btn-reject{padding:8px 18px;background:rgba(239,68,68,0.15);color:#f87171;border:1px solid rgba(239,68,68,0.3);border-radius:9px;font-size:0.82rem;font-weight:700;cursor:pointer;transition:all 0.2s}
+.btn-reject:hover{background:rgba(239,68,68,0.3)}
+.admin-note{font-size:0.78rem;color:var(--muted);font-style:italic;margin-top:6px}
+/* SPINNER */
+.spin-wrap{display:flex;align-items:center;justify-content:center;padding:48px;gap:10px;color:var(--muted)}
+.spinner{width:24px;height:24px;border:3px solid rgba(167,139,250,0.2);border-top-color:#a78bfa;border-radius:50%;animation:spin 0.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* TOAST */
+#toast{position:fixed;bottom:24px;right:24px;z-index:999;display:flex;flex-direction:column;gap:8px}
+.toast-item{background:rgba(26,26,46,0.97);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:12px 18px;font-size:0.85rem;color:white;min-width:240px;animation:slideIn 0.3s ease}
+.toast-item.success{border-left:3px solid #10b981}
+.toast-item.error{border-left:3px solid #ef4444}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+@media(max-width:700px){.stat-row{grid-template-columns:1fr 1fr}}
+</style>
+  <script src="/js/premium-ui.js"></script>
+</head>
+<body>
+    <!-- Floating Particle Background -->
+    <div class="floating-particles" aria-hidden="true">
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+<div id="toast"></div>
+
+<!-- AUTH SCREEN -->
+<div class="auth-wrap" id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <h1>Artha Sarvyan Admin</h1>
+      <p>Legacy Vault Administration Panel</p>
+    </div>
+    <div class="err-msg" id="auth-err"></div>
+    <div class="tabs">
+      <button class="tab active" id="tab-login" onclick="switchAuthTab('login')">Login</button>
+      <button class="tab" id="tab-reg" onclick="switchAuthTab('register')">Register</button>
+    </div>
+    <!-- Login -->
+    <div id="panel-login">
+      <div class="f-group"><label class="f-label">Email</label><input type="email" id="l-email" class="f-input" placeholder="admin@Artha Sarvyan.com"/></div>
+      <div class="f-group"><label class="f-label">Password</label><input type="password" id="l-pass" class="f-input" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+      <button class="btn-auth" onclick="doLogin()">Login as Admin</button>
+    </div>
+    <!-- Register -->
+    <div id="panel-reg" style="display:none">
+      <div class="f-group"><label class="f-label">Full Name</label><input type="text" id="r-name" class="f-input" placeholder="Admin Name"/></div>
+      <div class="f-group"><label class="f-label">Email</label><input type="email" id="r-email" class="f-input" placeholder="admin@Artha Sarvyan.com"/></div>
+      <div class="f-group"><label class="f-label">Password</label><input type="password" id="r-pass" class="f-input" placeholder="Min 6 characters"/></div>
+      <div class="f-group"><label class="f-label">Admin Secret Key</label><input type="password" id="r-secret" class="f-input" placeholder="Secret key from .env"/></div>
+      <button class="btn-auth" onclick="doRegister()">Create Admin Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD SCREEN -->
+<div id="dash-screen" style="display:none">
+  <div class="wrap">
+    <div class="dash-header">
+      <div>
+        <h1>Legacy Access Requests</h1>
+        <p style="color:var(--muted);font-size:0.82rem;margin-top:4px">Review, verify and approve/reject nominee access requests</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <span id="admin-name-badge" style="font-size:0.82rem;color:var(--muted)"></span>
+        <button class="btn-logout" onclick="doLogout()">Logout</button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stat-row" id="stat-row">
+      <div class="stat-pill"><div class="pill-val" id="st-total">�</div><div class="pill-lbl">Total Requests</div></div>
+      <div class="stat-pill"><div class="pill-val" id="st-pending">�</div><div class="pill-lbl">Pending</div></div>
+      <div class="stat-pill"><div class="pill-val" id="st-approved">�</div><div class="pill-lbl">Approved</div></div>
+      <div class="stat-pill"><div class="pill-val" id="st-rejected">�</div><div class="pill-lbl">Rejected</div></div>
+    </div>
+
+    <!-- Filter tabs -->
+    <div class="filter-tabs">
+      <button class="ftab active" onclick="filterRequests('all',this)">All</button>
+      <button class="ftab" onclick="filterRequests('pending',this)"> Pending</button>
+      <button class="ftab" onclick="filterRequests('approved',this)"> Approved</button>
+      <button class="ftab" onclick="filterRequests('rejected',this)"> Rejected</button>
+    </div>
+
+    <div id="requests-container"><div class="spin-wrap"><div class="spinner"></div><span>Loading requests...</span></div></div>
+  </div>
+</div>
+
+<script>
+let adminToken = null;
+let allRequests = [];
+let currentFilter = 'all';
+
+//  Toast 
+function toast(msg, type='success') {
+  const c = document.getElementById('toast');
+  const t = document.createElement('div');
+  t.className = 'toast-item ' + type;
+  t.textContent = msg;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
+//  Auth tab switch 
+function switchAuthTab(tab) {
+  document.getElementById('tab-login').classList.toggle('active', tab==='login');
+  document.getElementById('tab-reg').classList.toggle('active', tab==='register');
+  document.getElementById('panel-login').style.display = tab==='login' ? 'block' : 'none';
+  document.getElementById('panel-reg').style.display   = tab==='register' ? 'block' : 'none';
+  document.getElementById('auth-err').style.display = 'none';
+}
+
+function showAuthErr(msg) {
+  const el = document.getElementById('auth-err');
+  el.textContent = msg; el.style.display = 'block';
+}
+
+//  Login 
+async function doLogin() {
+  const email = document.getElementById('l-email').value.trim();
+  const pass  = document.getElementById('l-pass').value;
+  if (!email || !pass) return showAuthErr('Email and password are required.');
+  try {
+    const res  = await fetch('/api/auth/admin/login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email, password: pass}) });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Login failed');
+    adminToken = data.token;
+    localStorage.setItem('Artha Sarvyan_admin_token', adminToken);
+    localStorage.setItem('Artha Sarvyan_admin_user', JSON.stringify(data.user));
+    showDashboard(data.user);
+  } catch(e) { showAuthErr(e.message); }
+}
+
+//  Register 
+async function doRegister() {
+  const name   = document.getElementById('r-name').value.trim();
+  const email  = document.getElementById('r-email').value.trim();
+  const pass   = document.getElementById('r-pass').value;
+  const secret = document.getElementById('r-secret').value;
+  if (!name || !email || !pass || !secret) return showAuthErr('All fields are required.');
+  try {
+    const res  = await fetch('/api/auth/admin/register', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({full_name:name, email, password:pass, admin_secret:secret}) });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Registration failed');
+    adminToken = data.token;
+    localStorage.setItem('Artha Sarvyan_admin_token', adminToken);
+    localStorage.setItem('Artha Sarvyan_admin_user', JSON.stringify(data.user));
+    showDashboard(data.user);
+  } catch(e) { showAuthErr(e.message); }
+}
+
+//  Logout 
+function doLogout() {
+  localStorage.removeItem('Artha Sarvyan_admin_token');
+  localStorage.removeItem('Artha Sarvyan_admin_user');
+  adminToken = null;
+  document.getElementById('auth-screen').style.display = 'flex';
+  document.getElementById('dash-screen').style.display = 'none';
+}
+
+//  Show dashboard 
+function showDashboard(user) {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('dash-screen').style.display = 'block';
+  document.getElementById('admin-name-badge').textContent = 'Logged in as: ' + (user.full_name || user.email);
+  loadRequests();
+}
+
+//  Load all requests 
+async function loadRequests() {
+  const el = document.getElementById('requests-container');
+  el.innerHTML = '<div class="spin-wrap"><div class="spinner"></div><span>Loading...</span></div>';
+  try {
+    const res  = await fetch('/api/legacy/admin/requests', { headers:{ Authorization: 'Bearer ' + adminToken } });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to load');
+    allRequests = data;
+    updateStats(data);
+    renderRequests(data.filter(r => currentFilter === 'all' || r.status === currentFilter));
+  } catch(e) {
+    el.innerHTML = '<p style="color:#f87171;text-align:center;padding:32px">' + e.message + '</p>';
+  }
+}
+
+function updateStats(data) {
+  document.getElementById('st-total').textContent    = data.length;
+  document.getElementById('st-pending').textContent  = data.filter(r=>r.status==='pending').length;
+  document.getElementById('st-approved').textContent = data.filter(r=>r.status==='approved').length;
+  document.getElementById('st-rejected').textContent = data.filter(r=>r.status==='rejected').length;
+}
+
+function filterRequests(status, btn) {
+  currentFilter = status;
+  document.querySelectorAll('.ftab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const filtered = status === 'all' ? allRequests : allRequests.filter(r => r.status === status);
+  renderRequests(filtered);
+}
+
+function renderRequests(list) {
+  const el = document.getElementById('requests-container');
+  if (!list.length) {
+    el.innerHTML = '<div style="text-align:center;padding:48px;color:var(--muted)"><div style="font-size:2.5rem;margin-bottom:12px"></div><p>No requests found.</p></div>';
+    return;
+  }
+  el.innerHTML = list.map(r => {
+    const badgeClass = r.status==='approved' ? 'badge-approved' : r.status==='rejected' ? 'badge-rejected' : 'badge-pending';
+    const date = new Date(r.created_at).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'});
+    const isPending = r.status === 'pending';
+    return `
+    <div class="req-card ${r.status}" id="req-${r.id}">
+      <div class="req-top">
+        <div>
+          <div class="req-name">${r.requester_name}</div>
+          <div class="req-sub">${r.requester_email} &nbsp;&nbsp; ${r.relationship || 'N/A'}</div>
+        </div>
+        <span class="badge ${badgeClass}">${r.status}</span>
+      </div>
+      <div class="req-meta">
+        <div>Owner: <strong>${r.owner_name || '�'}</strong> (${r.owner_email || '�'})</div>
+        <div>Submitted: <strong>${date}</strong></div>
+        ${r.verified_at ? '<div>Reviewed: <strong>'+new Date(r.verified_at).toLocaleDateString('en-IN')+'</strong></div>' : ''}
+      </div>
+      <div class="doc-links">
+        ${r.death_certificate_url ? `<a class="doc-link" href="${r.death_certificate_url}" target="_blank"> Death Certificate</a>` : '<span style="font-size:0.78rem;color:#f87171"> No death certificate</span>'}
+        ${r.id_proof_url ? `<a class="doc-link" href="${r.id_proof_url}" target="_blank"> ID Proof</a>` : '<span style="font-size:0.78rem;color:#f87171;margin-left:8px"> No ID proof</span>'}
+      </div>
+      ${r.admin_notes ? `<div class="admin-note">Admin note: ${r.admin_notes}</div>` : ''}
+      ${isPending ? `
+        <div class="action-row">
+          <input type="text" class="notes-input" id="notes-${r.id}" placeholder="Optional admin notes..."/>
+          <button class="btn-approve" onclick="verifyRequest(${r.id}, true)"> Approve</button>
+          <button class="btn-reject"  onclick="verifyRequest(${r.id}, false)"> Reject</button>
+        </div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+//  Approve / Reject 
+async function verifyRequest(id, approved) {
+  const notes = document.getElementById('notes-'+id)?.value.trim() || null;
+  const action = approved ? 'approve' : 'reject';
+  if (!confirm(`Are you sure you want to ${action} this request?`)) return;
+  try {
+    const res  = await fetch('/api/legacy/admin/verify/' + id, {
+      method: 'POST',
+      headers: { 'Content-Type':'application/json', Authorization: 'Bearer ' + adminToken },
+      body: JSON.stringify({ verified: approved, admin_notes: notes })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Action failed');
+    toast(data.message, 'success');
+    loadRequests();
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+//  Auto-login if token saved 
+(function init() {
+  const saved = localStorage.getItem('Artha Sarvyan_admin_token');
+  const user  = localStorage.getItem('Artha Sarvyan_admin_user');
+  if (saved && user) {
+    adminToken = saved;
+    showDashboard(JSON.parse(user));
+  }
+})();
+</script>
+</body>
+</html>

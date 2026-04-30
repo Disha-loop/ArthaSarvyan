@@ -1,0 +1,1369 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Remittance � Artha Sarvyan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../css/style.css" />
+  <script src="../js/sidebar-toggle.js"></script>
+  <script src="../js/theme-toggle.js"></script>
+  <script src="../js/settings-toggle.js"></script>
+  <script src="/js/chart.min.js"></script>
+    <style>
+      /* -- REMITTANCE PAGE � Enhanced for Dark Mode -- */
+      .rem-hero {
+        background: var(--card);
+        border-bottom: 1px solid var(--border);
+        padding: 2rem 2rem 1.5rem;
+        margin-bottom: 2rem;
+      }
+      .rem-hero h1 {
+        font-family: var(--font-display);
+        font-size: 1.7rem;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 0.25rem;
+      }
+      .rem-hero p { 
+        font-size: 0.88rem; 
+        color: var(--muted); 
+        margin-bottom: 0.75rem; 
+      }
+      .sim-badge {
+        display: inline-flex; align-items: center; gap: 6px;
+        background: rgba(201,146,46,0.1); border: 1px solid rgba(201,146,46,0.3);
+        border-radius: 50px; padding: 4px 12px;
+        color: var(--gold); font-size: 0.75rem; font-weight: 700;
+      }
+      .rem-container { padding: 0 2rem 3rem; }
+      /* Enhanced Card */
+      .g-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        box-shadow: var(--shadow-sm);
+        position: relative;
+      }
+      .g-card::before { display: none; }
+      /* Enhanced Section title */
+      .sec-title {
+        font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em;
+        text-transform: uppercase; color: var(--gold);
+        margin-bottom: 1.25rem;
+        display: flex; align-items: center; gap: 0.6rem;
+      }
+      .sec-title::after { 
+        content: ""; 
+        flex: 1; 
+        height: 1px; 
+        background: var(--border); 
+      }
+      /* Enhanced Form elements */
+      .form-grid   { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+      .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+      .f-group { display: flex; flex-direction: column; gap: 0.35rem; }
+      .f-label {
+        font-size: 0.72rem; font-weight: 700; color: var(--muted);
+        text-transform: uppercase; letter-spacing: 0.06em;
+      }
+      .f-input, .f-select {
+        background: var(--input-bg) !important; 
+        border: 1.5px solid var(--border) !important;
+        border-radius: var(--radius); 
+        padding: 0.55rem 0.9rem;
+        color: var(--text) !important; 
+        font-size: 0.875rem; 
+        font-family: var(--font-body);
+        outline: none; 
+        transition: border-color 0.2s, box-shadow 0.2s; 
+        width: 100%;
+      }
+      .f-input::placeholder { color: var(--muted) !important; }
+      .f-input:focus, .f-select:focus {
+        border-color: var(--primary) !important;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1) !important;
+      }
+      /* Buttons */
+      .btn-calc {
+        width: 100%; padding: 0.65rem 1.25rem; margin-top: 1rem;
+        background: var(--navy); color: white; border: none;
+        border-radius: var(--radius); font-size: 0.9rem; font-weight: 600;
+        cursor: pointer; transition: all 0.2s; font-family: var(--font-body);
+      }
+      .btn-calc:hover { background: var(--navy-2); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+      .btn-calc:disabled { opacity: 0.6; transform: none; cursor: not-allowed; }
+      .btn-sm-outline {
+        padding: 0.4rem 0.9rem; background: transparent;
+        color: var(--gray-600); border: 1.5px solid var(--gray-300);
+        border-radius: var(--radius); font-size: 0.82rem; font-weight: 600;
+        cursor: pointer; transition: all 0.2s; font-family: var(--font-body);
+      }
+      .btn-sm-outline:hover { border-color: var(--navy); color: var(--navy); background: var(--gray-50); }
+      /* Tabs */
+      .tabs {
+        display: flex; gap: 4px; background: var(--gray-100);
+        border-radius: var(--radius); padding: 4px; margin-bottom: 1.25rem;
+      }
+      .tab {
+        flex: 1; padding: 0.5rem; text-align: center; border-radius: 6px;
+        font-size: 0.82rem; font-weight: 600; cursor: pointer;
+        color: var(--gray-600); transition: all 0.2s; border: none; background: transparent;
+        font-family: var(--font-body);
+      }
+      .tab.active { background: var(--navy); color: white; box-shadow: var(--shadow-sm); }
+      /* Enhanced Stat pills */
+      .stat-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; margin-bottom: 1.5rem; }
+      .stat-pill {
+        background: var(--card); 
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg); 
+        padding: 1.1rem;
+        text-align: center; 
+        transition: transform 0.2s, box-shadow 0.2s;
+        position: relative; 
+        overflow: hidden;
+      }
+      .stat-pill::before { 
+        content:""; 
+        position:absolute; 
+        top:0; 
+        left:0; 
+        width:3px; 
+        height:100%; 
+        border-radius:2px 0 0 2px; 
+      }
+      .stat-pill:nth-child(1)::before { background: var(--navy); }
+      .stat-pill:nth-child(2)::before { background: var(--danger); }
+      .stat-pill:nth-child(3)::before { background: var(--gold); }
+      .stat-pill:nth-child(4)::before { background: var(--teal); }
+      .stat-pill:hover { 
+        transform: translateY(-2px); 
+        box-shadow: var(--shadow-md); 
+      }
+      .pill-icon { font-size: 1.3rem; margin-bottom: 0.4rem; }
+      .pill-val { 
+        font-family: var(--font-display); 
+        font-size: 1.3rem; 
+        font-weight: 700; 
+        color: var(--text); 
+        line-height: 1.1; 
+        margin-bottom: 0.2rem; 
+      }
+      .pill-lbl { 
+        font-size: 0.68rem; 
+        color: var(--muted); 
+        text-transform: uppercase; 
+        letter-spacing: 0.06em; 
+        font-weight: 600; 
+      }
+      /* Enhanced Fee breakdown */
+      .fee-breakdown { 
+        background: var(--hover); 
+        border-radius: var(--radius); 
+        padding: 1rem; 
+        margin-bottom: 1.25rem; 
+        border: 1px solid var(--border); 
+      }
+      .fee-row { 
+        display: flex; 
+        justify-content: space-between; 
+        align-items: center; 
+        padding: 0.5rem 0; 
+        border-bottom: 1px solid var(--border); 
+        font-size: 0.85rem; 
+      }
+      .fee-row:last-child { 
+        border-bottom: none; 
+        font-weight: 700; 
+        padding-top: 0.75rem; 
+      }
+      .fee-row .lbl { color: var(--muted); }
+      .fee-row .val { color: var(--text); font-weight: 600; }
+      .fee-row.total .val { color: var(--danger); font-size: 1rem; }
+      .fee-row.receiver .val { color: var(--teal); font-size: 1rem; }
+      /* Hidden alert */
+      .hidden-alert {
+        display: flex; align-items: center; gap: 0.6rem;
+        background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.3);
+        border-radius: var(--radius); padding: 0.75rem 1rem;
+        margin-bottom: 1rem; color: #92400e; font-size: 0.83rem; font-weight: 600;
+      }
+      /* Recommendation card */
+      .rec-card {
+        background: var(--teal-light); border: 1.5px solid rgba(29,158,117,0.3);
+        border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 1.5rem;
+        display: flex; align-items: center; gap: 1rem;
+        animation: fadeUp 0.4s ease;
+      }
+      @keyframes fadeUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+      .rec-trophy { font-size: 2rem; flex-shrink: 0; }
+      .rec-body strong { color: var(--teal); font-size: 0.95rem; display: block; margin-bottom: 0.25rem; }
+      .rec-body p { color: var(--gray-600); font-size: 0.84rem; line-height: 1.5; }
+      /* Method cards */
+      .method-cards { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 1.5rem; }
+      .method-card {
+        display: flex; align-items: center; gap: 0.85rem;
+        background: var(--gray-50); border: 1px solid var(--gray-200);
+        border-radius: var(--radius); padding: 0.85rem 1rem;
+        transition: all 0.2s; cursor: default; position: relative; overflow: hidden;
+      }
+      .method-card:hover { background: var(--white); transform: translateX(3px); box-shadow: var(--shadow-sm); }
+      .method-card.best { border-color: rgba(29,158,117,0.4); background: var(--teal-light); }
+      .method-card .rank { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 800; flex-shrink: 0; }
+      .method-card .m-icon { font-size: 1.3rem; flex-shrink: 0; }
+      .method-card .m-name { font-weight: 700; color: var(--navy); font-size: 0.88rem; }
+      .method-card .m-sub { font-size: 0.73rem; color: var(--gray-400); margin-top: 2px; }
+      .method-card .m-right { margin-left: auto; text-align: right; }
+      .method-card .m-gets { font-size: 0.95rem; font-weight: 800; color: var(--teal); }
+      .method-card .m-fee { font-size: 0.72rem; color: var(--gray-400); margin-top: 2px; }
+      .best-badge { position: absolute; top: 8px; right: 8px; background: var(--teal); color: white; font-size: 0.6rem; font-weight: 800; padding: 2px 7px; border-radius: 50px; letter-spacing: 0.5px; }
+      .savings-bar { height: 3px; border-radius: 3px; margin-top: 5px; transition: width 0.6s ease; }
+      /* Charts */
+      .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.5rem; }
+      .chart-box { background: var(--gray-50); border-radius: var(--radius); padding: 1.25rem; border: 1px solid var(--gray-200); }
+      .chart-title { font-size: 0.75rem; font-weight: 700; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 1rem; text-align: center; }
+      .chart-box canvas { max-height: 200px; }
+      /* Money flow */
+      .flow-visual {
+        display: flex; align-items: center; justify-content: center;
+        background: var(--gray-50); border-radius: var(--radius); padding: 1.5rem;
+        border: 1px solid var(--gray-200); margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;
+      }
+      .flow-node { background: var(--white); border-radius: var(--radius); padding: 0.75rem 1.1rem; text-align: center; min-width: 100px; border: 1px solid var(--gray-200); box-shadow: var(--shadow-sm); }
+      .flow-node .fn-val { font-family: var(--font-display); font-size: 1rem; font-weight: 700; color: var(--navy); }
+      .flow-node .fn-lbl { font-size: 0.65rem; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 3px; font-weight: 600; }
+      .flow-arrow { font-size: 1.1rem; color: var(--gray-300); flex-shrink: 0; }
+      .flow-node.loss { border-color: rgba(220,53,69,0.3); background: rgba(220,53,69,0.05); }
+      .flow-node.loss .fn-val { color: var(--danger); }
+      .flow-node.gain { border-color: rgba(29,158,117,0.3); background: var(--teal-light); }
+      .flow-node.gain .fn-val { color: var(--teal); }
+      /* History table */
+      .hist-table { width: 100%; border-collapse: collapse; }
+      .hist-table thead tr { background: var(--gray-50); }
+      .hist-table th { padding: 0.65rem 1rem; text-align: left; font-size: 0.7rem; font-weight: 700; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid var(--gray-200); }
+      .hist-table tbody tr { border-bottom: 1px solid var(--gray-100); transition: background 0.2s; }
+      .hist-table tbody tr:hover { background: var(--gray-50); }
+      .hist-table td { padding: 0.85rem 1rem; font-size: 0.85rem; color: var(--gray-800); }
+      /* Insight banner */
+      .insight-banner { display: flex; align-items: center; gap: 0.75rem; background: rgba(220,53,69,0.06); border: 1px solid rgba(220,53,69,0.2); border-left: 4px solid var(--danger); border-radius: var(--radius); padding: 0.85rem 1rem; margin-bottom: 1rem; }
+      .insight-banner p { color: var(--gray-800); font-size: 0.85rem; line-height: 1.5; }
+      /* Modal */
+      .modal-overlay { position: fixed; inset: 0; background: rgba(11,31,58,0.55); z-index: 1000; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+      .modal-overlay.hidden { display: none; }
+      .modal-box { background: var(--white); border-radius: var(--radius-lg); padding: 2rem; width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-lg); }
+      .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+      .modal-title { font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; color: var(--navy); }
+      .modal-close { background: var(--gray-100); border: none; color: var(--gray-600); width: 30px; height: 30px; border-radius: 6px; cursor: pointer; font-size: 1rem; transition: background 0.2s; }
+      .modal-close:hover { background: var(--gray-200); }
+      /* Spinner */
+      .spin-wrap { display: flex; align-items: center; justify-content: center; padding: 2.5rem; gap: 0.75rem; color: var(--gray-400); }
+      /* Responsive */
+      @media (max-width: 900px) { .form-grid, .form-grid-3, .charts-row, .stat-row { grid-template-columns: 1fr 1fr; } }
+      @media (max-width: 600px) { .form-grid, .form-grid-3, .charts-row, .stat-row { grid-template-columns: 1fr; } .rem-hero { padding: 1.25rem; } }
+    </style>
+    <script src="/js/premium-ui.js"></script>
+</head>
+  <body data-page="remittance">
+    <!-- Floating Particle Background -->
+    <div class="floating-particles" aria-hidden="true">
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+    <div id="navbar-placeholder"></div>
+
+<div class="page-layout">
+<div id="sidebar-placeholder"></div>
+<div style="flex:1;overflow:auto">
+
+    <!-- HERO -->
+    <div class="rem-hero">
+      <h1> Remittance Intelligence</h1>
+      <p>
+        See exactly where your money goes ? every fee, every markup, fully
+        transparent
+      </p>
+      <div class="sim-badge">?? Simulated Data � For Illustration Only</div>
+    </div>
+
+    <div class="rem-container">
+      <!-- TOP ROW: Input + History Summary -->
+      <div
+        style="
+          display: grid;
+          grid-template-columns: 420px 1fr;
+          gap: 24px;
+          margin-bottom: 28px;
+          align-items: start;
+        "
+      >
+        <!-- INPUT CARD -->
+        <div class="g-card">
+          <div class="sec-title">?? Transfer Details</div>
+
+          <!-- Tabs: Domestic / International -->
+          <div class="tabs">
+            <button
+              class="tab active"
+              id="tab-dom"
+              onclick="switchTab('domestic')"
+            >
+               Domestic
+            </button>
+            <button
+              class="tab"
+              id="tab-intl"
+              onclick="switchTab('international')"
+            >
+               International
+            </button>
+          </div>
+
+          <div class="f-group" style="margin-bottom: 14px">
+            <label class="f-label">Amount to Send (?)</label>
+            <input
+              type="number"
+              id="inp-amount"
+              class="f-input"
+              placeholder="10,000"
+              min="1"
+            />
+          </div>
+
+          <div class="form-grid" style="margin-bottom: 14px">
+            <div class="f-group">
+              <label class="f-label">Source</label>
+              <select id="inp-source" class="f-select">
+                <option value="UPI"> UPI</option>
+                <option value="Wallet"> Wallet (P2P)</option>
+                <option value="Wallet ? Bank"> Wallet  Bank</option>
+                <option value="IMPS"> IMPS</option>
+                <option value="NEFT"> NEFT</option>
+                <option value="RTGS">?? RTGS</option>
+              </select>
+            </div>
+            <div class="f-group">
+              <label class="f-label">Destination</label>
+              <select id="inp-dest" class="f-select">
+                <option value="Bank">?? Bank Account</option>
+                <option value="Wallet"> Wallet</option>
+                <option value="UPI"> UPI ID</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- International fields (hidden by default) -->
+          <div id="intl-fields" style="display: none">
+            <div class="form-grid" style="margin-bottom: 14px">
+              <div class="f-group">
+                <label class="f-label">From Currency</label>
+                <input
+                  type="text"
+                  id="inp-from"
+                  class="f-input"
+                  value="INR"
+                  maxlength="3"
+                  style="text-transform: uppercase"
+                />
+              </div>
+              <div class="f-group">
+                <label class="f-label">To Currency</label>
+                <input
+                  type="text"
+                  id="inp-to"
+                  class="f-input"
+                  value="USD"
+                  maxlength="3"
+                  style="text-transform: uppercase"
+                />
+              </div>
+            </div>
+            <div class="f-group" style="margin-bottom: 14px">
+              <label class="f-label">Service</label>
+              <select id="inp-service" class="f-select">
+                <option value="Wise"> Wise</option>
+                <option value="Remitly"> Remitly</option>
+                <option value="Western Union"> Western Union</option>
+                <option value="PayPal">?? PayPal</option>
+                <option value="Bank SWIFT"> Bank SWIFT</option>
+              </select>
+            </div>
+          </div>
+
+          <button class="btn-calc" id="calc-btn" onclick="runCalculate()">
+            ?? Calculate &amp; Compare
+          </button>
+        </div>
+
+        <!-- HISTORY SUMMARY -->
+        <div class="g-card" style="height: 100%">
+          <div class="sec-title"> Your Transfer Intelligence</div>
+          <div id="history-summary">
+            <div class="spin-wrap">
+              <div class="spinner"></div>
+              <span>Loading...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULTS (hidden until calculated) -->
+      <div id="results-section" style="display: none">
+        <!-- Money Flow Visual -->
+        <div class="g-card" style="margin-bottom: 24px">
+          <div class="sec-title"> Money Flow Breakdown</div>
+          <div class="flow-visual" id="flow-visual"></div>
+          <div id="hidden-alert-wrap"></div>
+          <div class="fee-breakdown" id="fee-breakdown"></div>
+        </div>
+
+        <!-- Recommendation -->
+        <div id="rec-card-wrap"></div>
+
+        <!-- Comparison -->
+        <div class="g-card" style="margin-bottom: 24px">
+          <div class="sec-title">?? All Methods Compared</div>
+          <div class="charts-row">
+            <div class="chart-box">
+              <div class="chart-title"> Total Fee by Method</div>
+              <canvas id="chartFees"></canvas>
+            </div>
+            <div class="chart-box">
+              <div class="chart-title"> Receiver Gets by Method</div>
+              <canvas id="chartReceiver"></canvas>
+            </div>
+          </div>
+          <div class="method-cards" id="method-cards"></div>
+        </div>
+      </div>
+
+      <!-- HISTORY -->
+      <div class="g-card">
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+          "
+        >
+          <div class="sec-title" style="margin:0"> Transfer History</div>
+          <button
+            class="btn-sm-outline"
+            onclick="
+              document.getElementById('log-modal').classList.remove('hidden')
+            "
+          >
+            + Log Transfer
+          </button>
+        </div>
+        <div id="insight-banner-wrap"></div>
+        <div id="history-table">
+          <div class="spin-wrap">
+            <div class="spinner"></div>
+            <span>Loading...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- /container -->
+
+    <!-- --- KYC + TRANSFER + LRS SECTIONS --- -->
+    <div style="max-width:1200px;margin:0 auto;padding:0 1rem 2rem">
+
+      <!-- KYC + LRS Status Row -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem;flex-wrap:wrap">
+
+        <!-- KYC Verification -->
+        <div class="g-card">
+          <div class="sec-title" style="margin-bottom:1rem">?? KYC Verification</div>
+          <div id="kyc-status-banner" style="margin-bottom:1rem"></div>
+          <div id="kyc-form-section">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:0.75rem">
+              <div>
+                <label class="f-label">Full Name</label>
+                <input type="text" id="kyc-name" class="f-input" placeholder="As per PAN card" />
+              </div>
+              <div>
+                <label class="f-label">PAN Number</label>
+                <input type="text" id="kyc-pan" class="f-input" placeholder="ABCDE1234F" style="text-transform:uppercase" />
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:0.75rem">
+              <div>
+                <label class="f-label">Date of Birth</label>
+                <input type="date" id="kyc-dob" class="f-input" />
+              </div>
+              <div>
+                <label class="f-label">Passport Number (optional)</label>
+                <input type="text" id="kyc-passport" class="f-input" placeholder="For international transfers" />
+              </div>
+            </div>
+            <div style="margin-bottom:0.75rem">
+              <label class="f-label">Address</label>
+              <input type="text" id="kyc-address" class="f-input" placeholder="Your current address" />
+            </div>
+            <button class="btn-calc" style="width:100%" onclick="submitKyc()">?? Submit KYC</button>
+            <div id="kyc-result" style="margin-top:0.75rem"></div>
+          </div>
+        </div>
+
+        <!-- LRS Status -->
+        <div class="g-card">
+          <div class="sec-title" style="margin-bottom:1rem">?? LRS Limit Tracker</div>
+          <div style="font-size:0.82rem;color:var(--muted);margin-bottom:1rem">RBI Liberalised Remittance Scheme � USD 2,50,000 per financial year per individual.</div>
+          <div id="lrs-status-content">
+            <div class="spin-wrap"><div class="spinner"></div><span>Loading...</span></div>
+          </div>
+          <div style="margin-top:1rem">
+            <div class="sec-title" style="font-size:0.88rem;margin-bottom:0.75rem">?? Pre-Transfer Compliance Check</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:0.75rem">
+              <div>
+                <label class="f-label">Amount (?)</label>
+                <input type="number" id="comp-amount" class="f-input" placeholder="100000" />
+              </div>
+              <div>
+                <label class="f-label">Purpose Code</label>
+                <select id="comp-purpose" class="f-input">
+                  <option value="P1601">P1601 � Maintenance of relatives</option>
+                  <option value="P1602">P1602 � Gift remittance</option>
+                  <option value="P1301">P1301 � Education fees</option>
+                  <option value="P1401">P1401 � Medical treatment</option>
+                  <option value="P1001">P1001 � Travel</option>
+                  <option value="S0001">S0001 � Software services</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn-sm-outline" style="width:100%" onclick="runComplianceCheck()">? Check Compliance</button>
+            <div id="compliance-result" style="margin-top:0.75rem"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- International Transfer Execution -->
+      <div class="g-card" style="margin-bottom:1.5rem">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem">
+          <div class="sec-title" style="margin:0">?? Initiate International Transfer</div>
+          <button class="btn-sm-outline" onclick="loadBeneficiaries()">? Refresh Beneficiaries</button>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
+
+          <!-- Left: Transfer Form -->
+          <div>
+            <div style="margin-bottom:0.75rem">
+              <label class="f-label">Amount to Send (?)</label>
+              <input type="number" id="tr-amount" class="f-input" placeholder="50000" oninput="updateTransferPreview()" />
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:0.75rem">
+              <div>
+                <label class="f-label">Currency</label>
+                <select id="tr-currency" class="f-input" onchange="updateTransferPreview()">
+                  <option value="USD">USD � US Dollar</option>
+                  <option value="EUR">EUR � Euro</option>
+                  <option value="GBP">GBP � British Pound</option>
+                  <option value="AED">AED � UAE Dirham</option>
+                  <option value="SGD">SGD � Singapore Dollar</option>
+                  <option value="CAD">CAD � Canadian Dollar</option>
+                </select>
+              </div>
+              <div>
+                <label class="f-label">Provider</label>
+                <select id="tr-provider" class="f-input">
+                  <option value="Wise">Wise (Best rates)</option>
+                  <option value="Remitly">Remitly</option>
+                  <option value="Instarem">Instarem</option>
+                  <option value="BookMyForex">BookMyForex</option>
+                  <option value="Western Union">Western Union</option>
+                  <option value="Bank SWIFT">Bank SWIFT</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-bottom:0.75rem">
+              <label class="f-label">Purpose Code</label>
+              <select id="tr-purpose" class="f-input">
+                <option value="P1601">P1601 � Maintenance of relatives abroad</option>
+                <option value="P1602">P1602 � Gift remittance</option>
+                <option value="P1301">P1301 � Education fees</option>
+                <option value="P1401">P1401 � Medical treatment abroad</option>
+                <option value="P1001">P1001 � Travel</option>
+                <option value="S0001">S0001 � Software services</option>
+              </select>
+            </div>
+            <!-- Transfer preview -->
+            <div id="transfer-preview" style="padding:0.75rem;background:rgba(99,102,241,0.06);border-radius:8px;font-size:0.82rem;margin-bottom:0.75rem;display:none">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="color:var(--muted)">Recipient gets</span><strong id="prev-receives" style="color:#10b981">�</strong></div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="color:var(--muted)">Fees</span><strong id="prev-fees">�</strong></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Total deducted</span><strong id="prev-total">�</strong></div>
+            </div>
+            <button class="btn-calc" style="width:100%" id="initiate-btn" onclick="initiateTransfer()">?? Initiate Transfer</button>
+            <div id="transfer-result" style="margin-top:0.75rem"></div>
+          </div>
+
+          <!-- Right: Beneficiary -->
+          <div>
+            <div style="margin-bottom:0.75rem">
+              <label class="f-label">Select Saved Beneficiary (optional)</label>
+              <select id="tr-beneficiary" class="f-input" onchange="fillBeneficiary()">
+                <option value="">� Enter manually below �</option>
+              </select>
+            </div>
+            <div id="manual-beneficiary">
+              <div style="margin-bottom:0.75rem">
+                <label class="f-label">Nickname (e.g. "Brother USA")</label>
+                <input type="text" id="tr-recv-nickname" class="f-input" placeholder="Brother USA" />
+              </div>
+              <div style="margin-bottom:0.75rem">
+                <label class="f-label">Receiver Full Name</label>
+                <input type="text" id="tr-recv-name" class="f-input" placeholder="Rahul Chatterjee" />
+              </div>
+              <div style="margin-bottom:0.75rem">
+                <label class="f-label">Country</label>
+                <select id="tr-recv-country" class="f-input">
+                  <option value="USA">USA</option>
+                  <option value="UK">UK</option>
+                  <option value="UAE">UAE</option>
+                  <option value="Canada">Canada</option>
+                  <option value="Australia">Australia</option>
+                  <option value="Singapore">Singapore</option>
+                  <option value="Germany">Germany</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div style="margin-bottom:0.75rem">
+                <label class="f-label">Bank Name</label>
+                <input type="text" id="tr-recv-bank" class="f-input" placeholder="Bank of America" />
+              </div>
+              <div style="margin-bottom:0.75rem">
+                <label class="f-label">SWIFT / BIC Code</label>
+                <input type="text" id="tr-recv-swift" class="f-input" placeholder="BOFAUS3N" style="text-transform:uppercase" />
+              </div>
+              <div style="margin-bottom:0.75rem">
+                <label class="f-label">Account Number / IBAN</label>
+                <input type="text" id="tr-recv-account" class="f-input" placeholder="Account number" />
+              </div>
+              <button class="btn-sm-outline" style="width:100%" onclick="saveBeneficiary()">?? Save as Beneficiary</button>
+              <div id="save-ben-result" style="margin-top:0.5rem"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transfer Status + History -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem">
+        <div class="g-card">
+          <div class="sec-title" style="margin-bottom:1rem">?? Check Transfer Status</div>
+          <div style="display:flex;gap:0.5rem">
+            <input type="number" id="status-transfer-id" class="f-input" placeholder="Transfer ID" />
+            <button class="btn-sm-outline" onclick="checkTransferStatus()">Check</button>
+          </div>
+          <div id="transfer-status-result" style="margin-top:0.75rem"></div>
+        </div>
+        <div class="g-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+            <div class="sec-title" style="margin:0">?? Recent Transfers</div>
+            <button class="btn-sm-outline" onclick="loadTransferHistory()">? Refresh</button>
+          </div>
+          <div id="transfer-history-list"><div style="color:var(--muted);font-size:0.85rem">No transfers yet.</div></div>
+        </div>
+      </div>
+
+    </div>
+    <!-- /new sections -->
+
+    <!-- LOG TRANSFER MODAL -->
+    <div id="log-modal" class="modal-overlay hidden">
+      <div class="modal-box">
+        <div class="modal-header">
+          <span class="modal-title">?? Log a Transfer</span>
+          <button class="modal-close" onclick="document.getElementById('log-modal').classList.add('hidden')"></button>
+        </div>
+        <div class="f-group" style="margin-bottom: 14px">
+          <label class="f-label">Transfer Date</label>
+          <input type="datetime-local" id="t-date" class="f-input" />
+        </div>
+        <div class="form-grid" style="margin-bottom: 14px">
+          <div class="f-group">
+            <label class="f-label">Amount Sent (?)</label
+            ><input type="number" id="t-sent" class="f-input" />
+          </div>
+          <div class="f-group">
+            <label class="f-label">Service Used</label
+            ><input
+              type="text"
+              id="t-service"
+              class="f-input"
+              placeholder="Wise"
+            />
+          </div>
+        </div>
+        <div class="form-grid" style="margin-bottom: 14px">
+          <div class="f-group">
+            <label class="f-label">From Currency</label
+            ><input type="text" id="t-from" class="f-input" value="INR" />
+          </div>
+          <div class="f-group">
+            <label class="f-label">To Currency</label
+            ><input type="text" id="t-to" class="f-input" value="USD" />
+          </div>
+        </div>
+        <div class="form-grid" style="margin-bottom: 14px">
+          <div class="f-group">
+            <label class="f-label">Fees Charged (?)</label
+            ><input type="number" id="t-fees" class="f-input" />
+          </div>
+          <div class="f-group">
+            <label class="f-label">Hidden Markup (?)</label
+            ><input type="number" id="t-markup" class="f-input" />
+          </div>
+        </div>
+        <div class="f-group" style="margin-bottom: 20px">
+          <label class="f-label">Receiver Name</label
+          ><input type="text" id="t-receiver" class="f-input" />
+        </div>
+        <button class="btn-calc" onclick="logTransfer()">Save Transfer</button>
+      </div>
+    </div>
+
+    <script src="/js/utils.js"></script>
+    <script>
+      if (!requireAuth()) throw new Error();
+      document.getElementById("navbar-placeholder").innerHTML = buildNavbar("Remittance");
+      document.getElementById("sidebar-placeholder").innerHTML = buildSidebar("Remittance");
+      loadNotifCount();
+      document.getElementById("t-date").value = new Date()
+        .toISOString()
+        .slice(0, 16);
+
+      // -- helpers --
+      const fmt = (v) => "?" + Number(v || 0).toLocaleString("en-IN");
+      const fmtF = (v, cur) =>
+        cur && cur !== "INR" ? Number(v || 0).toFixed(4) + " " + cur : fmt(v);
+      const fmtShort = (v) => {
+        v = Number(v || 0);
+        if (v >= 1e7) return "?" + (v / 1e7).toFixed(2) + "Cr";
+        if (v >= 1e5) return "?" + (v / 1e5).toFixed(2) + "L";
+        if (v >= 1e3) return "?" + (v / 1e3).toFixed(1) + "K";
+        return fmt(v);
+      };
+
+      let currentTab = "domestic";
+      let chartFees = null,
+        chartReceiver = null;
+
+      function switchTab(tab) {
+        currentTab = tab;
+        document
+          .getElementById("tab-dom")
+          .classList.toggle("active", tab === "domestic");
+        document
+          .getElementById("tab-intl")
+          .classList.toggle("active", tab === "international");
+        document.getElementById("intl-fields").style.display =
+          tab === "international" ? "block" : "none";
+        // Update source options
+        const src = document.getElementById("inp-source");
+        if (tab === "international") {
+          src.innerHTML = `<option value="Wise"> Wise</option><option value="Remitly"> Remitly</option>
+      <option value="Western Union"> Western Union</option><option value="PayPal">?? PayPal</option>
+      <option value="Bank SWIFT"> Bank SWIFT</option>`;
+        } else {
+          src.innerHTML = `<option value="UPI"> UPI</option><option value="Wallet"> Wallet (P2P)</option>
+      <option value="Wallet ? Bank"> Wallet  Bank</option><option value="IMPS"> IMPS</option>
+      <option value="NEFT"> NEFT</option><option value="RTGS">?? RTGS</option>`;
+        }
+      }
+
+      async function runCalculate() {
+        const amount = parseFloat(document.getElementById("inp-amount").value);
+        if (!amount || amount <= 0) {
+          alert("Please enter a valid amount.");
+          return;
+        }
+
+        const btn = document.getElementById("calc-btn");
+        btn.textContent = " Calculating...";
+        btn.disabled = true;
+
+        const currency_from =
+          currentTab === "international"
+            ? document.getElementById("inp-from").value.toUpperCase()
+            : "INR";
+        const currency_to =
+          currentTab === "international"
+            ? document.getElementById("inp-to").value.toUpperCase()
+            : "INR";
+        const source = document.getElementById("inp-source").value;
+        const destination = document.getElementById("inp-dest").value;
+
+        try {
+          // Run both in parallel
+          const [calcData, compareData] = await Promise.all([
+            apiPost("/remittance/calculate", {
+              amount,
+              source,
+              destination,
+              currency_from,
+              currency_to,
+            }),
+            apiGet(
+              `/remittance/compare-methods?amount=${amount}&currency_from=${currency_from}&currency_to=${currency_to}`,
+            ),
+          ]);
+
+          renderResults(calcData, compareData, currency_to);
+          document.getElementById("results-section").style.display = "block";
+          document
+            .getElementById("results-section")
+            .scrollIntoView({ behavior: "smooth", block: "start" });
+        } catch (e) {
+          alert("Error: " + e.message);
+        } finally {
+          btn.textContent = " Calculate & Compare";
+          btn.disabled = false;
+        }
+      }
+
+      function renderResults(calc, compare, toCur) {
+        const isIntl = toCur !== "INR";
+
+        // -- Money Flow Visual --
+        document.getElementById("flow-visual").innerHTML = `
+    <div class="flow-node">
+      <div class="fn-val">${fmt(calc.amount_sent)}</div>
+      <div class="fn-lbl">You Send</div>
+    </div>
+    <div class="flow-arrow"></div>
+    <div class="flow-node loss">
+      <div class="fn-val">${fmt(calc.total_fee)}</div>
+      <div class="fn-lbl">Total Fees</div>
+    </div>
+    <div class="flow-arrow"></div>
+    ${
+      isIntl
+        ? `<div class="flow-node" style="border-color:rgba(251,191,36,0.4);background:rgba(251,191,36,0.08)">
+      <div class="fn-val" style="color:#fbbf24">${calc.exchange_rate}</div>
+      <div class="fn-lbl">Rate (${toCur}/INR)</div>
+    </div><div class="flow-arrow"></div>`
+        : ""
+    }
+    <div class="flow-node gain">
+      <div class="fn-val">${isIntl ? Number(calc.receiver_gets).toFixed(4) + " " + toCur : fmt(calc.receiver_gets)}</div>
+      <div class="fn-lbl">Receiver Gets</div>
+    </div>
+  `;
+
+        // -- Hidden charge alert --
+        const hiddenWrap = document.getElementById("hidden-alert-wrap");
+        if (calc.markup_cost > 0) {
+          hiddenWrap.innerHTML = `<div class="hidden-alert"> Hidden markup charge of ${fmt(calc.markup_cost)} applied by ${calc.method}. This is not shown upfront by most services.</div>`;
+        } else {
+          hiddenWrap.innerHTML = "";
+        }
+
+        // -- Fee Breakdown --
+        document.getElementById("fee-breakdown").innerHTML = `
+    <div class="fee-row"><span class="lbl">Base / Flat Fee</span><span class="val">${fmt(calc.base_fee)}</span></div>
+    ${calc.markup_cost > 0 ? `<div class="fee-row"><span class="lbl"> Hidden Markup (${calc.method})</span><span class="val" style="color:#fbbf24">${fmt(calc.markup_cost)}</span></div>` : ""}
+    ${calc.gst > 0 ? `<div class="fee-row"><span class="lbl">GST (18%)</span><span class="val">${fmt(calc.gst)}</span></div>` : ""}
+    <div class="fee-row total"><span class="lbl">Total Fees Deducted</span><span class="val">${fmt(calc.total_fee)}</span></div>
+    <div class="fee-row receiver"><span class="lbl"> Receiver Gets</span><span class="val">${isIntl ? Number(calc.receiver_gets).toFixed(4) + " " + toCur : fmt(calc.receiver_gets)}</span></div>
+  `;
+
+        // -- Recommendation --
+        document.getElementById("rec-card-wrap").innerHTML = `
+    <div class="rec-card" style="margin-bottom:24px">
+      <div class="rec-trophy"></div>
+      <div class="rec-body">
+        <strong>Best Option: ${compare.best_method}</strong>
+        <p>${compare.recommendation}</p>
+        ${compare.max_saving > 0 ? `<p style="margin-top:6px;color:var(--gold);font-size:0.8rem">?? Max potential saving: ${fmt(compare.max_saving)} vs worst option</p>` : ""}
+      </div>
+    </div>`;
+
+        // -- Charts --
+        if (chartFees) {
+          chartFees.destroy();
+          chartFees = null;
+        }
+        if (chartReceiver) {
+          chartReceiver.destroy();
+          chartReceiver = null;
+        }
+
+        const methods = compare.methods;
+        const labels = methods.map((m) => m.method);
+        const fees = methods.map((m) => m.total_fee);
+        const receives = methods.map((m) =>
+          isIntl ? m.receiver_gets : m.receiver_gets,
+        );
+        const colors = methods.map((m, i) =>
+          i === 0
+            ? "rgba(16,185,129,0.85)"
+            : `rgba(${99 + i * 30},${102 + i * 10},241,0.7)`,
+        );
+        const borders = methods.map((m, i) =>
+          i === 0 ? "#10b981" : "#6366f1",
+        );
+
+        const darkOpts = {
+          scales: {
+            x: {
+              ticks: { color: "#868E96" },
+              grid: { color: "#F1F3F5" },
+            },
+            y: {
+              ticks: {
+                color: "#868E96",
+                callback: (v) => (isIntl ? v.toFixed(2) : fmtShort(v)),
+              },
+              grid: { color: "#F1F3F5" },
+            },
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: "#0B1F3A",
+              borderColor: "rgba(201,146,46,0.3)",
+              borderWidth: 1,
+              titleColor: "#FFFFFF",
+              bodyColor: "rgba(255,255,255,0.75)",
+              callbacks: {
+                label: (ctx) =>
+                  ` ${isIntl ? ctx.raw.toFixed(4) : fmt(ctx.raw)}`,
+              },
+            },
+          },
+        };
+
+        chartFees = new Chart(document.getElementById("chartFees"), {
+          type: "bar",
+          data: {
+            labels,
+            datasets: [
+              {
+                data: fees,
+                backgroundColor: fees.map((f, i) =>
+                  i === 0 ? "rgba(16,185,129,0.8)" : "rgba(239,68,68,0.7)",
+                ),
+                borderColor: fees.map((f, i) =>
+                  i === 0 ? "#10b981" : "#ef4444",
+                ),
+                borderWidth: 2,
+                borderRadius: 8,
+                borderSkipped: false,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            ...darkOpts,
+            scales: {
+              ...darkOpts.scales,
+              y: {
+                ...darkOpts.scales.y,
+                ticks: { ...darkOpts.scales.y.ticks, callback: (v) => fmt(v) },
+              },
+            },
+            plugins: {
+              ...darkOpts.plugins,
+              tooltip: {
+                ...darkOpts.plugins.tooltip,
+                callbacks: { label: (ctx) => ` Fee: ${fmt(ctx.raw)}` },
+              },
+            },
+          },
+        });
+
+        chartReceiver = new Chart(document.getElementById("chartReceiver"), {
+          type: "bar",
+          data: {
+            labels,
+            datasets: [
+              {
+                data: receives,
+                backgroundColor: colors,
+                borderColor: borders,
+                borderWidth: 2,
+                borderRadius: 8,
+                borderSkipped: false,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            ...darkOpts,
+            plugins: {
+              ...darkOpts.plugins,
+              tooltip: {
+                ...darkOpts.plugins.tooltip,
+                callbacks: {
+                  label: (ctx) =>
+                    ` Gets: ${isIntl ? ctx.raw.toFixed(4) + " " + toCur : fmt(ctx.raw)}`,
+                },
+              },
+            },
+          },
+        });
+
+        // -- Method Cards --
+        const maxFee = Math.max(...fees);
+        document.getElementById("method-cards").innerHTML = methods
+          .map((m, i) => {
+            const barW =
+              maxFee > 0 ? Math.round((m.total_fee / maxFee) * 100) : 0;
+            const barColor =
+              i === 0
+                ? "#10b981"
+                : i === 1
+                  ? "#6366f1"
+                  : i === 2
+                    ? "#f59e0b"
+                    : "#ef4444";
+            return `
+    <div class="method-card ${i === 0 ? "best" : ""}">
+      ${i === 0 ? '<div class="best-badge">BEST DEAL</div>' : ""}
+      <div class="rank" style="background:${barColor}22;color:${barColor}">#${i + 1}</div>
+      <div class="m-icon">${{UPI:"?","Wallet (P2P)":"??","Wallet ? Bank":"??",IMPS:"??",NEFT:"??",RTGS:"??",Wise:"??",Remitly:"??","Western Union":"???",PayPal:"??","Bank SWIFT":"??"}[m.method] || "??"}</div>
+      <div style="flex:1">
+        <div class="m-name">${m.method.replace(/Wallet.*Bank/i,'Wallet ? Bank')}</div>
+        <div class="m-sub">Fee: ${fmt(m.total_fee)} ${m.gst > 0 ? "(incl. GST)" : ""}</div>
+        <div class="savings-bar" style="width:${barW}%;background:${barColor}55;border:1px solid ${barColor}44"></div>
+      </div>
+      <div class="m-right">
+        <div class="m-gets">${isIntl ? m.receiver_gets.toFixed(4) + " " + toCur : fmt(m.receiver_gets)}</div>
+        <div class="m-fee">receiver gets</div>
+      </div>
+    </div>`;
+          })
+          .join("");
+      }
+
+      // -- API helpers (thin wrappers around utils.js api()) --
+      const apiPost = (path, body) => api('POST', path, body);
+      const apiGet  = (path)       => api('GET',  path);
+
+      // -- Load History --
+      async function loadHistory() {
+        try {
+          const data = await apiGet("/remittance/history");
+
+          // Insight banner
+          const ibw = document.getElementById("insight-banner-wrap");
+          if (data.insight) {
+            ibw.innerHTML = `<div class="insight-banner"><span style="font-size:1.4rem"></span><p>${data.insight}</p></div>`;
+          } else {
+            ibw.innerHTML = "";
+          }
+
+          // Summary card
+          document.getElementById("history-summary").innerHTML = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem">
+        <div class="stat-pill" style="background:rgba(220,53,69,0.06);border-color:rgba(220,53,69,0.2)">
+          <div class="pill-icon">??</div>
+          <div class="pill-val" style="color:var(--danger)">${fmtShort(data.total_fees_last_12_months)}</div>
+          <div class="pill-lbl">Fees Paid (12 months)</div>
+        </div>
+        <div class="stat-pill" style="background:rgba(245,158,11,0.06);border-color:rgba(245,158,11,0.2)">
+          <div class="pill-icon">??</div>
+          <div class="pill-val" style="color:var(--gold)">${fmtShort(data.fees_last_month)}</div>
+          <div class="pill-lbl">Fees Last Month</div>
+        </div>
+      </div>
+      <div style="color:var(--gray-400);font-size:0.8rem;text-align:center">${data.history.length} transfer(s) logged</div>
+    `;
+
+          // Table
+          const tbl = document.getElementById("history-table");
+          if (!data.history.length) {
+            tbl.innerHTML =
+              '<p style="color:var(--gray-400);text-align:center;padding:24px">No transfers logged yet.</p>';
+            return;
+          }
+          tbl.innerHTML = `<div style="overflow-x:auto"><table class="hist-table">
+      <thead><tr><th>Date</th><th>Amount</th><th>Service</th><th>Route</th><th>Total Fee</th><th>Receiver</th></tr></thead>
+      <tbody>${data.history
+        .map(
+          (h) => `<tr>
+        <td style="color:var(--gray-400)">${new Date(h.transfer_date).toLocaleDateString("en-IN")}</td>
+        <td style="font-weight:700">${fmt(h.amount_sent)}</td>
+        <td><strong style="color:var(--gold)">${h.service_used}</strong></td>
+        <td style="color:var(--gray-400)">${h.currency_from}  ${h.currency_to}</td>
+        <td style="color:var(--danger);font-weight:700">${fmt(h.total_cost)}</td>
+        <td style="color:var(--gray-400)">${h.receiver_name || "?"}</td>
+      </tr>`,
+        )
+        .join("")}</tbody>
+    </table></div>`;
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      async function logTransfer() {
+        try {
+          await apiPost("/remittance/history", {
+            transfer_date: document.getElementById("t-date").value,
+            amount_sent: document.getElementById("t-sent").value,
+            service_used: document.getElementById("t-service").value,
+            currency_from: document.getElementById("t-from").value,
+            currency_to: document.getElementById("t-to").value,
+            fees_charged: document.getElementById("t-fees").value,
+            hidden_markup: document.getElementById("t-markup").value,
+            receiver_name: document.getElementById("t-receiver").value,
+          });
+          document.getElementById("log-modal").classList.add("hidden");
+          loadHistory();
+        } catch (e) {
+          alert(e.message);
+        }
+      }
+
+      loadHistory();
+
+      // --- KYC ---
+      async function loadKycStatus() {
+        try {
+          const data = await apiGet('/kyc/status');
+          const el = document.getElementById('kyc-status-banner');
+          const colors = { verified:'rgba(16,185,129,0.1)', submitted:'rgba(245,158,11,0.1)', pending:'rgba(99,102,241,0.1)', not_submitted:'rgba(99,102,241,0.06)', rejected:'rgba(239,68,68,0.1)' };
+          const icons  = { verified:'?', submitted:'?', pending:'??', not_submitted:'??', rejected:'?' };
+          el.innerHTML = `<div style="padding:0.75rem;background:${colors[data.kyc_status]||colors.pending};border-radius:8px;font-size:0.85rem;margin-bottom:0.5rem">
+            ${icons[data.kyc_status]||'??'} KYC Status: <strong style="text-transform:capitalize">${data.kyc_status.replace('_',' ')}</strong>
+            ${data.kyc_status==='verified'?'<span style="color:#10b981"> � You can initiate transfers</span>':''}
+            ${data.kyc_status==='not_submitted'?'<span style="color:var(--muted)"> � Submit KYC to enable transfers</span>':''}
+          </div>`;
+          if (data.kyc_status === 'verified') {
+            document.getElementById('kyc-form-section').innerHTML = `<div style="color:#10b981;font-size:0.85rem">? KYC verified for ${data.full_name} (PAN: ${data.pan_number})</div>`;
+          }
+        } catch(e) {}
+      }
+
+      async function submitKyc() {
+        const name = document.getElementById('kyc-name').value.trim();
+        const pan  = document.getElementById('kyc-pan').value.trim().toUpperCase();
+        if (!name || !pan) { showToast('Name and PAN required','error'); return; }
+        try {
+          const data = await apiPost('/kyc/verify', { full_name: name, pan_number: pan, date_of_birth: document.getElementById('kyc-dob').value||undefined, passport_number: document.getElementById('kyc-passport').value||undefined, address: document.getElementById('kyc-address').value||undefined });
+          document.getElementById('kyc-result').innerHTML = `<div style="color:#10b981;font-size:0.85rem">? ${data.message}</div>`;
+          showToast('KYC submitted! Auto-verifying...');
+          setTimeout(loadKycStatus, 3500);
+        } catch(e) { document.getElementById('kyc-result').innerHTML = `<div style="color:#ef4444;font-size:0.85rem">? ${e.message}</div>`; }
+      }
+
+      // --- LRS ---
+      async function loadLrsStatus() {
+        try {
+          const d = await apiGet('/compliance/lrs-status');
+          const pct = d.utilization_pct || 0;
+          const color = pct >= 80 ? '#ef4444' : pct >= 50 ? '#f59e0b' : '#10b981';
+          document.getElementById('lrs-status-content').innerHTML = `
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:0.75rem">
+              <div style="text-align:center;padding:0.75rem;background:rgba(99,102,241,0.06);border-radius:8px">
+                <div style="font-size:1.4rem;font-weight:800;color:${color}">$${d.used_usd?.toLocaleString('en-IN')||0}</div>
+                <div style="font-size:0.72rem;color:var(--muted)">Used (USD)</div>
+              </div>
+              <div style="text-align:center;padding:0.75rem;background:rgba(16,185,129,0.06);border-radius:8px">
+                <div style="font-size:1.4rem;font-weight:800;color:#10b981">$${d.remaining_usd?.toLocaleString('en-IN')||250000}</div>
+                <div style="font-size:0.72rem;color:var(--muted)">Remaining (USD)</div>
+              </div>
+            </div>
+            <div style="margin-bottom:0.4rem;display:flex;justify-content:space-between;font-size:0.78rem"><span style="color:var(--muted)">LRS Utilization</span><span style="color:${color}">${pct}%</span></div>
+            <div style="background:var(--gray-200);border-radius:4px;height:8px;margin-bottom:0.5rem"><div style="background:${color};width:${Math.min(100,pct)}%;height:100%;border-radius:4px"></div></div>
+            <div style="font-size:0.75rem;color:var(--muted)">FY: ${d.financial_year} � Limit: USD 2,50,000/year</div>`;
+        } catch(e) { document.getElementById('lrs-status-content').innerHTML = '<div style="color:var(--muted);font-size:0.85rem">Submit KYC to track LRS usage.</div>'; }
+      }
+
+      async function runComplianceCheck() {
+        const amount  = document.getElementById('comp-amount').value;
+        const purpose = document.getElementById('comp-purpose').value;
+        if (!amount) { showToast('Enter amount','error'); return; }
+        try {
+          const d = await apiPost('/compliance/check', { amount_inr: parseFloat(amount), currency_to: 'USD', purpose_code: purpose });
+          const ok = d.overall === 'passed';
+          document.getElementById('compliance-result').innerHTML = `
+            <div style="padding:0.75rem;background:${ok?'rgba(16,185,129,0.08)':'rgba(239,68,68,0.08)'};border:1px solid ${ok?'rgba(16,185,129,0.3)':'rgba(239,68,68,0.3)'};border-radius:8px;font-size:0.82rem">
+              ${ok?'?':'?'} <strong>${d.message}</strong>
+              ${d.failures&&d.failures.length?'<ul style="margin:0.5rem 0 0 1rem;color:var(--muted)">'+d.failures.map(f=>`<li>${f}</li>`).join('')+'</ul>':''}
+            </div>`;
+        } catch(e) { showToast(e.message,'error'); }
+      }
+
+      // --- BENEFICIARIES ---
+      let savedBeneficiaries = [];
+
+      async function loadBeneficiaries() {
+        try {
+          const d = await apiGet('/remittance/beneficiaries');
+          savedBeneficiaries = d.beneficiaries || [];
+          const sel = document.getElementById('tr-beneficiary');
+          sel.innerHTML = '<option value="">� Enter manually below �</option>' +
+            savedBeneficiaries.map(b => `<option value="${b.id}">${b.nickname} � ${b.full_name} (${b.swift_bic})</option>`).join('');
+        } catch(e) {}
+      }
+
+      function fillBeneficiary() {
+        const id = document.getElementById('tr-beneficiary').value;
+        document.getElementById('save-ben-result').innerHTML = '';
+        if (!id) return;
+        const b = savedBeneficiaries.find(x => x.id == id);
+        if (!b) return;
+        document.getElementById('tr-recv-nickname').value  = b.nickname || '';
+        document.getElementById('tr-recv-name').value      = b.full_name || '';
+        document.getElementById('tr-recv-bank').value      = b.bank_name || '';
+        document.getElementById('tr-recv-swift').value     = b.swift_bic || '';
+        document.getElementById('tr-recv-account').value   = b.account_number || '';
+        const countryEl = document.getElementById('tr-recv-country');
+        if (countryEl && b.country) {
+          const opt = [...countryEl.options].find(o => o.value === b.country);
+          if (opt) countryEl.value = b.country;
+        }
+      }
+
+      async function saveBeneficiary() {
+        const nickname = document.getElementById('tr-recv-nickname').value.trim();
+        const name     = document.getElementById('tr-recv-name').value.trim();
+        const country  = document.getElementById('tr-recv-country').value;
+        const bank     = document.getElementById('tr-recv-bank').value.trim();
+        const swift    = document.getElementById('tr-recv-swift').value.trim().toUpperCase();
+        const acct     = document.getElementById('tr-recv-account').value.trim();
+        const resultEl = document.getElementById('save-ben-result');
+
+        if (!nickname) { showToast('Please enter a nickname for this beneficiary', 'error'); return; }
+        if (!name || !bank || !swift) { showToast('Name, bank and SWIFT/BIC are required', 'error'); return; }
+
+        try {
+          await apiPost('/remittance/beneficiaries', {
+            nickname,
+            full_name: name,
+            country,
+            currency: document.getElementById('tr-currency').value,
+            bank_name: bank,
+            swift_bic: swift,
+            account_number: acct || undefined
+          });
+          resultEl.innerHTML = `<div style="color:#10b981;font-size:0.82rem">? Beneficiary "${nickname}" saved!</div>`;
+          showToast('Beneficiary saved!');
+          loadBeneficiaries();
+        } catch(e) {
+          resultEl.innerHTML = `<div style="color:#ef4444;font-size:0.82rem">? ${e.message}</div>`;
+          showToast(e.message, 'error');
+        }
+      }
+
+      // --- TRANSFER PREVIEW ---
+      async function updateTransferPreview() {
+        const amount   = parseFloat(document.getElementById('tr-amount').value || 0);
+        const currency = document.getElementById('tr-currency').value;
+        if (amount <= 0) { document.getElementById('transfer-preview').style.display='none'; return; }
+        try {
+          const d = await apiGet(`/rates/live?from=INR&to=${currency}`);
+          const rate = d.rates?.[currency] || 83.5;
+          const fees = 149 + amount * 0.0065;
+          const receives = ((amount - fees) * rate).toFixed(2);
+          document.getElementById('transfer-preview').style.display = 'block';
+          document.getElementById('prev-receives').textContent = `${currency} ${parseFloat(receives).toLocaleString('en-IN')}`;
+          document.getElementById('prev-fees').textContent = `?${Math.round(fees).toLocaleString('en-IN')}`;
+          document.getElementById('prev-total').textContent = `?${Math.round(amount + fees).toLocaleString('en-IN')}`;
+        } catch(e) {}
+      }
+
+      // --- INITIATE TRANSFER ---
+      async function initiateTransfer() {
+        const amount   = parseFloat(document.getElementById('tr-amount').value);
+        const currency = document.getElementById('tr-currency').value;
+        const provider = document.getElementById('tr-provider').value;
+        const purpose  = document.getElementById('tr-purpose').value;
+        const benId    = document.getElementById('tr-beneficiary').value;
+        const recvName = document.getElementById('tr-recv-name').value.trim();
+        const recvBank = document.getElementById('tr-recv-bank').value.trim();
+        const recvSwift= document.getElementById('tr-recv-swift').value.trim().toUpperCase();
+        const recvAcct = document.getElementById('tr-recv-account').value.trim();
+
+        if (!amount || amount <= 0) { showToast('Enter a valid amount','error'); return; }
+        if (!benId && (!recvName || !recvBank || !recvSwift)) { showToast('Select a beneficiary or fill receiver details','error'); return; }
+
+        const btn = document.getElementById('initiate-btn');
+        btn.textContent = 'Processing...'; btn.disabled = true;
+
+        try {
+          const body = { amount_inr: amount, currency_to: currency, provider, purpose_code: purpose };
+          if (benId) { body.beneficiary_id = parseInt(benId); }
+          else { body.receiver_name = recvName; body.receiver_bank = recvBank; body.receiver_swift = recvSwift; if (recvAcct) body.receiver_account = recvAcct; }
+
+          const d = await apiPost('/remittance/initiate', body);
+          document.getElementById('transfer-result').innerHTML = `
+            <div style="padding:0.75rem;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.3);border-radius:8px;font-size:0.82rem">
+              ? <strong>Transfer initiated!</strong><br>
+              Transfer ID: <strong style="color:#6366f1">${d.transfer_id}</strong><br>
+              ${currency} ${d.amount_foreign?.toFixed(2)} ? ${d.receiver}<br>
+              Fees: ?${Math.round(d.fees_inr||0).toLocaleString('en-IN')} � ${d.estimated_time}<br>
+              <span style="color:var(--muted)">Purpose: ${d.purpose}</span>
+            </div>`;
+          document.getElementById('status-transfer-id').value = d.transfer_id;
+          showToast('Transfer initiated!');
+          loadLrsStatus();
+          loadTransferHistory();
+        } catch(e) {
+          document.getElementById('transfer-result').innerHTML = `<div style="padding:0.75rem;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.3);border-radius:8px;font-size:0.82rem">? ${e.message}</div>`;
+        }
+        btn.textContent = '?? Initiate Transfer'; btn.disabled = false;
+      }
+
+      // --- TRANSFER STATUS ---
+      async function checkTransferStatus() {
+        const id = document.getElementById('status-transfer-id').value;
+        if (!id) { showToast('Enter transfer ID','error'); return; }
+        try {
+          const d = await apiGet(`/remittance/status/${id}`);
+          const colors = { initiated:'#f59e0b', processing:'#6366f1', completed:'#10b981', failed:'#ef4444', cancelled:'#94a3b8' };
+          document.getElementById('transfer-status-result').innerHTML = `
+           <div style="padding:0.75rem;background:rgba(99,102,241,0.06);border-radius:8px;font-size:0.82rem">
+              <div style="font-weight:700;color:${colors[d.status]||'var(--text)'};margin-bottom:0.4rem">${d.status?.toUpperCase()}</div>
+              <div style="color:var(--muted)">${d.status_message}</div>
+              ${d.provider_ref?`<div style="margin-top:0.4rem;font-size:0.75rem;color:var(--muted)">Ref: ${d.provider_ref}</div>`:''}
+            </div>`;
+        } catch(e) { showToast(e.message,'error'); }
+      }
+
+      // --- TRANSFER HISTORY ---
+      async function loadTransferHistory() {
+        const el = document.getElementById('transfer-history-list');
+        try {
+          const d = await apiGet('/remittance/transactions');
+          if (!d.transactions.length) { el.innerHTML = '<div style="color:var(--muted);font-size:0.85rem">No transfers yet.</div>'; return; }
+          const statusColor = { initiated:'#f59e0b', processing:'#6366f1', completed:'#10b981', failed:'#ef4444' };
+          el.innerHTML = d.transactions.slice(0,5).map(t => `
+            <div style="padding:0.6rem 0;border-bottom:1px solid var(--gray-100);font-size:0.82rem">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.25rem">
+                <div>
+                  <strong>${t.receiver_name}</strong> � ${t.currency_to} ${parseFloat(t.amount_foreign||0).toFixed(2)}<br>
+                  <span style="color:var(--muted);font-size:0.75rem">${t.provider} � ?${parseFloat(t.amount_inr||0).toLocaleString('en-IN')}</span>
+                </div>
+                <span style="padding:2px 8px;border-radius:50px;font-size:0.7rem;font-weight:700;background:${statusColor[t.status]||'#94a3b8'}22;color:${statusColor[t.status]||'#94a3b8'}">${t.status}</span>
+              </div>
+            </div>`).join('');
+        } catch(e) { el.innerHTML = '<div style="color:var(--muted);font-size:0.85rem">Could not load.</div>'; }
+      }
+
+      // Init new sections
+      loadKycStatus();
+      loadLrsStatus();
+      loadBeneficiaries();
+      loadTransferHistory();
+    </script>
+</div>
+</div>
+  </body>
+</html>
+
+

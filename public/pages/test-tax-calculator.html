@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tax Calculator Test - FinanceApp</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .test-section { background: #f5f5f5; padding: 20px; margin: 20px 0; border-radius: 8px; }
+        .result { background: #e8f5e8; padding: 15px; margin: 10px 0; border-radius: 5px; }
+        .error { background: #ffe8e8; padding: 15px; margin: 10px 0; border-radius: 5px; color: #d00; }
+        button { background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        input { padding: 8px; margin: 5px; border: 1px solid #ddd; border-radius: 4px; width: 120px; }
+        .json-output { background: #f8f9fa; padding: 15px; border-radius: 5px; font-family: monospace; font-size: 12px; white-space: pre-wrap; max-height: 400px; overflow-y: auto; }
+    </style>
+  <script src="/js/premium-ui.js"></script>
+</head>
+<body>
+    <!-- Floating Particle Background -->
+    <div class="floating-particles" aria-hidden="true">
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+    <h1>🧮 Tax Calculator Test Page</h1>
+    <p>This page tests the tax calculator API endpoints and frontend integration.</p>
+
+    <div class="test-section">
+        <h2>📊 Test Tax Calculation</h2>
+        <div>
+            <label>Monthly Income: <input type="number" id="monthlyIncome" value="50000" placeholder="50000"></label>
+            <label>Other Income: <input type="number" id="otherIncome" value="100000" placeholder="100000"></label>
+        </div>
+        <div>
+            <label>80C: <input type="number" id="section80C" value="150000" placeholder="150000"></label>
+            <label>80D: <input type="number" id="section80D" value="25000" placeholder="25000"></label>
+            <label>80CCD: <input type="number" id="section80CCD" value="50000" placeholder="50000"></label>
+        </div>
+        <div>
+            <label>80E: <input type="number" id="section80E" value="0" placeholder="0"></label>
+            <label>HRA: <input type="number" id="hraExemption" value="60000" placeholder="60000"></label>
+        </div>
+        <br>
+        <button onclick="testTaxCalculation()">Calculate Tax</button>
+        <button onclick="testWithoutAuth()">Test Without Auth</button>
+        <button onclick="clearResults()">Clear Results</button>
+    </div>
+
+    <div class="test-section">
+        <h2>📈 Test Results</h2>
+        <div id="testResults"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>🔍 API Response (JSON)</h2>
+        <div id="jsonOutput" class="json-output">Click "Calculate Tax" to see API response...</div>
+    </div>
+
+    <div class="test-section">
+        <h2>🧪 Quick Tests</h2>
+        <button onclick="testLowIncome()">Test Low Income (₹3L)</button>
+        <button onclick="testMidIncome()">Test Mid Income (₹8L)</button>
+        <button onclick="testHighIncome()">Test High Income (₹15L)</button>
+        <button onclick="testNoDeductions()">Test No Deductions</button>
+        <button onclick="testMaxDeductions()">Test Max Deductions</button>
+    </div>
+
+    <script>
+        // Mock auth for testing
+        if (!localStorage.getItem('token')) {
+            localStorage.setItem('token', 'test-token-123');
+        }
+
+        function showResult(message, isError = false) {
+            const div = document.createElement('div');
+            div.className = isError ? 'error' : 'result';
+            div.innerHTML = `<strong>${new Date().toLocaleTimeString()}:</strong> ${message}`;
+            document.getElementById('testResults').appendChild(div);
+        }
+
+        function showJson(data) {
+            document.getElementById('jsonOutput').textContent = JSON.stringify(data, null, 2);
+        }
+
+        function clearResults() {
+            document.getElementById('testResults').innerHTML = '';
+            document.getElementById('jsonOutput').textContent = 'Click "Calculate Tax" to see API response...';
+        }
+
+        async function testTaxCalculation() {
+            const requestData = {
+                monthly_income: parseFloat(document.getElementById('monthlyIncome').value) || 0,
+                other_income: parseFloat(document.getElementById('otherIncome').value) || 0,
+                deductions: {
+                    section_80C: parseFloat(document.getElementById('section80C').value) || 0,
+                    section_80D: parseFloat(document.getElementById('section80D').value) || 0,
+                    section_80CCD: parseFloat(document.getElementById('section80CCD').value) || 0,
+                    section_80E: parseFloat(document.getElementById('section80E').value) || 0,
+                    hra_exemption: parseFloat(document.getElementById('hraExemption').value) || 0
+                }
+            };
+
+            showResult('🔄 Sending request to /api/tax/calculate...');
+            
+            try {
+                const response = await fetch('/api/tax/calculate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify(requestData)
+                });
+
+                const data = await response.json();
+                showJson(data);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${data.error || response.statusText}`);
+                }
+
+                // Show key results
+                showResult(`✅ <strong>Tax Calculation Successful!</strong>`);
+                showResult(`📊 Annual Income: ₹${data.input?.annual_income?.toLocaleString('en-IN') || 'N/A'}`);
+                showResult(`🏛️ Old Regime Tax: ₹${data.old_regime?.total_tax?.toLocaleString('en-IN') || 'N/A'}`);
+                showResult(`🆕 New Regime Tax: ₹${data.new_regime?.total_tax?.toLocaleString('en-IN') || 'N/A'}`);
+                showResult(`💡 Better Regime: <strong>${data.recommendation?.better_regime?.toUpperCase() || 'N/A'}</strong>`);
+                showResult(`💰 Tax Saving: ₹${data.recommendation?.tax_saving?.toLocaleString('en-IN') || 'N/A'}`);
+                showResult(`📅 Monthly Tax: ₹${data.monthly_breakdown?.monthly_tax?.toLocaleString('en-IN') || 'N/A'}`);
+                showResult(`💡 Suggestions: ${data.suggestions?.length || 0} recommendations found`);
+                showResult(`🎯 Potential Saving: ₹${data.total_potential_saving?.toLocaleString('en-IN') || 'N/A'}`);
+
+            } catch (error) {
+                showResult(`❌ <strong>Error:</strong> ${error.message}`, true);
+                showJson({ error: error.message, timestamp: new Date().toISOString() });
+            }
+        }
+
+        async function testWithoutAuth() {
+            showResult('🔄 Testing without authentication...');
+            
+            try {
+                const response = await fetch('/api/tax/calculate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ monthly_income: 50000 })
+                });
+
+                const data = await response.json();
+                showJson(data);
+
+                if (response.status === 401) {
+                    showResult('✅ Auth protection working - got 401 Unauthorized as expected');
+                } else {
+                    showResult(`⚠️ Expected 401, got ${response.status}`, true);
+                }
+
+            } catch (error) {
+                showResult(`❌ Network error: ${error.message}`, true);
+            }
+        }
+
+        // Quick test functions
+        function testLowIncome() {
+            document.getElementById('monthlyIncome').value = '25000';
+            document.getElementById('otherIncome').value = '0';
+            document.getElementById('section80C').value = '50000';
+            document.getElementById('section80D').value = '10000';
+            document.getElementById('section80CCD').value = '0';
+            testTaxCalculation();
+        }
+
+        function testMidIncome() {
+            document.getElementById('monthlyIncome').value = '50000';
+            document.getElementById('otherIncome').value = '100000';
+            document.getElementById('section80C').value = '100000';
+            document.getElementById('section80D').value = '20000';
+            document.getElementById('section80CCD').value = '25000';
+            testTaxCalculation();
+        }
+
+        function testHighIncome() {
+            document.getElementById('monthlyIncome').value = '100000';
+            document.getElementById('otherIncome').value = '300000';
+            document.getElementById('section80C').value = '150000';
+            document.getElementById('section80D').value = '25000';
+            document.getElementById('section80CCD').value = '50000';
+            testTaxCalculation();
+        }
+
+        function testNoDeductions() {
+            document.getElementById('monthlyIncome').value = '60000';
+            document.getElementById('otherIncome').value = '0';
+            document.getElementById('section80C').value = '0';
+            document.getElementById('section80D').value = '0';
+            document.getElementById('section80CCD').value = '0';
+            document.getElementById('section80E').value = '0';
+            document.getElementById('hraExemption').value = '0';
+            testTaxCalculation();
+        }
+
+        function testMaxDeductions() {
+            document.getElementById('monthlyIncome').value = '80000';
+            document.getElementById('otherIncome').value = '200000';
+            document.getElementById('section80C').value = '150000';
+            document.getElementById('section80D').value = '25000';
+            document.getElementById('section80CCD').value = '50000';
+            document.getElementById('section80E').value = '50000';
+            document.getElementById('hraExemption').value = '60000';
+            testTaxCalculation();
+        }
+
+        // Auto-run a test on page load
+        window.addEventListener('load', () => {
+            showResult('🚀 Tax Calculator Test Page Loaded');
+            showResult('💡 Click "Calculate Tax" to test the API endpoint');
+        });
+    </script>
+</body>
+</html>

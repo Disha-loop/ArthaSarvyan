@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cash Flow Projection — Artha Sarvyan</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/glass.css" />
+  <link rel="stylesheet" href="/css/enhancements.css" />
+  <script src="../js/sidebar-toggle.js"></script>
+  <script src="../js/theme-toggle.js"></script>
+  <script src="../js/settings-toggle.js"></script>
+  <script src="/js/chart.min.js"></script>
+  <style>
+    @keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+    @keyframes shimmer{0%{background-position:200% center}100%{background-position:-200% center}}
+    
+    /* Enhanced Dark Mode Compatibility */
+    .proj-month-card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:1.25rem;
+      transition:all 0.3s cubic-bezier(0.4,0,0.2,1);
+      position:relative;
+      overflow:hidden;
+      animation:slideUp 0.4s ease-out backwards;
+      box-shadow: var(--shadow-sm);
+    }
+    .proj-month-card:nth-child(1){animation-delay:0.05s}
+    .proj-month-card:nth-child(2){animation-delay:0.1s}
+    .proj-month-card:nth-child(3){animation-delay:0.15s}
+    .proj-month-card:nth-child(4){animation-delay:0.2s}
+    .proj-month-card:nth-child(5){animation-delay:0.25s}
+    .proj-month-card:nth-child(6){animation-delay:0.3s}
+    .proj-month-card:hover{
+      transform:translateY(-4px) scale(1.02);
+      box-shadow: var(--shadow-lg);
+    }
+    .proj-month-card.surplus{
+      border-left:5px solid var(--success);
+      background:linear-gradient(135deg,rgba(16,185,129,0.08),var(--card));
+    }
+    .proj-month-card.deficit{
+      border-left:5px solid var(--danger);
+      background:linear-gradient(135deg,rgba(239,68,68,0.08),var(--card));
+    }
+    .proj-month-card::before{
+      content:'';
+      position:absolute;
+      top:0;
+      right:0;
+      width:100px;
+      height:100px;
+      background:radial-gradient(circle,rgba(255,255,255,0.05),transparent);
+      border-radius:50%;
+      transform:translate(30%,-30%);
+    }
+    
+    /* Enhanced Text Styling for Dark Mode */
+    .proj-label{
+      font-size:0.72rem;
+      color:var(--muted);
+      text-transform:uppercase;
+      letter-spacing:0.05em;
+      margin-bottom:0.2rem;
+      font-weight:600;
+    }
+    .proj-value{
+      font-size:1.05rem;
+      font-weight:700;
+      color:var(--text);
+    }
+    .breakdown-row{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:0.6rem 0;
+      border-bottom:1px solid var(--border);
+      font-size:0.85rem;
+      transition:background 0.2s;
+      color:var(--text);
+    }
+    .breakdown-row:hover{
+      background:var(--hover);
+      margin:0 -0.5rem;
+      padding-left:0.5rem;
+      padding-right:0.5rem;
+      border-radius:6px;
+    }
+    .breakdown-row:last-child{border-bottom:none}
+    
+    .trend-pill{
+      display:inline-flex;
+      align-items:center;
+      gap:0.4rem;
+      padding:0.35rem 0.85rem;
+      border-radius:100px;
+      font-size:0.8rem;
+      font-weight:600;
+      box-shadow: var(--shadow-sm);
+      transition:all 0.2s;
+    }
+    .trend-pill:hover{transform:scale(1.05)}
+    .trend-up{
+      background:linear-gradient(135deg,rgba(239,68,68,0.15),rgba(239,68,68,0.08));
+      color:var(--danger);
+      border:1px solid rgba(239,68,68,0.3);
+    }
+    .trend-down{
+      background:linear-gradient(135deg,rgba(16,185,129,0.15),rgba(16,185,129,0.08));
+      color:var(--success);
+      border:1px solid rgba(16,185,129,0.3);
+    }
+    .trend-stable{
+      background:linear-gradient(135deg,rgba(148,163,184,0.15),rgba(148,163,184,0.08));
+      color:var(--muted);
+      border:1px solid rgba(148,163,184,0.3);
+    }
+    
+    .stat-hero{
+      background:linear-gradient(135deg,rgba(99,102,241,0.12),rgba(139,92,246,0.08));
+      border:1px solid rgba(99,102,241,0.25);
+      border-radius:16px;
+      padding:1.5rem;
+      text-align:center;
+      position:relative;
+      overflow:hidden;
+      transition:all 0.3s;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-hero:hover{
+      transform:translateY(-3px);
+      box-shadow: var(--shadow-lg);
+    }
+    .stat-hero::before{
+      content:'';
+      position:absolute;
+      top:-50%;
+      left:-50%;
+      width:200%;
+      height:200%;
+      background:linear-gradient(45deg,transparent,rgba(255,255,255,0.05),transparent);
+      animation:shimmer 3s infinite;
+    }
+    .stat-hero-label{
+      font-size:0.8rem;
+      color:var(--muted);
+      text-transform:uppercase;
+      letter-spacing:0.08em;
+      margin-bottom:0.5rem;
+      font-weight:600;
+    }
+    .stat-hero-value{
+      font-size:2.2rem;
+      font-weight:800;
+      letter-spacing:-1px;
+      margin-bottom:0.3rem;
+      position:relative;
+      z-index:1;
+      color:var(--text);
+    }
+    .stat-hero-sub{
+      font-size:0.75rem;
+      color:var(--muted);
+      position:relative;
+      z-index:1;
+    }
+    
+    .insight-card{
+      background:linear-gradient(135deg,rgba(245,158,11,0.08),rgba(245,158,11,0.04));
+      border:1px solid rgba(245,158,11,0.25);
+      border-radius:14px;
+      padding:1.25rem;
+      margin-bottom:1.5rem;
+      display:flex;
+      align-items:center;
+      gap:1rem;
+      animation:slideUp 0.5s ease-out;
+      box-shadow: var(--shadow-sm);
+    }
+    .insight-icon{
+      width:48px;
+      height:48px;
+      border-radius:12px;
+      background:linear-gradient(135deg,#f59e0b,#f97316);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:1.5rem;
+      flex-shrink:0;
+      box-shadow:0 4px 12px rgba(245,158,11,0.3);
+    }
+    
+    .progress-ring{width:80px;height:80px;position:relative}
+    .progress-ring-circle{transform:rotate(-90deg);transform-origin:50% 50%}
+    .progress-ring-bg{stroke:var(--border);fill:none;stroke-width:6}
+    .progress-ring-fill{stroke:var(--success);fill:none;stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset 1s ease-out}
+    .progress-ring-text{
+      position:absolute;
+      top:50%;
+      left:50%;
+      transform:translate(-50%,-50%);
+      font-size:1.1rem;
+      font-weight:700;
+      color:var(--text);
+    }
+    
+    .mini-bar{
+      height:6px;
+      background:var(--border);
+      border-radius:100px;
+      overflow:hidden;
+      margin-top:0.4rem;
+    }
+    .mini-bar-fill{height:100%;border-radius:100px;transition:width 1s ease-out}
+    
+    /* Enhanced Heatmap Styles */
+    .heatmap-grid{display:grid;grid-template-columns:120px repeat(6,1fr);gap:8px;font-size:0.8rem}
+    .heatmap-label{
+      display:flex;
+      align-items:center;
+      justify-content:flex-start;
+      padding:0.75rem;
+      font-weight:600;
+      color:var(--muted);
+      font-size:0.78rem;
+    }
+    .heatmap-month{
+      text-align:center;
+      padding:0.5rem;
+      font-weight:600;
+      color:var(--text);
+      font-size:0.75rem;
+    }
+    .heatmap-cell{
+      aspect-ratio:1;
+      border-radius:10px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      transition:all 0.3s;
+      cursor:pointer;
+      border:1px solid transparent;
+      position:relative;
+      overflow:hidden;
+    }
+    .heatmap-cell:hover{
+      transform:scale(1.08);
+      z-index:10;
+      box-shadow: var(--shadow-lg);
+    }
+    .heatmap-cell-value{
+      font-weight:700;
+      font-size:0.75rem;
+      position:relative;
+      z-index:1;
+      color:var(--text);
+    }
+    .heatmap-cell-label{
+      font-size:0.65rem;
+      color:var(--muted);
+      margin-top:0.15rem;
+      position:relative;
+      z-index:1;
+    }
+    .heatmap-cell::before{
+      content:'';
+      position:absolute;
+      inset:0;
+      background:radial-gradient(circle at top right,rgba(255,255,255,0.1),transparent);
+      opacity:0;
+      transition:opacity 0.3s;
+    }
+    .heatmap-cell:hover::before{opacity:1}
+    
+    /* Enhanced Waterfall Styles */
+    .waterfall-container{
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-around;
+      height:300px;
+      padding:1rem 0;
+      position:relative;
+    }
+    .waterfall-bar{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      position:relative;
+      transition:all 0.4s cubic-bezier(0.4,0,0.2,1);
+    }
+    .waterfall-bar:hover{transform:translateY(-5px)}
+    .waterfall-segment{
+      width:80px;
+      border-radius:8px 8px 0 0;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      color:white;
+      font-weight:700;
+      font-size:0.8rem;
+      transition:all 0.3s;
+      cursor:pointer;
+      position:relative;
+      overflow:hidden;
+    }
+    .waterfall-segment::before{
+      content:'';
+      position:absolute;
+      inset:0;
+      background:linear-gradient(180deg,rgba(255,255,255,0.2),transparent);
+      opacity:0;
+      transition:opacity 0.3s;
+    }
+    .waterfall-segment:hover::before{opacity:1}
+    .waterfall-label{
+      margin-top:0.75rem;
+      font-size:0.75rem;
+      color:var(--muted);
+      text-align:center;
+      font-weight:600;
+    }
+    .waterfall-connector{
+      position:absolute;
+      height:2px;
+      background:var(--border);
+      top:0;
+      left:50%;
+      transform:translateX(-50%);
+      border-top:2px dashed var(--border);
+    }
+    
+    /* Enhanced Radial Chart Styles */
+    .radial-container{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:3rem;
+      padding:2rem 0;
+    }
+    .radial-chart{position:relative;width:240px;height:240px}
+    .radial-legend{display:flex;flex-direction:column;gap:0.75rem}
+    .radial-legend-item{
+      display:flex;
+      align-items:center;
+      gap:0.75rem;
+      padding:0.6rem 1rem;
+      background:var(--hover);
+      border-radius:10px;
+      transition:all 0.2s;
+      cursor:pointer;
+    }
+    .radial-legend-item:hover{
+      background:var(--card);
+      transform:translateX(5px);
+    }
+    .radial-legend-color{width:16px;height:16px;border-radius:4px;flex-shrink:0}
+    .radial-legend-label{flex:1;font-size:0.85rem;color:var(--text)}
+    .radial-legend-value{font-weight:700;font-size:0.9rem;color:var(--text)}
+    .radial-legend-pct{font-size:0.72rem;color:var(--muted);margin-left:0.3rem}
+    
+    /* Dark mode specific enhancements */
+    [data-theme="dark"] .stat-hero-value {
+      color: var(--text-primary);
+    }
+    [data-theme="dark"] .breakdown-row {
+      color: var(--text-primary);
+    }
+    [data-theme="dark"] .heatmap-cell-value {
+      color: var(--text-primary);
+    }
+    [data-theme="dark"] .progress-ring-text {
+      color: var(--text-primary);
+    }
+    [data-theme="dark"] .radial-legend-label,
+    [data-theme="dark"] .radial-legend-value {
+      color: var(--text-primary);
+    }
+  </style>
+  <script src="/js/premium-ui.js"></script>
+</head>
+<body data-page="cashflow">
+    <!-- Floating Particle Background -->
+    <div class="floating-particles" aria-hidden="true">
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+<div id="toast-container"></div>
+<div id="navbar-placeholder"></div>
+
+<div class="page-layout">
+<div id="sidebar-placeholder"></div>
+<div class="main-content">
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <div class="page-title">📊 Cash Flow Projection</div>
+      <div style="color:var(--muted);font-size:0.85rem">6-month forward view of your income, expenses, and net savings</div>
+    </div>
+    <div style="display:flex;gap:0.75rem">
+      <a href="/pages/cashflow-analysis.html" class="btn btn-primary btn-sm">🔥 Real-Time Analysis</a>
+      <button class="btn btn-outline btn-sm" onclick="loadProjection()">↻ Refresh</button>
+    </div>
+  </div>
+
+  <div id="proj-loading"><div class="spinner"></div></div>
+  <div id="proj-content" style="display:none">
+
+    <!-- Summary Strip -->
+    <div class="grid-3" style="margin-bottom:1.5rem" id="summary-strip"></div>
+
+    <!-- Trend + Expense Trend Pill -->
+    <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1.5rem" id="trend-row"></div>
+
+    <!-- Cash Flow Heatmap -->
+    <div class="card" style="margin-bottom:1.5rem">
+      <div style="font-weight:700;margin-bottom:1.25rem">🔥 Cash Flow Heatmap</div>
+      <div id="cashflow-heatmap"></div>
+    </div>
+
+    <!-- Waterfall Chart -->
+    <div class="card" style="margin-bottom:1.5rem">
+      <div style="font-weight:700;margin-bottom:1.25rem">💧 Income to Savings Waterfall</div>
+      <div id="waterfall-chart"></div>
+    </div>
+
+    <!-- Radial Progress Chart -->
+    <div class="card" style="margin-bottom:1.5rem">
+      <div style="font-weight:700;margin-bottom:1.25rem">🎯 Monthly Commitment Breakdown</div>
+      <div id="radial-chart"></div>
+    </div>
+
+    <!-- Month Cards -->
+    <div style="font-weight:700;font-size:0.95rem;margin-bottom:1rem">📅 Month-by-Month Breakdown</div>
+    <div class="grid-3" id="month-cards" style="margin-bottom:1.5rem"></div>
+
+    <!-- Fixed Commitments -->
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:1rem">📌 Fixed Monthly Commitments</div>
+      <div id="commitments-list"></div>
+    </div>
+
+  </div>
+</div>
+</div><!-- /.main-content -->
+</div><!-- /.page-layout -->
+
+<script src="/js/utils.js"></script>
+<script>
+if (!requireAuth()) throw new Error();
+document.getElementById('navbar-placeholder').innerHTML = buildNavbar('Dashboard');
+document.getElementById('sidebar-placeholder').innerHTML = buildSidebar('CashFlow');
+loadNotifCount();
+
+// Helper to format currency with optional short form
+window.formatINR = (amt, short = false) => {
+  if (amt == null) return '₹0';
+  const val = parseFloat(amt);
+  if (short && Math.abs(val) >= 1000) {
+    return '₹' + (val / 1000).toFixed(1) + 'k';
+  }
+  return '₹' + val.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+};
+
+const loadProjection = async () => {
+  document.getElementById('proj-loading').style.display = '';
+  document.getElementById('proj-content').style.display = 'none';
+
+  try {
+    const d = await api('GET', '/cashflow/projection');
+    const s = d.summary;
+    const months = d.projection;
+
+    // ── Summary Strip with Hero Stats ──
+    const savingsRate = s.monthly_income > 0 ? Math.round((s.total_projected_savings_6m / (s.monthly_income * 6)) * 100) : 0;
+    const healthScore = Math.max(0, Math.min(100, 100 - (s.deficit_months * 15) + (savingsRate > 20 ? 10 : 0)));
+    
+    document.getElementById('summary-strip').innerHTML = `
+      <div class="stat-hero" style="background:linear-gradient(135deg,${s.avg_net_cash_flow >= 0 ? 'rgba(16,185,129,0.12),rgba(16,185,129,0.06)' : 'rgba(239,68,68,0.12),rgba(239,68,68,0.06)'});border-color:${s.avg_net_cash_flow >= 0 ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.3)'}">
+        <div class="stat-hero-label">Avg Net Cash Flow</div>
+        <div class="stat-hero-value" style="color:${s.avg_net_cash_flow >= 0 ? 'var(--success)' : 'var(--danger)'}">${formatINR(s.avg_net_cash_flow)}</div>
+        <div class="stat-hero-sub">per month · next 6 months</div>
+      </div>
+      <div class="stat-hero">
+        <div class="stat-hero-label">Projected Savings</div>
+        <div class="stat-hero-value" style="color:var(--primary)">${formatINR(s.total_projected_savings_6m)}</div>
+        <div class="stat-hero-sub">6-month total · ${savingsRate}% savings rate</div>
+        <div class="mini-bar"><div class="mini-bar-fill" style="width:${Math.min(100, savingsRate * 3)}%;background:linear-gradient(90deg,var(--primary),var(--success))"></div></div>
+      </div>
+      <div class="stat-hero" style="background:linear-gradient(135deg,${s.deficit_months === 0 ? 'rgba(16,185,129,0.12),rgba(16,185,129,0.06)' : 'rgba(239,68,68,0.12),rgba(239,68,68,0.06)'});border-color:${s.deficit_months === 0 ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.3)'}">
+        <div class="stat-hero-label">Financial Health</div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:1rem;margin-top:0.5rem">
+          <div class="progress-ring">
+            <svg width="80" height="80">
+              <circle class="progress-ring-bg" cx="40" cy="40" r="32"></circle>
+              <circle class="progress-ring-circle progress-ring-fill" cx="40" cy="40" r="32" 
+                stroke="${healthScore >= 70 ? 'var(--success)' : healthScore >= 40 ? 'var(--warning)' : 'var(--danger)'}"
+                stroke-dasharray="${2 * Math.PI * 32}" 
+                stroke-dashoffset="${2 * Math.PI * 32 * (1 - healthScore / 100)}"></circle>
+            </svg>
+            <div class="progress-ring-text" style="color:${healthScore >= 70 ? 'var(--success)' : healthScore >= 40 ? 'var(--warning)' : 'var(--danger)'}">${healthScore}</div>
+          </div>
+          <div style="text-align:left">
+            <div style="font-size:0.75rem;color:var(--muted)">Deficit Months</div>
+            <div style="font-size:1.4rem;font-weight:700;color:${s.deficit_months === 0 ? 'var(--success)' : 'var(--danger)'}">${s.deficit_months} / 6</div>
+          </div>
+        </div>
+      </div>`;
+
+    // ── Trend Pill + Insight Card ──
+    const trendClass = s.expense_trend === 'increasing' ? 'trend-up' : s.expense_trend === 'decreasing' ? 'trend-down' : 'trend-stable';
+    const trendIcon  = s.expense_trend === 'increasing' ? '📈' : s.expense_trend === 'decreasing' ? '📉' : '➡️';
+    
+    let insightText = '';
+    let insightIcon = '💡';
+    if (s.deficit_months >= 3) {
+      insightText = `You're projected to have ${s.deficit_months} deficit months. Consider reducing expenses by ${formatINR(Math.abs(s.avg_net_cash_flow))} per month or increasing income streams.`;
+      insightIcon = '⚠️';
+    } else if (s.expense_trend === 'increasing') {
+      insightText = `Your expenses are rising by ${formatINR(s.expense_trend_amount)}/month. Review your top spending categories and set stricter budgets to reverse this trend.`;
+      insightIcon = '📊';
+    } else if (s.total_projected_savings_6m > s.monthly_income * 2) {
+      insightText = `Great job! You're on track to save ${formatINR(s.total_projected_savings_6m)} in 6 months. Consider investing surplus funds for better returns.`;
+      insightIcon = '🎯';
+    } else {
+      insightText = `Your cash flow is ${s.deficit_months === 0 ? 'healthy' : 'manageable'}. Keep monitoring your subscriptions (${formatINR(s.monthly_subscriptions)}/mo) and EMI (${formatINR(s.monthly_emi)}/mo) commitments.`;
+      insightIcon = '✅';
+    }
+    
+    document.getElementById('trend-row').innerHTML = `
+      <div class="insight-card" style="flex:1">
+        <div class="insight-icon">${insightIcon}</div>
+        <div style="flex:1">
+          <div style="font-weight:700;margin-bottom:0.4rem;font-size:0.95rem">Cash Flow Insight</div>
+          <div style="font-size:0.88rem;color:var(--text);line-height:1.6">${insightText}</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:0.5rem;align-items:flex-end">
+        <span class="trend-pill ${trendClass}">${trendIcon} Expenses ${s.expense_trend}</span>
+        <span style="font-size:0.78rem;color:var(--muted)">±${formatINR(s.expense_trend_amount)}/month · ${d.historical_months} months data</span>
+      </div>`;
+
+    // ── Cash Flow Heatmap ──
+    const categories = ['Expenses', 'Subscriptions', 'EMI', 'SIP/Invest', 'Net Flow'];
+    const heatmapData = months.map(m => [
+      m.projected_expenses,
+      m.subscriptions,
+      m.emi,
+      m.sip_investment,
+      m.net_cash_flow
+    ]);
+    
+    const maxVal = Math.max(...heatmapData.flat().map(Math.abs));
+    const getHeatColor = (val, isNet = false) => {
+      if (isNet) {
+        const intensity = Math.min(1, Math.abs(val) / maxVal);
+        return val >= 0 
+          ? `rgba(16,185,129,${0.3 + intensity * 0.7})` 
+          : `rgba(239,68,68,${0.3 + intensity * 0.7})`;
+      }
+      const intensity = Math.min(1, val / maxVal);
+      return `rgba(99,102,241,${0.2 + intensity * 0.6})`;
+    };
+    
+    let heatmapHTML = '<div class="heatmap-grid">';
+    heatmapHTML += '<div></div>'; // top-left empty cell
+    months.forEach(m => {
+      heatmapHTML += `<div class="heatmap-month">${m.month_label.split(' ')[0]}</div>`;
+    });
+    
+    categories.forEach((cat, catIdx) => {
+      heatmapHTML += `<div class="heatmap-label">${cat}</div>`;
+      months.forEach((m, monthIdx) => {
+        const val = heatmapData[monthIdx][catIdx];
+        const isNet = catIdx === 4;
+        const color = getHeatColor(val, isNet);
+        heatmapHTML += `<div class="heatmap-cell" style="background:${color};border-color:${color}" title="${cat} - ${m.month_label}: ${formatINR(val)}">
+          <div class="heatmap-cell-value">${formatINR(val, true)}</div>
+        </div>`;
+      });
+    });
+    heatmapHTML += '</div>';
+    document.getElementById('cashflow-heatmap').innerHTML = heatmapHTML;
+
+    // ── Waterfall Chart ──
+    const avgMonth = months[0]; // Use first month as example
+    const waterfallSteps = [
+      { label: 'Income',        value: avgMonth.income,                color: 'linear-gradient(180deg,#10b981,#059669)', cumulative: avgMonth.income },
+      { label: 'Expenses',      value: -avgMonth.projected_expenses,   color: 'linear-gradient(180deg,#f59e0b,#d97706)', cumulative: avgMonth.income - avgMonth.projected_expenses },
+      { label: 'Subscriptions', value: -avgMonth.subscriptions,        color: 'linear-gradient(180deg,#8b5cf6,#7c3aed)', cumulative: avgMonth.income - avgMonth.projected_expenses - avgMonth.subscriptions },
+      { label: 'EMI',           value: -avgMonth.emi,                  color: 'linear-gradient(180deg,#ef4444,#dc2626)', cumulative: avgMonth.income - avgMonth.projected_expenses - avgMonth.subscriptions - avgMonth.emi },
+      { label: 'SIP/Invest',    value: -avgMonth.sip_investment,       color: 'linear-gradient(180deg,#06b6d4,#0891b2)', cumulative: avgMonth.net_cash_flow },
+      { label: 'Net Savings',   value: avgMonth.net_cash_flow,         color: avgMonth.net_cash_flow >= 0 ? 'linear-gradient(180deg,#10b981,#059669)' : 'linear-gradient(180deg,#ef4444,#dc2626)', cumulative: avgMonth.net_cash_flow }
+    ];
+
+    // Determine the full value range so 0 is always visible as the baseline
+    const allCumulatives = waterfallSteps.map(s => s.cumulative).concat([0]);
+    const chartMax = Math.max(...allCumulatives);
+    const chartMin = Math.min(...allCumulatives, 0);
+    const chartRange = chartMax - chartMin || 1;
+
+    const CHART_H  = 240; // px — height of the bar drawing area
+    const LABEL_H  = 28;  // px — height reserved below for labels
+    const BAR_W    = 72;  // px — width of each bar
+    const N        = waterfallSteps.length;
+
+    // Convert a data value to pixels from the bottom of the drawing area
+    const toPx = v => ((v - chartMin) / chartRange) * CHART_H;
+
+    // Baseline (value = 0) position in px from bottom of drawing area
+    const baselinePx = toPx(0);
+
+    // Total container height = drawing area + label row
+    const totalH = CHART_H + LABEL_H;
+
+    let waterfallHTML = `
+      <div style="position:relative;width:100%;height:${totalH}px;overflow:visible;">
+
+        <!-- Baseline rule at y=0 -->
+        <div style="position:absolute;left:0;right:0;
+                    bottom:${LABEL_H + baselinePx}px;
+                    height:2px;background:var(--border);z-index:2;"></div>`;
+
+    waterfallSteps.forEach((step, idx) => {
+      // The bar spans from the lower of (prev cumulative, current cumulative) to the higher
+      const barTop      = Math.max(step.cumulative, step.cumulative - step.value);
+      const barBottom   = Math.min(step.cumulative, step.cumulative - step.value);
+      const barH        = Math.max(4, toPx(barTop) - toPx(barBottom));
+      const barBottomPx = toPx(barBottom); // px from drawing-area floor
+
+      waterfallHTML += `
+        <!-- Bar for: ${step.label} -->
+        <div style="position:absolute;
+                    left:calc(${(idx / N) * 100}% + calc(${100/N}% / 2) - ${BAR_W/2}px);
+                    bottom:${LABEL_H + barBottomPx}px;
+                    width:${BAR_W}px;height:${barH}px;
+                    background:${step.color};
+                    border-radius:6px 6px 0 0;
+                    display:flex;align-items:center;justify-content:center;
+                    color:white;font-weight:700;font-size:0.68rem;
+                    padding:2px 4px;text-align:center;
+                    cursor:pointer;transition:filter 0.2s;overflow:hidden;"
+             title="${step.label}: ${formatINR(Math.abs(step.value))}"
+             onmouseover="this.style.filter='brightness(1.15)'"
+             onmouseout="this.style.filter=''">
+          ${formatINR(Math.abs(step.value), true)}
+        </div>
+        <!-- Label for: ${step.label} -->
+        <div style="position:absolute;
+                    left:calc(${(idx / N) * 100}% + calc(${100/N}% / 2) - ${(BAR_W+20)/2}px);
+                    bottom:0;width:${BAR_W + 20}px;height:${LABEL_H}px;
+                    display:flex;align-items:center;justify-content:center;
+                    font-size:0.72rem;font-weight:600;color:var(--muted);
+                    text-align:center;">
+          ${step.label}
+        </div>`;
+    });
+
+    waterfallHTML += '</div>';
+    document.getElementById('waterfall-chart').innerHTML = waterfallHTML;
+
+    // ── Radial Progress Chart ──
+    const totalCommitments = avgMonth.projected_expenses + avgMonth.subscriptions + avgMonth.emi + avgMonth.sip_investment;
+    const radialData = [
+      { label: 'Expenses', value: avgMonth.projected_expenses, color: '#f59e0b' },
+      { label: 'Subscriptions', value: avgMonth.subscriptions, color: '#8b5cf6' },
+      { label: 'EMI', value: avgMonth.emi, color: '#ef4444' },
+      { label: 'SIP/Invest', value: avgMonth.sip_investment, color: '#06b6d4' }
+    ];
+    
+    let currentAngle = -90; // Start from top
+    const radius = 100;
+    const centerX = 120;
+    const centerY = 120;
+    const strokeWidth = 40;
+    
+    let radialSVG = `<svg width="240" height="240" style="transform:rotate(0deg)">`;
+    radialSVG += `<circle cx="${centerX}" cy="${centerY}" r="${radius}" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="${strokeWidth}"/>`;
+    
+    radialData.forEach(item => {
+      const pct = totalCommitments > 0 ? (item.value / totalCommitments) : 0;
+      const angle = pct * 360;
+      const endAngle = currentAngle + angle;
+      
+      const startRad = (currentAngle * Math.PI) / 180;
+      const endRad = (endAngle * Math.PI) / 180;
+      
+      const x1 = centerX + radius * Math.cos(startRad);
+      const y1 = centerY + radius * Math.sin(startRad);
+      const x2 = centerX + radius * Math.cos(endRad);
+      const y2 = centerY + radius * Math.sin(endRad);
+      
+      const largeArc = angle > 180 ? 1 : 0;
+      
+      radialSVG += `<path d="M ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 1 ${x2} ${y2}" 
+        fill="none" stroke="${item.color}" stroke-width="${strokeWidth}" stroke-linecap="round"
+        style="filter:drop-shadow(0 2px 4px ${item.color}40);transition:all 0.3s"
+        onmouseover="this.style.filter='drop-shadow(0 4px 12px ${item.color})'" 
+        onmouseout="this.style.filter='drop-shadow(0 2px 4px ${item.color}40)'">
+        <title>${item.label}: ${formatINR(item.value)} (${Math.round(pct * 100)}%)</title>
+      </path>`;
+      
+      currentAngle = endAngle;
+    });
+    
+    radialSVG += `<circle cx="${centerX}" cy="${centerY}" r="${radius - strokeWidth / 2 - 10}" fill="var(--card)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>`;
+    radialSVG += `<text x="${centerX}" y="${centerY - 10}" text-anchor="middle" fill="var(--text)" font-size="24" font-weight="700">${formatINR(totalCommitments, true)}</text>`;
+    radialSVG += `<text x="${centerX}" y="${centerY + 15}" text-anchor="middle" fill="var(--muted)" font-size="12">Total/month</text>`;
+    radialSVG += '</svg>';
+    
+    let legendHTML = '<div class="radial-legend">';
+    radialData.forEach(item => {
+      const pct = totalCommitments > 0 ? Math.round((item.value / totalCommitments) * 100) : 0;
+      legendHTML += `<div class="radial-legend-item">
+        <div class="radial-legend-color" style="background:${item.color}"></div>
+        <div class="radial-legend-label">${item.label}</div>
+        <div class="radial-legend-value" style="color:${item.color}">${formatINR(item.value, true)}</div>
+        <div class="radial-legend-pct">${pct}%</div>
+      </div>`;
+    });
+    legendHTML += '</div>';
+    
+    document.getElementById('radial-chart').innerHTML = `<div class="radial-container">
+      <div class="radial-chart">${radialSVG}</div>
+      ${legendHTML}
+    </div>`;
+
+    // ── Month Cards with Enhanced Visuals ──
+    document.getElementById('month-cards').innerHTML = months.map((m, idx) => {
+      const statusEmoji = m.status === 'surplus' ? '✅' : '⚠️';
+      const statusColor = m.status === 'surplus' ? 'var(--success)' : 'var(--danger)';
+      const netPct = m.income > 0 ? Math.round((Math.abs(m.net_cash_flow) / m.income) * 100) : 0;
+      
+      return `<div class="proj-month-card ${m.status}">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem">
+          <div>
+            <div style="font-weight:700;font-size:1rem;margin-bottom:0.2rem">${m.month_label}</div>
+            <div style="font-size:0.72rem;color:var(--muted)">${m.month}</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:1.3rem;margin-bottom:0.2rem">${statusEmoji}</div>
+            <div style="padding:0.25rem 0.7rem;border-radius:100px;font-size:0.72rem;font-weight:600;background:${m.status==='surplus'?'rgba(16,185,129,0.15)':'rgba(239,68,68,0.15)'};color:${statusColor};white-space:nowrap">
+              ${m.status === 'surplus' ? 'Surplus' : 'Deficit'}
+            </div>
+          </div>
+        </div>
+        
+        <div style="background:rgba(255,255,255,0.02);border-radius:10px;padding:0.75rem;margin-bottom:0.75rem">
+          <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem">
+            <span style="font-size:0.75rem;color:var(--muted)">NET CASH FLOW</span>
+            <span style="font-size:0.75rem;color:${statusColor};font-weight:600">${netPct}% of income</span>
+          </div>
+          <div style="font-size:1.5rem;font-weight:800;color:${statusColor};letter-spacing:-0.5px">${m.net_cash_flow>=0?'+':''}${formatINR(m.net_cash_flow)}</div>
+          <div class="mini-bar" style="margin-top:0.5rem">
+            <div class="mini-bar-fill" style="width:${Math.min(100, netPct)}%;background:${m.status==='surplus'?'linear-gradient(90deg,var(--success),#10b981)':'linear-gradient(90deg,var(--danger),#ef4444)'}"></div>
+          </div>
+        </div>
+        
+        <div class="breakdown-row"><span style="color:var(--muted)">💰 Income</span><span style="color:var(--success);font-weight:600">${formatINR(m.income)}</span></div>
+        <div class="breakdown-row"><span style="color:var(--muted)">💸 Expenses</span><span style="color:var(--warning)">${formatINR(m.projected_expenses)}</span></div>
+        <div class="breakdown-row"><span style="color:var(--muted)">📱 Subscriptions</span><span>${formatINR(m.subscriptions)}</span></div>
+        <div class="breakdown-row"><span style="color:var(--muted)">🏦 EMI</span><span>${formatINR(m.emi)}</span></div>
+        <div class="breakdown-row"><span style="color:var(--muted)">📈 SIP / Invest</span><span style="color:var(--primary)">${formatINR(m.sip_investment)}</span></div>
+        
+        <div style="margin-top:0.75rem;padding-top:0.75rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:0.75rem;color:var(--muted)">Savings Rate</span>
+          <span style="font-size:0.85rem;font-weight:700;color:${m.savings_rate_percent >= 20 ? 'var(--success)' : m.savings_rate_percent >= 10 ? 'var(--primary)' : 'var(--danger)'}">${m.savings_rate_percent}%</span>
+        </div>
+      </div>`;
+    }).join('');
+
+    // ── Fixed Commitments with Visual Enhancements ──
+    const commitments = [
+      { icon: '💰', label: 'Monthly Income',       value: formatINR(s.monthly_income),         color: 'var(--success)', pct: 100 },
+      { icon: '📊', label: 'Avg Monthly Expenses', value: formatINR(s.avg_monthly_expenses),   color: 'var(--warning)', pct: s.monthly_income > 0 ? Math.round((s.avg_monthly_expenses / s.monthly_income) * 100) : 0 },
+      { icon: '📱', label: 'Subscriptions',        value: formatINR(s.monthly_subscriptions),  color: 'var(--text)', pct: s.monthly_income > 0 ? Math.round((s.monthly_subscriptions / s.monthly_income) * 100) : 0 },
+      { icon: '🏦', label: 'EMI Commitments',      value: formatINR(s.monthly_emi),            color: 'var(--text)', pct: s.monthly_income > 0 ? Math.round((s.monthly_emi / s.monthly_income) * 100) : 0 },
+      { icon: '📈', label: 'SIP / Investment',     value: formatINR(s.monthly_sip),            color: 'var(--primary)', pct: s.monthly_income > 0 ? Math.round((s.monthly_sip / s.monthly_income) * 100) : 0 },
+    ];
+    
+    document.getElementById('commitments-list').innerHTML = commitments.map(r => `
+      <div class="breakdown-row" style="padding:0.75rem 0">
+        <div style="display:flex;align-items:center;gap:0.75rem;flex:1">
+          <span style="font-size:1.3rem">${r.icon}</span>
+          <div style="flex:1">
+            <div style="font-weight:600;margin-bottom:0.2rem">${r.label}</div>
+            ${r.pct > 0 ? `<div class="mini-bar" style="max-width:200px"><div class="mini-bar-fill" style="width:${r.pct}%;background:${r.color}"></div></div>` : ''}
+          </div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-weight:700;color:${r.color};font-size:1rem">${r.value}</div>
+          ${r.pct > 0 ? `<div style="font-size:0.72rem;color:var(--muted);margin-top:0.1rem">${r.pct}% of income</div>` : ''}
+        </div>
+      </div>`).join('');
+
+    document.getElementById('proj-loading').style.display = 'none';
+    document.getElementById('proj-content').style.display = '';
+  } catch(e) {
+    document.getElementById('proj-loading').innerHTML = `<div class="alert alert-danger">${e.message}</div>`;
+  }
+};
+
+loadProjection();
+</script>
+</body>
+</html>

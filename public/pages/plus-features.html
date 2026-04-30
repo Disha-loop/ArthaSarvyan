@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plus Features � Artha Sarvyan</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/glass.css" />
+  <link rel="stylesheet" href="/css/enhancements.css" />
+  <script src="../js/sidebar-toggle.js"></script>
+  <script src="../js/theme-toggle.js"></script>
+  <script src="../js/settings-toggle.js"></script>
+  <style>
+    .feature-tabs{display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.5rem}
+    .ftab{padding:0.45rem 0.9rem;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-size:0.8rem;font-weight:500;transition:all 0.2s;font-family:inherit}
+    .ftab.active{background:var(--primary);color:white;border-color:var(--primary)}
+    .fpanel{display:none}.fpanel.active{display:block}
+    .insight-box{background:rgba(99,102,241,0.06);border:1px solid rgba(99,102,241,0.2);border-radius:14px;padding:1.25rem;margin-bottom:1rem}
+    .ai-text{font-size:0.9rem;color:var(--text);line-height:1.8}
+    .risk-high{color:var(--danger)}.risk-medium{color:var(--warning)}.risk-low{color:var(--success)}
+    .tip-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem;margin-bottom:0.75rem;display:flex;gap:0.75rem;align-items:flex-start}
+    .tip-icon{font-size:1.3rem;flex-shrink:0}
+    .section-badge{display:inline-block;background:rgba(99,102,241,0.12);color:var(--primary);border-radius:6px;padding:0.2rem 0.5rem;font-size:0.75rem;font-weight:700;margin-right:0.5rem}
+    .progress-bar{height:8px;background:rgba(255,255,255,0.06);border-radius:100px;overflow:hidden;margin-top:0.4rem}
+    .progress-fill{height:100%;border-radius:100px;background:var(--primary);transition:width 1s ease}
+    .locked-overlay{background:rgba(99,102,241,0.05);border:1px dashed rgba(99,102,241,0.3);border-radius:14px;padding:2rem;text-align:center}
+  </style>
+  <script src="/js/premium-ui.js"></script>
+</head>
+<body data-page="smart-insights" data-page="smart-insights">
+    <!-- Floating Particle Background -->
+    <div class="floating-particles" aria-hidden="true">
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+<div id="toast-container"></div>
+<div id="navbar-placeholder"></div>
+<div class="page-layout">
+<div id="sidebar-placeholder"></div>
+<div class="main-content">
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <div class="page-title"> Plus Features</div>
+      <div style="color:var(--muted);font-size:0.85rem">AI-powered insights exclusive to Plus plan (Rs.199/month)</div>
+    </div>
+    <div id="plan-check"></div>
+  </div>
+
+  <div class="feature-tabs">
+    <button class="ftab active" onclick="switchTab('behavior')">Behavior Pattern</button>
+    <button class="ftab" onclick="switchTab('time')">Time Alerts</button>
+    <button class="ftab" onclick="switchTab('timing')">Payment Timing</button>
+    <button class="ftab" onclick="switchTab('subanalysis')">Sub Analysis</button>
+    <button class="ftab" onclick="switchTab('pause')">Pause Suggestions</button>
+    <button class="ftab" onclick="switchTab('reward')">Reward Usage</button>
+    <button class="ftab" onclick="switchTab('fraud')">Fraud Score</button>
+    <button class="ftab" onclick="switchTab('predict')">Predictions</button>
+    <button class="ftab" onclick="switchTab('savings')">Savings Tips</button>
+    <button class="ftab" onclick="switchTab('loan')">Loan Eligibility</button>
+    <button class="ftab" onclick="switchTab('gift')">Gift Suggestion</button>
+    <button class="ftab" onclick="switchTab('tax')">Tax Savings</button>
+  </div>
+
+  <div id="tab-behavior" class="fpanel active"><div class="spinner"></div></div>
+  <div id="tab-time" class="fpanel"><div class="spinner"></div></div>
+  <div id="tab-timing" class="fpanel"><div class="spinner"></div></div>
+  <div id="tab-subanalysis" class="fpanel"><div class="spinner"></div></div>
+  <div id="tab-pause" class="fpanel"><div class="spinner"></div></div>
+  <div id="tab-reward" class="fpanel"><div class="spinner"></div></div>
+  <div id="tab-fraud" class="fpanel"><div class="spinner"></div></div>
+  <div id="tab-predict" class="fpanel"><div class="spinner"></div></div>
+  <div id="tab-savings" class="fpanel"><div class="spinner"></div></div>
+  <div id="tab-loan" class="fpanel"><div class="spinner"></div></div>
+  <div id="tab-gift" class="fpanel"><div class="spinner"></div></div>
+  <div id="tab-tax" class="fpanel"><div class="spinner"></div></div>
+</div>
+</div><!-- /.main-content -->
+</div><!-- /.page-layout -->
+<script src="/js/utils.js"></script>
+<script>
+if (!requireAuth()) throw new Error();
+document.getElementById('navbar-placeholder').innerHTML = buildNavbar('Plus');
+document.getElementById('sidebar-placeholder').innerHTML = buildSidebar('Plus');
+loadNotifCount();
+
+const loaded = {};
+
+const switchTab = (tab) => {
+  document.querySelectorAll('.ftab').forEach((b,i) => b.classList.toggle('active', ['behavior','time','timing','subanalysis','pause','reward','fraud','predict','savings','loan','gift','tax'][i] === tab));
+  document.querySelectorAll('.fpanel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  if (!loaded[tab]) { loaded[tab] = true; loadTab(tab); }
+};
+
+const lockMsg = (feature, price) => `<div class="locked-overlay"><div style="font-size:2rem;margin-bottom:0.75rem"></div><div style="font-weight:700;margin-bottom:0.5rem">${feature}</div><div style="color:var(--muted);font-size:0.85rem;margin-bottom:1rem">Available on Plus plan (Rs.${price}/month)</div><a href="/pages/subscriptions.html" class="btn btn-primary btn-sm">Upgrade to Plus</a></div>`;
+
+const loadTab = async (tab) => {
+  const el = document.getElementById('tab-' + tab);
+  const endpoints = {
+    behavior:    '/plus/behavior-pattern',
+    time:        '/plus/time-alerts',
+    timing:      '/plus/payment-timing',
+    subanalysis: '/plus/subscription-analysis',
+    pause:       '/plus/pause-suggestions',
+    reward:      '/plus/reward-suggestion',
+    fraud:       '/plus/fraud-score',
+    predict:     '/plus/predictive-insights',
+    savings:     '/plus/savings-suggestions',
+    loan:        '/plus/loan-eligibility',
+    gift:        '/plus/gift-suggestion',
+    tax:         '/plus/tax-suggestions',
+  };
+  try {
+    const data = await api('GET', endpoints[tab]);
+    el.innerHTML = renderTab(tab, data);
+  } catch(e) {
+    if (e.message.includes('plan')) el.innerHTML = lockMsg('This Feature', 199);
+    else el.innerHTML = `<div class="alert alert-danger">${e.message}</div>`;
+  }
+};
+
+const renderTab = (tab, d) => {
+  if (tab === 'behavior') return `
+    <div class="insight-box"><div style="font-weight:700;margin-bottom:0.75rem">AI Behavior Analysis</div><p class="ai-text">${d.ai_analysis || 'No analysis available.'}</p></div>
+    <div class="card"><div style="font-weight:700;margin-bottom:1rem">Monthly Spending Trend</div>
+    ${d.monthly_trend.map(m => `<div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid var(--border);font-size:0.85rem"><span style="color:var(--muted)">${m.month}</span><span style="color:var(--danger)">Spent: ${formatINR(m.spent)}</span><span style="color:var(--success)">Income: ${formatINR(m.income)}</span></div>`).join('')}</div>`;
+
+  if (tab === 'time') return `
+    <div class="insight-box"><div style="font-weight:700;margin-bottom:0.75rem">Spending by Time of Day</div>
+    ${d.time_slots.map(s => `<div style="margin-bottom:0.75rem"><div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:0.3rem"><span>${s.slot}</span><span style="font-weight:600">${formatINR(s.total)}</span></div><div class="progress-bar"><div class="progress-fill" style="width:${d.time_slots[0].total > 0 ? (s.total/d.time_slots[0].total*100).toFixed(0) : 0}%"></div></div></div>`).join('')}</div>
+    ${d.alerts.map(a => `<div class="alert alert-${a.type === 'warning' ? 'warning' : 'info'}">${a.message}</div>`).join('')}`;
+
+  if (tab === 'timing') return `
+    ${d.ai_tip ? `<div class="insight-box"><div style="font-weight:700;margin-bottom:0.5rem">AI Payment Timing Advice</div><p class="ai-text">${d.ai_tip}</p></div>` : ''}
+    <div class="card"><div style="font-weight:700;margin-bottom:1rem">Subscription Timing Analysis (Salary Day: ${d.salary_date})</div>
+    ${d.subscriptions.map(s => `<div style="display:flex;justify-content:space-between;align-items:center;padding:0.6rem 0;border-bottom:1px solid var(--border)"><div><div style="font-size:0.88rem;font-weight:500">${s.service_name}</div><div style="font-size:0.75rem;color:var(--muted)">${s.tip}</div></div><span class="badge badge-${s.timing === 'optimal' ? 'green' : s.timing === 'good' ? 'blue' : 'red'}">${s.timing}</span></div>`).join('')}</div>`;
+
+  if (tab === 'subanalysis') return `
+    <div class="grid-3" style="margin-bottom:1.5rem">
+      <div class="card" style="text-align:center"><div style="font-size:0.75rem;color:var(--muted)">Monthly Spend</div><div style="font-size:1.4rem;font-weight:700;color:var(--danger)">${formatINR(d.total_monthly)}</div></div>
+      <div class="card" style="text-align:center"><div style="font-size:0.75rem;color:var(--muted)">Poor ROI Subs</div><div style="font-size:1.4rem;font-weight:700;color:var(--warning)">${d.poor_roi_count}</div></div>
+      <div class="card" style="text-align:center"><div style="font-size:0.75rem;color:var(--muted)">Potential Savings</div><div style="font-size:1.4rem;font-weight:700;color:var(--success)">${formatINR(d.potential_savings)}/mo</div></div>
+    </div>
+    ${d.ai_analysis ? `<div class="insight-box"><p class="ai-text">${d.ai_analysis}</p></div>` : ''}
+    <div class="card">${d.subscriptions.map(s => `<div style="display:flex;justify-content:space-between;align-items:center;padding:0.6rem 0;border-bottom:1px solid var(--border)"><div><div style="font-size:0.88rem;font-weight:500">${s.service_name}</div><div style="font-size:0.75rem;color:var(--muted)">Last used: ${s.days_since_use === 999 ? 'Never' : s.days_since_use + ' days ago'}  Rs.${s.monthly_equivalent}/mo</div></div><span class="badge badge-${s.roi === 'excellent' ? 'green' : s.roi === 'good' ? 'blue' : s.roi === 'fair' ? 'yellow' : 'red'}">${s.roi} ROI</span></div>`).join('')}</div>`;
+
+  if (tab === 'pause') return d.count === 0
+    ? `<div class="alert alert-success">All your subscriptions are being used regularly. No pause suggestions!</div>`
+    : `<div class="alert alert-info">Pausing these ${d.count} subscriptions could save you <strong>${formatINR(d.total_savable)}/month</strong></div>
+    <div class="card">${d.suggestions.map(s => `<div style="display:flex;justify-content:space-between;align-items:center;padding:0.75rem 0;border-bottom:1px solid var(--border)"><div><div style="font-size:0.88rem;font-weight:500">${s.service_name}</div><div style="font-size:0.75rem;color:var(--muted)">Not used in ${s.days_since_use === 999 ? 'a long time' : s.days_since_use + ' days'}</div></div><div style="text-align:right"><div style="font-weight:600;color:var(--danger)">${formatINR(s.monthly_equivalent)}/mo</div><a href="/pages/subscriptions.html" style="font-size:0.75rem;color:var(--primary)">Pause </a></div></div>`).join('')}</div>`;
+
+  if (tab === 'reward') return `
+    ${d.ai_suggestion ? `<div class="insight-box"><div style="font-weight:700;margin-bottom:0.5rem">AI Recommendation</div><p class="ai-text">${d.ai_suggestion}</p></div>` : ''}
+    <div class="card"><div style="font-weight:700;margin-bottom:1rem">Your Rewards (Total: ${formatINR(d.total_value)})</div>
+    ${d.rewards.length ? d.rewards.map(r => `<div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid var(--border);font-size:0.85rem"><span><strong>${r.platform}</strong> � ${r.reward_type}</span><span style="color:var(--warning);font-weight:600">${formatINR(r.amount)}</span></div>`).join('') : '<p style="color:var(--muted)">No pending rewards.</p>'}</div>`;
+
+  if (tab === 'fraud') return `
+    <div class="grid-3" style="margin-bottom:1.5rem">
+      <div class="card" style="text-align:center"><div style="font-size:0.75rem;color:var(--muted)">Overall Risk</div><div style="font-size:1.4rem;font-weight:700" class="risk-${d.overall_risk}">${d.overall_risk.toUpperCase()}</div></div>
+      <div class="card" style="text-align:center"><div style="font-size:0.75rem;color:var(--muted)">High Risk Txns</div><div style="font-size:1.4rem;font-weight:700;color:var(--danger)">${d.high_risk_count}</div></div>
+      <div class="card" style="text-align:center"><div style="font-size:0.75rem;color:var(--muted)">Avg Fraud Score</div><div style="font-size:1.4rem;font-weight:700">${d.average_score}/100</div></div>
+    </div>
+    <div class="card"><div style="font-weight:700;margin-bottom:1rem">Transaction Risk Scores</div>
+    ${d.transactions.filter(t => t.risk_level !== 'low').slice(0,10).map(t => `<div style="padding:0.6rem 0;border-bottom:1px solid var(--border)"><div style="display:flex;justify-content:space-between;font-size:0.85rem"><span><strong>${t.decoded_description || t.raw_description}</strong></span><span class="risk-${t.risk_level}" style="font-weight:600">Score: ${t.fraud_score}</span></div><div style="font-size:0.75rem;color:var(--muted);margin-top:0.2rem">${t.flags.join('  ')}</div></div>`).join('') || '<p style="color:var(--success)">No suspicious transactions found.</p>'}</div>`;
+
+  if (tab === 'predict') return `
+    <div class="grid-3" style="margin-bottom:1.5rem">
+      <div class="card" style="text-align:center"><div style="font-size:0.75rem;color:var(--muted)">Predicted Spend</div><div style="font-size:1.4rem;font-weight:700;color:var(--danger)">${formatINR(d.predicted_spend)}</div></div>
+      <div class="card" style="text-align:center"><div style="font-size:0.75rem;color:var(--muted)">Predicted Savings</div><div style="font-size:1.4rem;font-weight:700;color:${d.predicted_savings >= 0 ? 'var(--success)' : 'var(--danger)'}">${formatINR(d.predicted_savings)}</div></div>
+      <div class="card" style="text-align:center"><div style="font-size:0.75rem;color:var(--muted)">Monthly Income</div><div style="font-size:1.4rem;font-weight:700">${formatINR(d.monthly_income)}</div></div>
+    </div>
+    ${d.ai_prediction ? `<div class="insight-box"><div style="font-weight:700;margin-bottom:0.5rem">AI Prediction</div><p class="ai-text">${d.ai_prediction}</p></div>` : ''}`;
+
+  if (tab === 'savings') return `
+    <div class="grid-2" style="margin-bottom:1.5rem">
+      <div class="card" style="text-align:center"><div style="font-size:0.75rem;color:var(--muted)">This Month Spent</div><div style="font-size:1.4rem;font-weight:700;color:var(--danger)">${formatINR(d.total_spent)}</div></div>
+      <div class="card" style="text-align:center"><div style="font-size:0.75rem;color:var(--muted)">Savings Rate</div><div style="font-size:1.4rem;font-weight:700;color:${d.savings_rate >= 20 ? 'var(--success)' : 'var(--warning)'}">${d.savings_rate}%</div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:0.75rem">
+      ${d.suggestions.map(s => `<div class="tip-card"><div class="tip-icon"></div><div><div style="font-weight:600;font-size:0.88rem;margin-bottom:0.25rem">${s.tip}</div><div style="font-size:0.8rem;color:var(--success);font-weight:600">${s.potential_saving}</div><div style="font-size:0.75rem;color:var(--muted);margin-top:0.15rem">Category: ${s.category}</div></div></div>`).join('')}
+    </div>`;
+
+  if (tab === 'loan') return `
+    <div class="grid-2" style="margin-bottom:1.5rem">
+      <div class="card" style="text-align:center"><div style="font-size:0.75rem;color:var(--muted)">Monthly Income</div><div style="font-size:1.4rem;font-weight:700;color:var(--success)">${formatINR(d.monthly_income)}</div></div>
+      <div class="card" style="text-align:center"><div style="font-size:0.75rem;color:var(--muted)">Max Affordable EMI</div><div style="font-size:1.4rem;font-weight:700;color:var(--primary)">${formatINR(d.max_emi)}/mo</div></div>
+    </div>
+    ${d.ai_prediction ? `<div class="insight-box"><p class="ai-text">${d.ai_prediction}</p></div>` : ''}
+    <div class="card">${d.eligibility.map(e => `<div style="padding:0.75rem 0;border-bottom:1px solid var(--border)"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.3rem"><span style="font-weight:600">${e.type}</span><span class="badge badge-${e.eligible ? 'green' : 'red'}">${e.eligible ? 'Eligible' : 'Not Eligible'}</span></div><div style="display:flex;gap:1.5rem;font-size:0.82rem;color:var(--muted)"><span>Max: <strong style="color:var(--text)">${formatINR(e.max_amount)}</strong></span><span>Rate: <strong style="color:var(--text)">${e.rate}%</strong></span><span>EMI: <strong style="color:var(--text)">${formatINR(e.estimated_emi)}/mo</strong></span></div></div>`).join('')}</div>`;
+
+  if (tab === 'gift') return d.suggestions.length === 0
+    ? `<div class="alert alert-info">No gift history found. Add gift records to get suggestions.</div>`
+    : `<div class="card">${d.suggestions.map(s => `<div style="padding:0.75rem 0;border-bottom:1px solid var(--border)"><div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-weight:600">${s.person}</div><div style="font-size:0.75rem;color:var(--muted)">${s.reason}</div></div><div style="text-align:right"><div style="font-weight:700;color:var(--primary)">${formatINR(s.suggested_amount)}</div><div style="font-size:0.75rem;color:var(--muted)">Suggested gift</div></div></div></div>`).join('')}</div>`;
+
+  if (tab === 'tax') return `
+    <div class="grid-3" style="margin-bottom:1.5rem">
+      <div class="card" style="text-align:center"><div style="font-size:0.75rem;color:var(--muted)">Annual Income</div><div style="font-size:1.2rem;font-weight:700">${formatINR(d.annual_income)}</div></div>
+      <div class="card" style="text-align:center"><div style="font-size:0.75rem;color:var(--muted)">Remaining Deductions</div><div style="font-size:1.2rem;font-weight:700;color:var(--warning)">${formatINR(d.total_remaining_deductions)}</div></div>
+      <div class="card" style="text-align:center"><div style="font-size:0.75rem;color:var(--muted)">Est. Tax Saving</div><div style="font-size:1.2rem;font-weight:700;color:var(--success)">${formatINR(d.estimated_tax_saving)}</div></div>
+    </div>
+    ${d.ai_suggestions ? `<div class="insight-box"><div style="font-weight:700;margin-bottom:0.5rem">AI Tax Advice</div><p class="ai-text">${d.ai_suggestions}</p></div>` : ''}
+    <div class="card">${d.sections.map(s => `<div style="padding:0.75rem 0;border-bottom:1px solid var(--border)"><div style="display:flex;justify-content:space-between;margin-bottom:0.4rem"><div><span class="section-badge">${s.section}</span><span style="font-size:0.85rem">${s.description}</span></div><span style="font-size:0.82rem;color:var(--success);font-weight:600">Save ${formatINR(s.remaining)}</span></div><div class="progress-bar"><div class="progress-fill" style="width:${s.limit > 0 ? Math.min(100,(s.current/s.limit*100)).toFixed(0) : 0}%;background:${s.remaining > 0 ? 'var(--warning)' : 'var(--success)'}"></div></div><div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--muted);margin-top:0.3rem"><span>Used: ${formatINR(s.current)}</span><span>Limit: ${formatINR(s.limit)}</span></div></div>`).join('')}</div>`;
+
+  return '<p style="color:var(--muted)">Loading...</p>';
+};
+
+// Load first tab
+loaded['behavior'] = true;
+loadTab('behavior');
+</script>
+<script src="/js/ai-suggestions.js"></script>
+</body>
+</html>

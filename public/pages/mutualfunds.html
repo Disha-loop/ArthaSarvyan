@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mutual Funds � Artha Sarvyan</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/glass.css" />
+  <link rel="stylesheet" href="/css/enhancements.css" />
+  <script src="../js/sidebar-toggle.js"></script>
+  <script src="../js/theme-toggle.js"></script>
+  <script src="../js/settings-toggle.js"></script>
+  <script src="/js/utils.js"></script>
+  <script src="/js/premium-ui.js"></script>
+</head>
+<body data-page="mutualfunds">
+    <!-- Floating Particle Background -->
+    <div class="floating-particles" aria-hidden="true">
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+<div id="toast-container"></div>
+<div id="navbar-placeholder"></div>
+<div class="page-layout"><div id="sidebar-placeholder"></div><div class="main-content"><div class="page-container">
+  <div class="page-title" style="margin-bottom:2rem">Mutual Funds</div>
+
+  <div class="grid-2" style="margin-bottom:2rem">
+    <!-- SIP Calculator -->
+    <div class="card">
+      <div class="card-title" style="margin-bottom:1rem">SIP Calculator</div>
+      <div class="form-group"><label>Monthly SIP Amount (?)</label><input type="number" id="sip-amount" class="form-control" placeholder="5000" oninput="calcSIP()" /></div>
+      <div class="form-group"><label>Duration (Years)</label><input type="number" id="sip-years" class="form-control" placeholder="10" oninput="calcSIP()" /></div>
+      <div class="form-group"><label>Expected Return (%)</label><input type="number" id="sip-return" class="form-control" placeholder="12" oninput="calcSIP()" /></div>
+      <div id="sip-result" style="margin-top:1rem"></div>
+    </div>
+
+    <!-- Reverse SIP Calculator -->
+    <div class="card">
+      <div class="card-title" style="margin-bottom:1rem">Goal-Based SIP Calculator</div>
+      <div class="form-group"><label>Target Amount (?)</label><input type="number" id="goal-amount" class="form-control" placeholder="1000000" oninput="calcGoalSIP()" /></div>
+      <div class="form-group"><label>Duration (Years)</label><input type="number" id="goal-years" class="form-control" placeholder="10" oninput="calcGoalSIP()" /></div>
+      <div class="form-group"><label>Expected Return (%)</label><input type="number" id="goal-return" class="form-control" placeholder="12" oninput="calcGoalSIP()" /></div>
+      <div id="goal-result" style="margin-top:1rem"></div>
+    </div>
+  </div>
+
+  <!-- Fund Types -->
+  <div class="card-title" style="margin-bottom:1rem">Fund Types Explained</div>
+  <div class="grid-3" style="margin-bottom:2rem" id="fund-types"></div>
+
+  <!-- Key Education Points -->
+  <div class="card" style="margin-bottom:2rem">
+    <div class="card-title" style="margin-bottom:1rem">Key Things to Know</div>
+    <div style="display:flex;flex-direction:column;gap:0.75rem">
+      <div class="alert alert-info">?? ELSS funds save up to ?46,800 in tax under Section 80C (?1.5L limit � 30% tax bracket)</div>
+      <div class="alert alert-info">?? Index funds have the lowest cost � no fund manager needed, just track the market</div>
+      <div class="alert alert-info">?? Liquid funds give better returns than savings accounts for idle money (typically 6-7% vs 3-4%)</div>
+      <div class="alert alert-info">?? SIP averages your cost over time � you buy more units when markets fall (rupee cost averaging)</div>
+    </div>
+  </div>
+
+  <!-- My MF Investments -->
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+      <div class="card-title" style="margin:0">My MF Investments</div>
+      <a href="/pages/investments.html" class="btn btn-outline btn-sm">Add Investment</a>
+    </div>
+    <div id="mf-table"><div class="spinner"></div></div>
+  </div>
+</div>
+
+<script>
+if (!requireAuth()) throw new Error();
+document.getElementById('navbar-placeholder').innerHTML = buildNavbar('Mutual Funds');
+document.getElementById('sidebar-placeholder').innerHTML = buildSidebar('MutualFunds');
+loadNotifCount();
+
+const calcSIP = () => {
+  const P = parseFloat(document.getElementById('sip-amount').value) || 0;
+  const years = parseFloat(document.getElementById('sip-years').value) || 0;
+  const rate = parseFloat(document.getElementById('sip-return').value) || 0;
+  if (!P || !years || !rate) return;
+  const r = rate / 100 / 12;
+  const n = years * 12;
+  const fv = P * (((Math.pow(1 + r, n) - 1) / r) * (1 + r));
+  const invested = P * n;
+  const returns = fv - invested;
+  document.getElementById('sip-result').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;text-align:center">
+      <div><div style="color:var(--muted);font-size:0.8rem">Total Invested</div><div style="font-weight:700;color:var(--primary)">${formatINR(invested)}</div></div>
+      <div><div style="color:var(--muted);font-size:0.8rem">Expected Returns</div><div style="font-weight:700;color:var(--success)">${formatINR(returns)}</div></div>
+      <div><div style="color:var(--muted);font-size:0.8rem">Total Value</div><div style="font-weight:700;font-size:1.2rem">${formatINR(fv)}</div></div>
+    </div>`;
+};
+
+const calcGoalSIP = () => {
+  const FV = parseFloat(document.getElementById('goal-amount').value) || 0;
+  const years = parseFloat(document.getElementById('goal-years').value) || 0;
+  const rate = parseFloat(document.getElementById('goal-return').value) || 0;
+  if (!FV || !years || !rate) return;
+  const r = rate / 100 / 12;
+  const n = years * 12;
+  const P = FV * r / (((Math.pow(1 + r, n) - 1) * (1 + r)));
+  document.getElementById('goal-result').innerHTML = `
+    <div class="alert alert-success">To reach <strong>${formatINR(FV)}</strong> in ${years} years at ${rate}% return, invest <strong>${formatINR(P)}/month</strong></div>`;
+};
+
+const funds = [
+  { name: 'Equity Fund', risk: 'High', returns: '12-15%', horizon: '5+ years', desc: 'Invests in stocks. High risk, high reward. Best for long-term wealth creation.', groww: 'https://groww.in/mutual-funds/category/equity', zerodha: 'https://coin.zerodha.com' },
+  { name: 'Debt Fund', risk: 'Low', returns: '6-8%', horizon: '1-3 years', desc: 'Invests in bonds and government securities. Stable returns, low risk.', groww: 'https://groww.in/mutual-funds/category/debt', zerodha: 'https://coin.zerodha.com' },
+  { name: 'Index Fund', risk: 'Medium', returns: '10-12%', horizon: '5+ years', desc: 'Tracks Nifty 50 or Sensex. Lowest cost, no fund manager bias.', groww: 'https://groww.in/mutual-funds/category/index', zerodha: 'https://coin.zerodha.com' },
+  { name: 'ELSS Fund', risk: 'High', returns: '12-15%', horizon: '3+ years (lock-in)', desc: 'Tax saving under 80C. 3-year lock-in. Best tax-saving investment option.', groww: 'https://groww.in/mutual-funds/category/elss', zerodha: 'https://coin.zerodha.com' },
+  { name: 'Hybrid Fund', risk: 'Medium', returns: '9-11%', horizon: '3-5 years', desc: 'Mix of equity and debt. Balanced risk and return.', groww: 'https://groww.in/mutual-funds/category/hybrid', zerodha: 'https://coin.zerodha.com' },
+  { name: 'Liquid Fund', risk: 'Very Low', returns: '6-7%', horizon: 'Any time', desc: 'Better than savings account for idle money. Withdraw anytime.', groww: 'https://groww.in/mutual-funds/category/liquid', zerodha: 'https://coin.zerodha.com' },
+];
+
+const riskColors = { 'Very Low': 'badge-green', 'Low': 'badge-green', 'Medium': 'badge-yellow', 'High': 'badge-red' };
+document.getElementById('fund-types').innerHTML = funds.map(f => `
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.75rem">
+      <strong>${f.name}</strong>
+      <span class="badge ${riskColors[f.risk]}">${f.risk} Risk</span>
+    </div>
+    <p style="font-size:0.85rem;color:var(--muted);margin-bottom:0.75rem">${f.desc}</p>
+    <div style="display:flex;gap:1rem;font-size:0.8rem;margin-bottom:1rem">
+      <div><span style="color:var(--muted)">Returns</span><br><strong>${f.returns}</strong></div>
+      <div><span style="color:var(--muted)">Horizon</span><br><strong>${f.horizon}</strong></div>
+    </div>
+    <div style="display:flex;gap:0.5rem">
+      <a href="${f.groww}" target="_blank" class="btn btn-outline btn-sm" style="flex:1;justify-content:center">Groww</a>
+      <a href="${f.zerodha}" target="_blank" class="btn btn-outline btn-sm" style="flex:1;justify-content:center">Zerodha Coin</a>
+    </div>
+  </div>`).join('');
+
+// Load MF investments
+const loadMF = async () => {
+  try {
+    const invs = await api('GET', '/investments?investment_type=mutual_fund');
+    const container = document.getElementById('mf-table');
+    if (!invs.length) { container.innerHTML = '<p style="color:var(--muted);text-align:center;padding:1rem">No mutual fund investments recorded.</p>'; return; }
+    container.innerHTML = `<div class="table-wrap"><table>
+      <thead><tr><th>Date</th><th>Fund Name</th><th>Platform</th><th>Invested</th><th>Current Value</th><th>P&L</th><th>Status</th></tr></thead>
+      <tbody>${invs.map(i => {
+        const pl = parseFloat(i.profit_loss || 0);
+        return `<tr>
+          <td style="color:var(--muted)">${formatDate(i.investment_date)}</td>
+          <td>${i.asset_name}</td>
+          <td style="color:var(--muted)">${i.platform_name || '�'}</td>
+          <td>${formatINR(i.amount_invested)}</td>
+          <td>${formatINR(i.current_value)}</td>
+          <td style="color:${pl >= 0 ? 'var(--success)' : 'var(--danger)'}">${pl >= 0 ? '+' : ''}${formatINR(pl)}</td>
+          <td><span class="badge ${i.status === 'active' ? 'badge-green' : 'badge-gray'}">${i.status}</span></td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table></div>`;
+  } catch (e) {}
+};
+
+loadMF();
+</script>
+</div><!-- /.page-container -->
+</div><!-- /.main-content -->
+</div><!-- /.page-layout -->
+
+<script>
+if (!requireAuth()) throw new Error();
+document.getElementById('navbar-placeholder').innerHTML = buildNavbar('Mutual Funds');
+document.getElementById('sidebar-placeholder').innerHTML = buildSidebar('MutualFunds');
+loadNotifCount();
+</script>
+
+</body>
+</html>
+
+
