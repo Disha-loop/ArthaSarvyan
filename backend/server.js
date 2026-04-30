@@ -1,7 +1,8 @@
+﻿const path = require("path");
+const dotenv = require("dotenv");
 require("dotenv").config({ path: path.join(__dirname, "../.env") });
 const express = require("express");
 const cors = require("cors");
-const path = require("path");
 
 const app = express();
 
@@ -12,7 +13,10 @@ app.use(express.urlencoded({ extended: true, limit: "100mb" }));
 // public folder is one level up (root/public)
 app.use(express.static(path.join(__dirname, "../public")));
 // Explicit static route for uploaded documents (death certificates, ID proofs, etc.)
-app.use("/uploads", express.static(path.join(__dirname, "../public", "uploads")));
+app.use(
+  "/uploads",
+  express.static(path.join(__dirname, "../public", "uploads")),
+);
 
 // Routes
 app.use("/api/auth", require("./routes/auth"));
@@ -57,55 +61,61 @@ app.use("/api/receipts", require("./routes/receipts"));
 app.use("/api/rates", require("./routes/rates"));
 app.use("/api/kyc", require("./routes/kyc"));
 app.use("/api/compliance", require("./routes/compliance"));
-app.use("/api/forex",        require("./routes/forex"));
-app.use("/api/maintenance",  require("./routes/maintenance"));
-app.use("/api/wallets",      require("./routes/wallets"));
-app.use("/api/reconcile",   require("./routes/reconciliation"));
+app.use("/api/forex", require("./routes/forex"));
+app.use("/api/maintenance", require("./routes/maintenance"));
+app.use("/api/wallets", require("./routes/wallets"));
+app.use("/api/reconcile", require("./routes/reconciliation"));
 
 // Serve HTML pages
 app.get("/", (req, res) =>
-  res.sendFile(path.join(__dirname, "public", "index.html")),
+  res.sendFile(path.join(__dirname, "../public", "index.html")),
 );
 app.get("/pages/login", (req, res) =>
-  res.sendFile(path.join(__dirname, "public", "pages", "login.html")),
+  res.sendFile(path.join(__dirname, "../public", "pages", "login.html")),
 );
 app.get("/pages/register", (req, res) =>
-  res.sendFile(path.join(__dirname, "public", "pages", "register.html")),
+  res.sendFile(path.join(__dirname, "../public", "pages", "register.html")),
 );
 app.get("/pages/loans", (req, res) =>
-  res.sendFile(path.join(__dirname, "public", "pages", "loans.html")),
+  res.sendFile(path.join(__dirname, "../public", "pages", "loans.html")),
 );
 app.get("/pages/banks", (req, res) =>
-  res.sendFile(path.join(__dirname, "public", "pages", "banks.html")),
+  res.sendFile(path.join(__dirname, "../public", "pages", "banks.html")),
 );
 app.get("/pages/insights", (req, res) =>
-  res.sendFile(path.join(__dirname, "public", "pages", "insights.html")),
+  res.sendFile(path.join(__dirname, "../public", "pages", "insights.html")),
 );
 app.get("/pages/payments", (req, res) =>
-  res.sendFile(path.join(__dirname, "public", "pages", "payments.html")),
+  res.sendFile(path.join(__dirname, "../public", "pages", "payments.html")),
 );
 app.get("/pages/payment-status", (req, res) =>
-  res.sendFile(path.join(__dirname, "public", "pages", "payment-status.html")),
+  res.sendFile(
+    path.join(__dirname, "../public", "pages", "payment-status.html"),
+  ),
 );
 app.get("/pages/profile", (req, res) =>
-  res.sendFile(path.join(__dirname, "public", "pages", "profile.html")),
+  res.sendFile(path.join(__dirname, "../public", "pages", "profile.html")),
 );
 app.get("/pages/about", (req, res) =>
-  res.sendFile(path.join(__dirname, "public", "pages", "about.html")),
+  res.sendFile(path.join(__dirname, "../public", "pages", "about.html")),
 );
 app.get("/pages/contact", (req, res) =>
-  res.sendFile(path.join(__dirname, "public", "pages", "contact.html")),
+  res.sendFile(path.join(__dirname, "../public", "pages", "contact.html")),
 );
 app.get("/pages/smart-insights", (req, res) =>
-  res.sendFile(path.join(__dirname, "public", "pages", "smart-insights.html")),
+  res.sendFile(
+    path.join(__dirname, "../public", "pages", "smart-insights.html"),
+  ),
 );
 app.get("/pages/forgot-password", (req, res) =>
-  res.sendFile(path.join(__dirname, "public", "pages", "forgot-password.html")),
+  res.sendFile(
+    path.join(__dirname, "../public", "pages", "forgot-password.html"),
+  ),
 );
 app.get("/pages/:page", (req, res) => {
   const file = path.join(
     __dirname,
-    "public",
+    "../public",
     "pages",
     req.params.page + ".html",
   );
@@ -308,7 +318,9 @@ app.listen(PORT, () => {
 
       // Seed cashback offers if table is empty
       const db2 = require("./config/db");
-      await db2.query(`
+      await db2
+        .query(
+          `
         CREATE TABLE IF NOT EXISTS cashback_offers (
           id INT AUTO_INCREMENT PRIMARY KEY,
           offer_title VARCHAR(200) NOT NULL,
@@ -323,8 +335,12 @@ app.listen(PORT, () => {
           is_active TINYINT(1) NOT NULL DEFAULT 1,
           created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
-      `).catch(() => {});
-      await db2.query(`
+      `,
+        )
+        .catch(() => {});
+      await db2
+        .query(
+          `
         CREATE TABLE IF NOT EXISTS user_cashback_tracking (
           id INT AUTO_INCREMENT PRIMARY KEY,
           user_id INT NOT NULL,
@@ -340,20 +356,28 @@ app.listen(PORT, () => {
           INDEX idx_uct_txn (transaction_id),
           INDEX idx_uct_status (status)
         )
-      `).catch(() => {});
+      `,
+        )
+        .catch(() => {});
       if (parseInt(offerCount[0]?.cnt || 0) === 0) {
-        const futureDate = new Date(); futureDate.setFullYear(futureDate.getFullYear() + 1);
-        const fd = futureDate.toISOString().slice(0,10);
-        const today = new Date().toISOString().slice(0,10);
-        await db2.query(`
+        const futureDate = new Date();
+        futureDate.setFullYear(futureDate.getFullYear() + 1);
+        const fd = futureDate.toISOString().slice(0, 10);
+        const today = new Date().toISOString().slice(0, 10);
+        await db2
+          .query(
+            `
           INSERT INTO cashback_offers (offer_title, cashback_percent, max_cashback, min_transaction, applicable_merchants, conditions, plain_english_summary, valid_from, valid_until, platform) VALUES
           ('Swiggy 10% UPI Cashback', 10, 100, 200, 'swiggy', '{"payment_method":"upi"}', 'Get 10% cashback up to ₹100 on Swiggy orders paid via UPI. Min order ₹200.', ?, ?, 'swiggy'),
           ('Amazon 5% Cashback', 5, 200, 500, 'amazon', '{"payment_method":"credit_card"}', 'Get 5% cashback up to ₹200 on Amazon orders paid via Credit Card. Min order ₹500.', ?, ?, 'amazon'),
           ('Zomato 8% Cashback', 8, 80, 150, 'zomato', '{"payment_method":"upi"}', 'Get 8% cashback up to ₹80 on Zomato orders paid via UPI. Min order ₹150.', ?, ?, 'zomato'),
           ('Flipkart 6% Cashback', 6, 300, 1000, 'flipkart', '{"payment_method":"credit_card"}', 'Get 6% cashback up to ₹300 on Flipkart orders via Credit Card. Min order ₹1000.', ?, ?, 'flipkart'),
           ('All Merchants 2% UPI', 2, 50, 100, '*', '{"payment_method":"upi"}', 'Get 2% cashback up to ₹50 on any merchant when paying via UPI. Min ₹100.', ?, ?, 'other')
-        `, [today,fd, today,fd, today,fd, today,fd, today,fd]).catch(() => {});
-        console.log('[Startup] Cashback offers seeded.');
+        `,
+            [today, fd, today, fd, today, fd, today, fd, today, fd],
+          )
+          .catch(() => {});
+        console.log("[Startup] Cashback offers seeded.");
       }
 
       // Check RBI repo rate
